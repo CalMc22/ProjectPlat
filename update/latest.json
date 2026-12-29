@@ -1,5 +1,6 @@
 {
  "build": 5,
+ "version": "1.0.0",
  "shell": 1,
  "files": {
   "index.html": {
