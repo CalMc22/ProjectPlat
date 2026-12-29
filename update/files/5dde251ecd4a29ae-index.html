@@ -41,7 +41,7 @@ html{overflow-x:hidden}body:not(.play){background:#0d1030}
 #howto{box-sizing:border-box;min-height:100%;justify-content:flex-start;padding-top:clamp(12px,4vh,48px)}.htabs{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px}.htabs button{flex:1 1 110px;margin:0;padding:10px;font-size:18px;font-weight:800}.css .htabs button[aria-pressed=true]{background:#ffe36e;color:#141233}
 .hlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:10px}.hlist>div{background:#0b0d22b0;border-radius:6px;padding:12px 16px;text-align:left}.hlist strong{display:block;font-size:19px;color:#ffe36e;margin-bottom:3px}.hlist span{font-size:17px;line-height:1.4}
 .hkeys{display:grid;gap:1px 12px;background:#0b0d22b0;border-radius:6px;padding:10px 16px;text-align:left;font-size:16px}.hkeys>*{padding:4px 0;overflow-wrap:anywhere}.hkeys strong{color:#ffe36e}
-#settings{box-sizing:border-box;min-height:100%}#settings .vol.wide{justify-content:center}#settings>button{max-width:320px;padding:12px;margin-top:20px;font-size:20px}
+#settings{box-sizing:border-box;min-height:100%}#settings .vol.wide{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;position:relative;box-sizing:border-box;width:min(320px,100% - 96px);margin:20px auto 0}#settings .vol.wide span{grid-column:1/-1;text-align:center;font-size:20px}#settings .vol.wide input{width:100%;min-width:0;margin:0}#settings .vol.wide b{position:absolute;left:calc(100% + 8px);bottom:6px}#settings>button{max-width:320px;padding:12px;margin-top:20px;font-size:20px}
 .hand{position:fixed;left:-14px;top:-2px;z-index:20;pointer-events:none;width:40px;height:48px;filter:drop-shadow(2px 4px 2px #000a);will-change:transform}.hand svg{display:block;width:100%;height:100%}.hand b{position:absolute;left:26px;top:34px;font:900 12px system-ui;color:#fff;border:2px solid #fff;border-radius:12px;padding:1px 4px;background:#d32f3f}button.hov{outline:4px solid #ffe36e;filter:brightness(1.25)}
 #results{box-sizing:border-box;min-height:100%;text-align:center}.win{font:italic 900 clamp(32px,8vw,64px) system-ui;margin:8px auto}.ranks{display:flex;justify-content:center;gap:8px;margin-bottom:12px}.rank{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;border:3px solid #fff;border-radius:8px;padding:6px;min-width:0}.rank em{font-size:28px;font-weight:900}#results .row{justify-content:center}
 .play #train{top:50%;left:50%;right:auto;transform:translate(-50%,-50%) scale(1.25);width:min(360px,76%);max-height:76%;overflow:auto;padding:12px;border:4px solid #aab4d8;border-radius:8px;flex-direction:column;justify-content:flex-start;gap:5px}#train h2{margin:0 0 4px;text-align:center}
@@ -65,7 +65,7 @@ html.pad,html.pad *{cursor:none!important}
 /* with a controller only its own hand highlights things, not the parked mouse */html.pad .css .tile:hover:not(.hov):not([aria-pressed=true]){border-color:#c9d2f5;transform:none}.css .tile.hov{border-color:#ffe36e;transform:scale(1.05)}
 </style></head><body>
 <header><h1>Skyledge</h1><button id="back">Main menu</button><button id="box">Show hitboxes</button><button id="re">Restart</button></header>
-<div id="title"><h2>Skyledge</h2><button data-m="vs">Versus</button><button id="goonline">Online</button><button data-m="train">Training</button><button id="me">Account</button><button id="help">Controls</button><button id="opt">Settings</button><button id="exit">Exit game</button></div>
+<div id="title"><h2>Skyledge</h2><button data-m="vs">Versus</button><button id="goonline">Online</button><button data-m="train">Training</button><button id="opt">Settings</button><button id="exit">Exit game</button></div>
 <div id="quit" class="over" hidden><div role="dialog" aria-labelledby="ask"><h2 id="ask">Are you sure you want to exit?</h2><button id="yes">Yes, exit</button><button id="no">No, keep playing</button></div></div>
 <div id="bye" class="over" hidden><div><h2>Thanks for playing</h2><p>You can close this tab now.</p><button id="again">Back to main menu</button></div></div>
 <div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="sacc">Account</button><div class="vol wide"><span>Menu music</span><button data-v="-10" aria-label="Music quieter">−</button><input type="range" min="0" max="100" aria-label="Menu music volume"><button data-v="10" aria-label="Music louder">+</button><b></b></div><button id="sctl">Controls</button><button id="hgo">How to play</button><button id="fs">Full screen: off</button></div>
@@ -1800,7 +1800,7 @@ addEventListener('gamepadconnected',()=>{if(!$('keys').hidden)keys()});
 addEventListener('keydown',e=>{if($('keys').hidden)return;e.preventDefault();e.stopImmediatePropagation();
 if(!wait){if(pwait){pwait=null;keys();return}if(e.code=='Escape')closeKeys();return}
 if(e.code!='Escape'){const[i,a]=wait,old=kbOf(i)[a];if(kFor){const m={...kbOf(i)};for(const x in m)if(m[x]==e.code)m[x]=old;m[a]=e.code;kFor.kb[i]=m;saveNames();wait=null;keys();return}K.forEach(k=>{for(const x in k)if(k[x]==e.code)k[x]=old});K[i][a]=e.code;save()}wait=null;keys()},true);
-$('help').onclick=()=>openKeys(null);const fsLabel=()=>$('fs').textContent=document.fullscreenEnabled||document.fullscreenElement?'Full screen: '+(document.fullscreenElement?'on':'off'):'Full screen is blocked in this window. Open the game in a browser tab.';
+const fsLabel=()=>$('fs').textContent=document.fullscreenEnabled||document.fullscreenElement?'Full screen: '+(document.fullscreenElement?'on':'off'):'Full screen is blocked in this window. Open the game in a browser tab.';
 $('fs').onclick=()=>{wantFull=!document.fullscreenElement;if(wantFull)goFull();else document.exitFullscreen()};
 addEventListener('fullscreenchange',()=>{owed=false;asking=0;document.querySelector('.fnote')?.remove();fsLabel()});fsLabel();
 // How to play, opened from Settings: one topic at a time so each fits on screen without scrolling
@@ -1899,7 +1899,7 @@ const s=N?a.on:a.off;s[how]++;s.kos+=p.kos||0;s.falls+=p.falls||0;s.sds+=p.sds||
 let acctNext=null,making=false,erasing=false;
 function openAcct(next){acctNext=typeof next=='function'?next:null;making=!acct();erasing=false;$('title').hidden=true;$('acct').hidden=false;drawAcct()}
 function closeAcct(){$('acct').hidden=true;if(backTo)goBack();else $('title').hidden=false;nameTitle()}
-const nameTitle=()=>$('sacc').textContent=$('me').textContent=acct()?'Account: '+acct().name:'Create an account';
+const nameTitle=()=>$('sacc').textContent=acct()?'Account: '+acct().name:'Create an account';
 function drawAcct(){const m=$('acct'),a=acct();m.innerHTML='';const top=el('div','bar','',m);el('button','',a||!making?'Back':'Not now',top).onclick=()=>{if(making&&a){making=false;drawAcct()}else closeAcct()};el('h2','',making?'Create an account':'Account',top);el('span','','',top);
 if(making||!a){const box=el('div','abox','',m),i=field('acctname','Your name','',16,box),ok=()=>{const v=i.value.trim().slice(0,16);if(!v){netNote('Type a name first.');i.focus();return}if(ACC.list.some(q=>q.name.toLowerCase()==v.toLowerCase())){netNote('There is already an account with that name here.');return}
 const n={id:Math.random().toString(36).slice(2),name:v,made:Date.now(),on:blank(),off:blank(),used:{}};ACC.list.push(n);ACC.cur=n.id;if(!saveAcc())netNote('This window can\u2019t save, so the account lasts until you close it.',7000);making=false;nameTitle();if(acctNext){const f=acctNext;acctNext=null;closeAcct();f()}else drawAcct()};
@@ -2046,7 +2046,7 @@ if(!WIRE){const f=el('div','ofoot','',m);el('small','','On this page, both playe
 if(keep){const i=$(keep[0]);if(i){i.value=keep[1];i.focus();try{i.setSelectionRange(keep[2],keep[2])}catch(e){}}}}
 const onlineDye=by=>{if(!chosen||N||mine.s!='idle')return;opal=(opal+by+PALS.length)%PALS.length;try{localStorage.setItem('onlinePick',JSON.stringify([osel,opal]))}catch(e){}say({sel:osel,pal:opal});lobby()};
 const field=(id,label,val,len,p)=>{const w=el('label','ofield',label,p),i=el('input','','',w);i.id=id;i.value=val;i.maxLength=len;i.autocomplete='off';i.spellcheck=false;for(const e of['keydown','keyup'])i.addEventListener(e,v=>v.stopPropagation());return i};
-$('goonline').onclick=openOnline;$('me').onclick=()=>openAcct();nameTitle();if(WIRE&&!acct())setTimeout(()=>openAcct());setInterval(lobby,150);
+$('goonline').onclick=openOnline;nameTitle();if(WIRE&&!acct())setTimeout(()=>openAcct());setInterval(lobby,150);
 // ---- Names: each player picks one on their panel. A name keeps its own controls and its own Versus record, on this computer. use = the name each player spot has picked
 const NMAX=10,padKind=g=>g.mapping=='standard'?(GCPAD.test(g.id)?'gc':'std'):g.id;let NM={list:[],use:[null,null,null,null]};
 try{const v=JSON.parse(localStorage.getItem('names'));if(Array.isArray(v?.list)){const okMap=(m,t)=>m&&typeof m=='object'&&Object.values(m).every(t);
