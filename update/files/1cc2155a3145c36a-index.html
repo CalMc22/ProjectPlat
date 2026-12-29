@@ -330,14 +330,14 @@ move('ds',44,[H(19,22,18,361,30,100,lim('l1',[1,3.9],[.66,3.9])),H(29,32,16,361,
 const n0=CA({lean:-10,a1:40,e1:80,a2:-30,e2:80,l1:50,k1:-110,l2:20,k2:-100}),nk1=P(n0,{lean:-20,a1:-50,l1:88,k1:2}),nk3=P(n0,{lean:-22,a1:50,a2:-60,l1:24,k1:-100,l2:86,k2:2});
 move('nair',33,[H(5,9,6,82,0,100,lim('l1',[1,4.3],[.64,5.5,{d:5,a:78}],[.12,4.3,{a:74}]),{set:40}),H(15,22,7,361,40,100,lim('l2',[1,4.3],[.64,4.3],[.12,4.3]),{group:1})],[K(0,FALL),K(3,n0),K(5,nk1,{l1:1.5}),K(9,P(nk1,{l1:96}),{l1:1.45}),K(12,n0),K(15,nk3,{l2:1.5}),K(22,P(nk3,{l2:92}),{l2:1.4}),K(27,n0),K(33,FALL)],{ll:7});
 // forward air: the Knee. Only the first 3 frames are the strong hit
-const kn2=CA({lean:12,a1:-70,e1:40,a2:-50,e2:60,l1:102,k1:-126,l2:-34,k2:-34});
-move('fair',26,[H(11,13,18,32,24,100,lim('l1',[.5,5.1],[.2,3.5])),H(14,23,6,361,35,80,lim('l1',[.5,5.1],[.2,3.5]),{late:1})],[K(0,FALL),K(6,CA({lean:-12,a1:70,e1:60,a2:50,e2:60,l1:-10,k1:-90,l2:20,k2:-60})),K(11,kn2,{l1:1.6}),K(14,kn2,{l1:1.5}),K(23,P(kn2,{lean:6}),{l1:1.35}),K(26,FALL)],{ll:9});
+const kn2=CA({lean:-14,a1:-62,e1:50,a2:-48,e2:70,l1:106,k1:-146,l2:-38,k2:-40}),kh=()=>[['knee',1,20.4],['knee',.45,14]];
+move('fair',26,[H(11,13,18,32,24,100,kh()),H(14,23,6,361,35,80,kh(),{late:1})],[K(0,FALL),K(6,CA({lean:14,a1:70,e1:60,a2:50,e2:60,l1:-14,k1:-90,l2:20,k2:-60})),K(9,CA({lean:0,a1:0,e1:60,a2:0,e2:70,l1:62,k1:-128,l2:-16,k2:-56}),{knee:1.5}),K(11,kn2,{knee:2.7}),K(16,kn2,{knee:2.6}),K(23,P(kn2,{lean:-6}),{knee:2.2}),K(26,FALL)],{ll:9});
 // back air: a backhand behind him
-const bh=CA({lean:-18,a1:60,e1:80,a2:-92,e2:-2,l1:40,k1:-70,l2:-20,k2:-50});
-move('bair',28,[H(10,13,14,361,20,100,lim('a2',[1,4.7],[.62,4.7,{b:0}],[.2,3.9,{b:0}])),H(14,17,8,361,20,100,lim('a2',[1,4.7],[.62,4.7,{b:0}],[.2,3.9,{b:0}]),{late:1})],[K(0,FALL),K(6,CA({lean:14,a1:30,e1:80,a2:70,e2:110,l1:40,k1:-80})),K(10,bh,{a2:1.8}),K(13,bh,{a2:1.75}),K(17,P(bh,{a2:-112}),{a2:1.5}),K(28,FALL)],{ll:9});
+const bh=CA({lean:-18,a2:64,e2:84,a1:-92,e1:-2,l1:40,k1:-70,l2:-20,k2:-50}),bf=()=>lim('a1',[1,4.7],[.62,4.7,{b:0}],[.2,3.9,{b:0}]);
+move('bair',28,[H(10,13,14,361,20,100,bf()),H(14,17,8,361,20,100,bf(),{late:1})],[K(0,FALL),K(6,CA({lean:14,a2:30,e2:80,a1:70,e1:110,l1:40,k1:-80})),K(10,bh,{a1:1.8}),K(13,bh,{a1:1.75}),K(17,P(bh,{a1:-112}),{a1:1.5}),K(28,FALL)],{ll:9});
 // up air: a bicycle kick from in front, overhead, to behind
-const bi=a=>CA({lean:a>150?-30:-16,a1:-40,e1:50,a2:60,e2:60,l1:30,k1:-90,l2:a,k2:2});
-move('uair',22,[H(5,8,13,361,10,100,lim('l2',[.64,3.9],[1,4.7,{d:12}])),H(9,10,12,30,8,80,lim('l2',[.64,3.9],[1,4.7,{d:10}]),{late:1})],[K(0,FALL),K(3,CA({lean:4,l1:90,k1:-60,l2:30,k2:-80})),K(5,bi(98),{l2:1.55}),K(6,bi(140),{l2:1.6}),K(8,bi(180),{l2:1.6}),K(10,bi(232),{l2:1.55}),K(14,CA({lean:-10,l1:40,k1:-80,l2:300,k2:-60})),K(22,CA({l2:340}))],{ll:7});
+const bi=(r,a)=>CA({lean:-12,a1:66,e1:76,a2:38,e2:84,l1:46,k1:-112,l2:a,k2:2,rot:-r});
+move('uair',22,[H(5,8,13,85,10,100,lim('l2',[.64,3.9],[1,4.7,{d:12}])),H(9,10,12,85,8,80,lim('l2',[.64,3.9],[1,4.7,{d:10}]),{late:1})],[K(0,FALL),K(3,CA({lean:4,a1:60,a2:30,l1:60,k1:-110,l2:44,k2:-96,rot:-12})),K(5,bi(38,59.2),{l2:1.44}),K(6,bi(68,74.4),{l2:1.41}),K(7,bi(92,72.6),{l2:1.37}),K(8,bi(114,73.1),{l2:1.36}),K(9,bi(138,78.4),{l2:1.37}),K(10,bi(162,82.7),{l2:1.42}),K(13,CA({lean:0,a1:62,e1:76,a2:36,e2:84,l1:54,k1:-116,l2:60,k2:-70,rot:-232})),K(17,CA({lean:4,l1:56,k1:-110,l2:34,k2:-104,rot:-308})),K(22,P(FALL,{rot:-360}))],{ll:7});
 // down air: the stomp
 const sm=CA({lean:-4,a1:135,e1:20,a2:-135,e2:-20,l1:6,k1:-4,l2:-6,k2:-2});
 move('dair',29,[H(8,12,16,270,40,100,[...lim('l1',[1,6.6],[.62,5.9]),['body',[0,-4],21.9,{a:290}]])],[K(0,FALL),K(4,CA({lean:16,a1:120,e1:40,a2:-110,e2:-40,l1:84,k1:-140,l2:66,k2:-140})),K(6,CA({lean:18,a1:150,e1:30,a2:-140,e2:-30,l1:88,k1:-142,l2:70,k2:-142})),K(8,sm,{l1:1.5,l2:1.5}),K(12,sm,{l1:1.45,l2:1.45}),K(20,CA({l1:20,k1:-50})),K(29,FALL)],{ll:12});
@@ -387,7 +387,7 @@ const n=A.m[10].loop?(p.n-1)%A.m[2]+1:p.n,k=A.keys;let i=k.findIndex(q=>q.f>n);i
 let u=Math.max(0,Math.min(1,(n-a.f)/(b.f-a.f||1)));u=u*u*(3-2*u);const mix=(x,y)=>x+(y-x)*u,pose=a.pose.map((v,j)=>mix(v,b.pose[j]));
 // each jab of the flurry aims a little differently
 if(p.m=='jabr'&&spacie(p.t)){const d=[0,18,-20][Math.floor((p.n-1)/7)%3];pose[5]+=d*(n>2&&n<7?1:0)}
-const s={};for(const id of['a1','a2','l1','l2'])s[id]=mix(a.s[id]||1,b.s[id]||1);
+const s={};for(const id of['a1','a2','l1','l2','knee'])s[id]=mix(a.s[id]||1,b.s[id]||1);
 const tail=a.tail||b.tail?[mix((a.tail||b.tail)[0],(b.tail||a.tail)[0]),mix((a.tail||b.tail)[1],(b.tail||a.tail)[1])]:null;
 // Eago's up air hitbox sits higher, so his tail and leg reach further to fill it
 if(A.borrowed&&p.m=='uair'){for(const id in s)s[id]=1+(s[id]-1)*2.9;if(tail&&tail[1]>1)tail[1]=1+(tail[1]-1)*2.2}
@@ -397,7 +397,7 @@ function foxYaw(p,n){if(p.t==TYPES[6]&&p.st=='attack'&&p.m=='dthrow'){const u=Ma
 if(!spacie(p.t)||p.st!='attack'||p.m!='uair')return 0;const ease=u=>(u=Math.max(0,Math.min(1,u)),u*u*(3-2*u));return Math.PI*(ease((n-2)/9)+ease((n-14)/14))}
 // where a point of a limb (or the tail, or the body) is on screen, relative to the fighter
 function foxPoint(p,f,part,t){const[lean,a1,e1,a2,e2,l1,k1,l2,k2,rot,drop]=f.pose,hip=[0,-25+drop],sh=seg(...hip,180-lean,15);let x,y;
-if(part=='body'){x=t[0];y=-30+t[1]+drop*.5}else if(part=='tail'){[x,y]=seg(...hip,f.tail[0],35*f.tail[1]*t)}
+if(part=='body'){x=t[0];y=-30+t[1]+drop*.5}else if(part=='tail'){[x,y]=seg(...hip,f.tail[0],35*f.tail[1]*t)}else if(part=='knee')[x,y]=seg(...hip,l1,13*f.s.knee*t);
 else{const[o,a,b,len]=part=='a1'?[sh,a1,e1,11]:part=='a2'?[sh,a2,e2,11]:part=='l1'?[hip,l1,k1,13]:[hip,l2,k2,13],end=seg(...seg(...o,a,len),a+b,len+2);
 x=o[0]+(end[0]-o[0])*f.s[part]*t;y=o[1]+(end[1]-o[1])*f.s[part]*t}
 const spin=part=='body'?0:-rot*Math.PI/180,c=Math.cos(spin),s=Math.sin(spin),X0=x,Y0=-y-30,sc=p.t.sc||1;
@@ -941,7 +941,7 @@ const ring=(c,pt,z,r,rz=0)=>{const q=put(m,'ring',c,pt,z,r,r,r,rz);q.rotation.x=
 const lock=(c,x,y,z,sx,len,rz)=>sp(c,at(x,y),z,sx,len,rz);
 // decal on the torso surface: n = height, a = angle from the front toward the camera, rx/rz = torso radii
 const dec=(g,c,n,a,sx,sy,sz,rz=0,rx=w*1.7,rw=w*1.9,lift=.5)=>{const b=T(n,Math.cos(a)*(rx+lift)),q=put(m,g,c,b,Math.sin(a)*(rw+lift),sx,sy,sz,rz);q.rotation.y=(g=='spike'?1.5708:0)-a;return q};
-const legs=(len,fn)=>{for(const[l,k,z]of[[l2,k2,-7],[l1,k1,7]]){const a=seg(...hip,l,len),b=seg(...a,l+k,len);fn(a,b,z,z>0?1:-1,l,k)}},arms=(len,fn,az=AZ)=>{for(const[a,e,z]of[[a2,e2,-az],[a1,e1,az]]){const el=seg(...sh,a,len),f=seg(...el,a+e,len);fn(el,f,z,z>0?1:-1,a,a+e)}};
+const kneeLen=h==5&&foxFrame(p)?.s.knee||1,legs=(len,fn)=>{for(const[l,k,z]of[[l2,k2,-7],[l1,k1,7]]){const a=seg(...hip,l,z>0?len*kneeLen:len),b=seg(...a,l+k,len);fn(a,b,z,z>0?1:-1,l,k)}},arms=(len,fn,az=AZ)=>{for(const[a,e,z]of[[a2,e2,-az],[a1,e1,az]]){const el=seg(...sh,a,len),f=seg(...el,a+e,len);fn(el,f,z,z>0?1:-1,a,a+e)}};
 // fist with four curled fingers, pointing along the forearm
 const fist=(f,an,z,o,glove,skinc,s=1)=>{orb(m,f,3.6*s,glove,z);for(let i=0;i<4;i++){const q=seg(...seg(...f,an,2.6*s),an+90,(i-1.5)*1.7*s);orb(m,q,1.15*s,skinc,z+o*1.6*s)}orb(m,seg(...f,an+90,3*s),1.4*s,skinc,z+o*2*s)};
 
@@ -1005,9 +1005,9 @@ if(h==5){const RD='#d9202a',BK='#1f1c22',WH='#f4f4f8',MT='#aaa6b0',OR='#ff8a14',
 const flame=(pt,z,s,an=0)=>{sp(RD,pt,z,3.2*s,13*s,an);sp(OR,[pt[0]+1.4*s,pt[1]+2*s],z+Math.sign(z)*.5,2.1*s,10*s,an-.3);sp(YE,[pt[0]-1*s,pt[1]+3.4*s],z+Math.sign(z),1.3*s,6.5*s,an+.25)};
 const checks=(pt,z,cols,rows,s,rz)=>{const c=Math.cos(rz),n=Math.sin(rz);for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=(i-(cols-1)/2)*s,y=(j-(rows-1)/2)*s;put(m,'box',(i+j)%2?BK:WH,[pt[0]+x*c+y*n,pt[1]-x*n+y*c],z,s,s,.9,rz)}};
 legs(13,(a,b,z,o,l,k)=>{tp(hip,a,w*1.55,BK,z);tp(a,b,w*1.25,BK,z);checks(seg(...hip,l,7),z+o*w*1.55,2,6,1.7,l*rad);flame(seg(...a,l+k,7),z+o*w*1.3,.85,(l+k)*rad);ring(RD,a,z,w*1.4,l*rad);
-put(m,'rbox',RD,[b[0]+1.6,b[1]+.4],z,w*3.8,w*2.2,w*3.8);put(m,'rbox',BK,[b[0]+2,b[1]+2.8],z,w*4.2,w*.9,w*4.2);ring(BK,[b[0],b[1]-2.4],z,w*1.25)});
+const F=.8,dn=(1-F)*(2.8+w*.45);put(m,'rbox',RD,[b[0]+1.6*F,b[1]+.4*F+dn],z,w*3.8*F,w*2.2*F,w*3.8*F);put(m,'rbox',BK,[b[0]+2*F,b[1]+2.8*F+dn],z,w*4.2*F,w*.9*F,w*4.2*F);ring(BK,[b[0],b[1]-2.4],z,w*1.25)});
 arms(11,(el,f,z,o,a,an)=>{tp(sh,el,w*1.35,BK,z);ring(RD,seg(...sh,a,4),z,w*1.3,a*rad);tp(el,f,w*1.25,BK,z);orb(m,el,w*1.35,RD,z);flame(seg(...el,an,5.5),z+o*w*1.35,.62,an*rad+3.1416);ring(RD,seg(...el,an,7.6),z,w*1.4,an*rad);ring(BK,seg(...el,an,9),z,w*1.45,an*rad);fist(f,an,z,o,BK,SK,1.15);put(m,'rbox',MT,[f[0],f[1]-2.6],z+o*3,3,2.4,1.6,an*rad);put(m,'box',RD,f,z+o*3.6,4,1.4,.8,an*rad);if(o>0)checks(seg(...sh,a,2.6),z+w*1.4,4,3,1.5,a*rad)});
-put(m,'torso',BK,T(9),0,w*1.75,19,w*2,tl);
+const n1=m.n;put(m,'torso',BK,T(9),0,w*1.75,19,w*2,tl);
 for(const a of[.35,1.9]){dec('box',RD,10,a,.8,14,2.4,tl)}
 for(const[n,a,s]of[[6.5,.55,.85],[5.5,1.15,.7],[6,-.15,.7]]){dec('spike',RD,n,a,3*s,11*s,1,0);dec('spike',OR,n-.8,a+.05,2*s,8*s,1,-.25,w*1.7,w*1.9,.9);dec('spike',YE,n-1.6,a-.03,1.2*s,5*s,1,.2,w*1.7,w*1.9,1.3)}
 for(let i=0;i<4;i++)for(let j=0;j<2;j++)dec('box',(i+j)%2?BK:WH,13.6-j*1.5,.5+i*.17,.8,1.5,1.5);
@@ -1015,7 +1015,7 @@ dec('rbox',MT,13,1.35,1,3.2,3.4);dec('spike',OR,13,1.35,1,2.6,.8,0,w*1.7,w*1.9,1
 for(const z of[-6.5,6.5]){cap(m,T(17.5,w*.5),T(3,w*1.55),1.15,'#3a3640',z);put(m,'rbox',MT,T(12,w*1.75),z*1.08,2.6,3.4,3,tl);put(m,'rbox',BK,T(12,w*1.75+1),z*1.08,1,1.6,1.6,tl)}
 ring(BK,T(2),0,w*1.85,-tl);ring('#46424c',T(3),0,w*1.8,-tl);put(m,'rbox',MT,T(2.4,w*1.95),2,3,5.4,7.2,tl);put(m,'spike',OR,T(2.4,w*1.95+2),2,2.4,4,1.2,tl);
 ring(BK,[neck[0],neck[1]],0,w*1.2,-tl);ring(RD,[neck[0],neck[1]-1.6],0,w*1.05,-tl);
-const c=at(0,-.5);
+const n2=m.n,c=at(0,-.5);
 put(m,'ball',BK,c,0,11.6,11.4,11);put(m,'ball',BK,at(3.4,4.8),0,9.6,6.6,9.4);
 put(m,'ball',RD,at(3.6,-1),0,9,6.4,11.2);put(m,'ball','#ff7a10',at(4.6,-1),0,9,5.2,10.6);put(m,'ball','#ffc01f',at(7.6,-2),0,6.4,2.4,10.2);put(m,'ball',RD,at(2,8),0,8.6,2.6,9.8);
 for(const z of[-10.6,10.6]){orb(m,at(-1,-3),1.8,MT,z);orb(m,at(-1,-3),.8,BK,z*1.1);checks(at(-6,.5),z,3,4,1.8,.3);
@@ -1023,8 +1023,10 @@ for(const[x,y,sx,len,rz]of[[2,-8,2.4,10,1.85],[-1,-8.4,2,8,1.35]]){sp(RD,at(x,y)
 put(m,'rbox',RD,at(2,7),z*.86,11,2.6,2,-.28)}
 for(const[x,y,rz]of[[-4,-10.6,.35],[1,-11.2,0]])put(m,'rbox',WH,at(x,y),3.5,2,1.2,4.6,rz);
 for(const z of[-3,3]){put(m,'rbox',RD,at(12,6),z,2,1.8,3.4,.15);put(m,'box',BK,at(12.9,6),z,.6,.8,2.4)}
-sp(RD,at(-9,-9),0,5,11,1.15);sp(BK,at(-10,-8),.6,3,8,1.3)}
-
+sp(RD,at(-9,-9),0,5,11,1.15);sp(BK,at(-10,-8),.6,3,8,1.3)
+// back air: chest turns to the camera and the head goes on round to look behind him
+if(p.st=='attack'&&p.m=='bair'){const n=p.n,u=Math.max(0,Math.min(1,(n-1)/5,(28-n)/5)),e=u*u*(3-2*u),Q=new THREE.Quaternion(),turn=(from,to,[cx,cy],ax,ang)=>{Q.setFromAxisAngle(ax,ang);const o=new THREE.Vector3(cx,-cy,0);for(let i=from;i<to;i++){const q=m.pool[i];q.position.sub(o).applyQuaternion(Q).add(o);q.quaternion.premultiply(Q)}};
+turn(n1,n2,hip,new THREE.Vector3(neck[0]-hip[0],hip[1]-neck[1],0).normalize(),-1.2*e);turn(n2,m.n,H,UP,-2.8*e)}}
 if(h==7){const SK='#e8a86c',HR='#f2c75a',HL='#ffe08a',HD='#c8942f',BR='#6b3f2a',DK='#3b2a28',LT='#804a2c',GD='#e8ae2c',SV='#b4b0ba',SD='#77737e',PU='#5a2466',AC=BR;
 legs(12,(a,b,z,o,l,k)=>{tp(hip,a,w*1.55,DK,z);tp(a,b,w*1.25,DK,z);put(m,'rock',SV,[a[0]+w,a[1]],z,w*1.8,w*2.3,w*1.9,l*rad);ring(GD,[a[0]+w*.2,a[1]-2.6],z,w*1.5,l*rad);ring(GD,[a[0],a[1]+2.8],z,w*1.35,l*rad);
 tp(seg(...a,l+k,5),b,w*1.3,BR,z);ring(GD,seg(...a,l+k,5),z,w*1.4,(l+k)*rad);put(m,'rbox',SV,[b[0]+2,b[1]+1],z,w*4.2,w*2,w*3.6);put(m,'rbox',GD,[b[0]+2,b[1]+2.8],z,w*4.4,w*.7,w*3.8)});
@@ -1119,7 +1121,7 @@ for(let i=0;i<m.n;i++){const q=m.pool[i],o=was[i];if(!o||Math.abs(o[0]-q.positio
 const[x,y,f]=warp(w,q.position.x,-q.position.y),stretch=[0,1,2].map(e=>{ax.set(+(e==0),+(e==1),+(e==2)).applyQuaternion(q.quaternion);const c=ax.x*w.u[0]-ax.y*w.u[1];return Math.sqrt(c*c*f.along*f.along+Math.max(0,1-c*c)*f.across*f.across)});
 q.position.x=x;q.position.y=-y;q.scale.x*=stretch[0];q.scale.y*=stretch[1];q.scale.z*=stretch[2];q.quaternion.premultiply(spin)}})}
 // where the hands, feet and weapons ended up on screen, for the swing trails
-const raw=[...limbsOf(h,p.pose).map(q=>({p:[...q.end,q.z],i:q.i})),...m.ex.map(([x,y,z])=>({p:[x,y,z],i:1}))].map(({p:[x,y,z],i})=>{const w=plan?.find(q=>q.i==i);if(w)[x,y]=warp(w,x,y);return[x,y,z]}),
+const raw=[...limbsOf(h,p.pose).map(q=>({p:[...q.end,q.z],i:q.i})),...m.ex.map(([x,y,z])=>({p:[x,y,z],i:1}))].map(({p:[x,y,z],i})=>{const w=plan?.find(q=>q.i==i),kn=i==5&&h==5?foxFrame(p)?.s.knee||1:1;if(w)[x,y]=warp(w,x,y);if(kn>1.05)[x,y]=seg(0,-25+p.pose[10],p.pose[5],13*kn);return[x,y,z]}),
 ry=m.r.rotation.y,rz=m.r.rotation.z,zyx=m.r.rotation.order=='ZYX';
 p.tips=raw.map(([x,y,z])=>{let X0=x,Y0=-y-30,Z0=z;const turnY=()=>{const c=Math.cos(ry),n=Math.sin(ry);[X0,Z0]=[X0*c+Z0*n,Z0*c-X0*n]},turnZ=()=>{const c=Math.cos(rz),n=Math.sin(rz);[X0,Y0]=[X0*c-Y0*n,X0*n+Y0*c]};
 if(zyx){turnY();turnZ()}else{turnZ();turnY()}return[X0*p.f*sc*(2-sq),-(Y0+30)*sc*sq]})}
@@ -1374,7 +1376,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='3',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='4',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
