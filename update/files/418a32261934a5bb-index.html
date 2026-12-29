@@ -38,7 +38,10 @@ html{overflow-x:hidden}body:not(.play){background:#0d1030}
 .p2{background:#a87f0c!important}.p3{background:#23843f!important}.off{background:#444a66}
 .css .panels{grid-template-columns:repeat(4,1fr);gap:6px}.css .panel{flex-direction:column;align-items:stretch;gap:4px;padding:4px;transform:none;border-radius:6px}
 .css .who{display:flex;flex-direction:column;align-items:center;flex:1;background:#0005;text-align:center;min-height:60px}.css .who[aria-pressed=true]{border-color:#ffe36e;box-shadow:0 0 12px #ffe36e}.css .who .face{width:80%;margin:auto}.css .ready:disabled{opacity:.5}
-#settings{box-sizing:border-box;min-height:100%}#settings>button{max-width:320px;padding:12px;margin-top:20px;font-size:20px}
+#howto{box-sizing:border-box;min-height:100%;justify-content:flex-start;padding-top:clamp(12px,4vh,48px)}.htabs{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px}.htabs button{flex:1 1 110px;margin:0;padding:10px;font-size:18px;font-weight:800}.css .htabs button[aria-pressed=true]{background:#ffe36e;color:#141233}
+.hlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:10px}.hlist>div{background:#0b0d22b0;border-radius:6px;padding:12px 16px;text-align:left}.hlist strong{display:block;font-size:19px;color:#ffe36e;margin-bottom:3px}.hlist span{font-size:17px;line-height:1.4}
+.hkeys{display:grid;gap:1px 12px;background:#0b0d22b0;border-radius:6px;padding:10px 16px;text-align:left;font-size:16px}.hkeys>*{padding:4px 0;overflow-wrap:anywhere}.hkeys strong{color:#ffe36e}
+#settings{box-sizing:border-box;min-height:100%}#settings .vol.wide{justify-content:center}#settings>button{max-width:320px;padding:12px;margin-top:20px;font-size:20px}
 .hand{position:fixed;left:-14px;top:-2px;z-index:20;pointer-events:none;width:40px;height:48px;filter:drop-shadow(2px 4px 2px #000a);will-change:transform}.hand svg{display:block;width:100%;height:100%}.hand b{position:absolute;left:26px;top:34px;font:900 12px system-ui;color:#fff;border:2px solid #fff;border-radius:12px;padding:1px 4px;background:#d32f3f}button.hov{outline:4px solid #ffe36e;filter:brightness(1.25)}
 #results{box-sizing:border-box;min-height:100%;text-align:center}.win{font:italic 900 clamp(32px,8vw,64px) system-ui;margin:8px auto}.ranks{display:flex;justify-content:center;gap:8px;margin-bottom:12px}.rank{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;border:3px solid #fff;border-radius:8px;padding:6px;min-width:0}.rank em{font-size:28px;font-weight:900}#results .row{justify-content:center}
 .play #train{top:50%;left:50%;right:auto;transform:translate(-50%,-50%) scale(1.25);width:min(360px,76%);max-height:76%;overflow:auto;padding:12px;border:4px solid #aab4d8;border-radius:8px;flex-direction:column;justify-content:flex-start;gap:5px}#train h2{margin:0 0 4px;text-align:center}
@@ -65,7 +68,8 @@ html.pad,html.pad *{cursor:none!important}
 <div id="title"><h2>Skyledge</h2><button data-m="vs">Versus</button><button id="goonline">Online</button><button data-m="train">Training</button><button id="me">Account</button><button id="help">Controls</button><button id="opt">Settings</button><button id="exit">Exit game</button></div>
 <div id="quit" class="over" hidden><div role="dialog" aria-labelledby="ask"><h2 id="ask">Are you sure you want to exit?</h2><button id="yes">Yes, exit</button><button id="no">No, keep playing</button></div></div>
 <div id="bye" class="over" hidden><div><h2>Thanks for playing</h2><p>You can close this tab now.</p><button id="again">Back to main menu</button></div></div>
-<div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="fs">Full screen: off</button><div class="vol wide"><span>Menu music</span><button data-v="-10" aria-label="Music quieter">−</button><input type="range" min="0" max="100" aria-label="Menu music volume"><button data-v="10" aria-label="Music louder">+</button><b></b></div></div>
+<div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="sacc">Account</button><div class="vol wide"><span>Menu music</span><button data-v="-10" aria-label="Music quieter">−</button><input type="range" min="0" max="100" aria-label="Menu music volume"><button data-v="10" aria-label="Music louder">+</button><b></b></div><button id="sctl">Controls</button><button id="hgo">How to play</button><button id="fs">Full screen: off</button></div>
+<div id="howto" class="css" hidden></div>
 <canvas id="c" width="960" height="540" hidden></canvas>
 <div id="train" class="css" hidden></div>
 <div id="keys" class="css" hidden></div>
@@ -1753,7 +1757,7 @@ requestAnimationFrame(listen)}
 let tx=0,ty=0;
 function tilt(){let x=0,y=0;if(!playing&&!pwait)for(const g of pads()){const m=mapOf(g),v=a=>Math.max(0,...(m[a]||[]).map(id=>amount(g,id)));const h=v('cr')-v('cl'),w=v('cd')-v('cu');if(Math.abs(h)>.25)x=h;if(Math.abs(w)>.25)y=w}
 tx+=(x-tx)*.12;ty+=(y-ty)*.12;const moving=Math.abs(tx)+Math.abs(ty)>.005;
-for(const id of['title','menu','keys','settings','results']){const e=$(id);e.style.transform=moving?`perspective(900px) rotateY(${tx*22}deg) rotateX(${-ty*16}deg)`:'';e.style.boxShadow=moving?`${-tx*30}px ${-ty*30+10}px 40px #000a`:''}
+for(const id of['title','menu','keys','settings','howto','results']){const e=$(id);e.style.transform=moving?`perspective(900px) rotateY(${tx*22}deg) rotateX(${-ty*16}deg)`:'';e.style.boxShadow=moving?`${-tx*30}px ${-ty*30+10}px 40px #000a`:''}
 requestAnimationFrame(tilt)}
 requestAnimationFrame(tilt);
 // One pointer at a time: controller input hides the mouse cursor, and really moving the mouse (not a bump of the desk) brings it back and puts the hands away
@@ -1787,7 +1791,7 @@ if(performance.now()<calm)continue;const turn=(hit('dyeR')?1:0)-(hit('dyeL')?1:0
 if(NE){if(hit('s'))NE.edit?NE.key('s'):closeNamer();else if(hit('go'))NE.edit?NE.key('go'):closeNamer();else if(hit('a')&&t?.closest('#namer'))t.click();continue}if(hit('a')&&t){if(css&&t.matches('.who'))h.hold=[...t.closest('.panels').children].indexOf(t.parentElement);
 if(css&&t.matches('.tile')){const s=h.hold??(mode=='train'?0:i);if(mode=='vs'&&types[s]=='off')types[s]='hmn';pick=s;h.hold=null}t.click()}
 else if(hit('s')&&!$('quit').hidden)$('no').click();else if(hit('s')&&!$('bye').hidden)$('again').click();
-else if(hit('s'))($('settings').hidden?document.querySelector('#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
+else if(hit('s'))($('settings').hidden?document.querySelector('#howto:not([hidden]) .bar button,#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
 else if(hit('go')&&$('quit').hidden&&$('bye').hidden)(!$('results').hidden?$('tocss'):!$('title').hidden?document.querySelector('#title button[data-m=vs]'):$('menu').hidden?document.querySelector('#online:not([hidden]) #quick:not(:disabled)'):css?document.querySelector('.ready'):t?.matches('.tile')?t:document.querySelector('.stages .tile'))?.click()}
 document.querySelectorAll('.hov').forEach(e=>over.has(e)||e.classList.remove('hov'));over.forEach(e=>e.classList.add('hov'));
 requestAnimationFrame(cursors)}
@@ -1799,6 +1803,54 @@ if(e.code!='Escape'){const[i,a]=wait,old=kbOf(i)[a];if(kFor){const m={...kbOf(i)
 $('help').onclick=()=>openKeys(null);const fsLabel=()=>$('fs').textContent=document.fullscreenEnabled||document.fullscreenElement?'Full screen: '+(document.fullscreenElement?'on':'off'):'Full screen is blocked in this window. Open the game in a browser tab.';
 $('fs').onclick=()=>{wantFull=!document.fullscreenElement;if(wantFull)goFull();else document.exitFullscreen()};
 addEventListener('fullscreenchange',()=>{owed=false;asking=0;document.querySelector('.fnote')?.remove();fsLabel()});fsLabel();
+// How to play, opened from Settings: one topic at a time so each fits on screen without scrolling
+const HOWTO={
+Basics:[['Goal','Knock the others off the screen. Everyone has 4 lives, and the last fighter left wins.'],
+['Damage','Hits raise your percent. The higher it is, the farther you fly.'],
+['Move','Tilt the stick or press left and right to run. A light tilt or the walk key walks.'],
+['Jump','Jump again in the air for a double jump. The short hop button, or a quick tap of jump, gives a low hop.'],
+['Platforms','Jump up through them. Tap down to drop through.'],
+['Fast fall','Press down while falling to drop faster.'],
+['Get back to the stage','Use your double jump first, then up special. You grab the ledge when you fall next to it.'],
+['On the ledge','Jump, attack to climb up hitting, shield to roll up, press toward the stage to climb, or away to let go.']],
+Attacks:[['Attack','Press it alone for a jab, with a direction for a tilt, or while running for a dash attack.'],
+['Strong attack','Big launching hits to the side, up or down. On a controller, flick the right stick or C-stick.'],
+['In the air','Attack with no direction, forward, back, up or down gives five different moves. The right stick or C-stick works too.'],
+['Special','Alone, to the side, up or down. Each fighter has their own four.'],
+['Charged specials','Some specials get stronger the longer you charge them, like Gorillum’s punch.'],
+['Grab and throw','Grab beats shields. Then press a direction to throw, or attack to hit first.'],
+['Banana peels and bombs','Press attack next to a banana peel to pick it up. Attack with a direction throws what you hold.']],
+Defense:[['Shield','Hold it to block. It shrinks as you use it, and if it breaks you are stunned.'],
+['Dodge on the ground','While shielding, press left or right to roll, or down to dodge on the spot.'],
+['Air dodge','Press shield in the air with a direction. You can’t act again until you land.'],
+['Shield grab','Press attack or grab while shielding.'],
+['Tech','Press shield just before you hit the ground to get up at once. Hold left or right to roll away.'],
+['Steer when hit (DI)','Hold a direction as you are launched to change your path. This saves lives.']],
+Advanced:[['Wavedash','Hold down and to the side, then press jump and shield together to slide along the ground.'],
+['Reverse aerial rush','Run, flick back and jump during the skid. You fly forward facing backward, ready for a back air.'],
+['B-reverse','Use a special, then right away tap the other way. You turn around and fly back.'],
+['Turnaround special','Flick back, let go, then use a special. You face the other way but keep drifting.'],
+['Wave bounce','Do a turnaround special, then right away tap forward. You face forward but fly back.'],
+['Wall jump','Below the ledge, press jump while falling against the side of the stage.'],
+['Jump out of a down special','Press jump during Zippy, Eago, Scar or Soltice’s down special.']]};
+const BTN={xbox:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Left stick','Right stick','D-pad up','D-pad down','D-pad left','D-pad right'],gc:['X','A','B','Y','L','R','','Z']};
+let howTab='Basics';
+function howto(tab){howTab=tab||howTab;const m=$('howto');m.innerHTML='';$('settings').hidden=true;m.hidden=false;
+const top=el('div','bar','',m);el('button','','Back',top).onclick=closeHow;el('h2','','How to play',top);el('span','','',top);
+const row=el('div','htabs','',m);[...Object.keys(HOWTO),'Controls'].forEach(t=>{const b=el('button','',t,row);b.setAttribute('aria-pressed',t==howTab);b.onclick=()=>howto(t)});
+if(howTab!='Controls'){const g=el('div','hlist','',m);HOWTO[howTab].forEach(([a,b])=>{const c=el('div','','',g);el('strong','',a,c);el('span','',b,c)});return}
+const kind=(map,k)=>a=>a=='w'?'Light tilt':'lrud'.includes(a)?'Left stick':[...(map[a]||[]).map(x=>x[0]=='b'?k&&BTN[k][x.slice(1)]||'Button '+x.slice(1):'Stick'),...(a=='t'?[k=='xbox'?'Right stick':'C-stick']:[])].join(', ')||'Not set';
+const g0=pads()[0],std=g0?.mapping=='standard',k0=g0&&(std?GCPAD.test(g0.id)?'':'xbox':GCPAD.test(g0.id)?'gc':''),key=n=>a=>label(K[n][a]).replace(/^(Shift|Control|Alt)(Left|Right)$/,'$2 $1').replace('Decimal','.'),cols=[['Player 1 keys',key(0)],['Player 2 keys',key(1)],...(g0?[['Your controller',kind(mapOf(g0),k0)]]:[['Xbox',kind(LAYOUT.xbox,'xbox')],['GameCube',kind(LAYOUT.gc,'gc')]])];
+const g=el('div','hkeys','',m);g.style.gridTemplateColumns='1.3fr'+' 1fr'.repeat(cols.length);['Action',...cols.map(c=>c[0])].forEach(t=>el('strong','',t,g));
+for(const a in NAMES){el('b','',NAMES[a],g);cols.forEach(c=>el('span','',c[1](a),g))}
+el('p','','A name picked on character select can have its own buttons.',m);el('button','hgo','Change controls',m).onclick=()=>{m.hidden=true;backTo='howto';openKeys(null)}}
+function closeHow(){$('howto').hidden=true;$('settings').hidden=false}
+$('hgo').onclick=()=>howto('Basics');
+addEventListener('keydown',e=>{if(e.code=='Escape'&&!$('howto').hidden)closeHow()});
+addEventListener('gamepadconnected',()=>{if(!$('howto').hidden)howto()});
+let backTo='';const goBack=()=>{const b=backTo;backTo='';$(b).hidden=false};
+$('sctl').onclick=()=>{$('settings').hidden=true;backTo='settings';openKeys(null)};
+$('sacc').onclick=()=>{$('settings').hidden=true;backTo='settings';openAcct()};
 $('opt').onclick=()=>{$('title').hidden=true;$('settings').hidden=false;fsLabel()};$('optback').onclick=()=>{$('settings').hidden=true;$('title').hidden=false};
 document.querySelectorAll('#title button[data-m]').forEach(b=>b.onclick=()=>{goFull();mode=b.dataset.m;title=false;step2=false;pick=0;reset();menu();screen()});
 addEventListener('keydown',e=>{if(!playing)return;if(e.code=='Escape')$('back').click();if(e.code=='Enter'&&over&&!N)reset()});
@@ -1846,8 +1898,8 @@ function record(how){const a=acct(),i=N?N.me:0,p=roster.find(q=>q.i==i);if(!a||!
 const s=N?a.on:a.off;s[how]++;s.kos+=p.kos||0;s.falls+=p.falls||0;s.sds+=p.sds||0;if(how=='w')s.best=Math.max(s.best,++s.run);else if(how=='l')s.run=0;a.used[p.t.name]=(a.used[p.t.name]||0)+1;saveAcc()}
 let acctNext=null,making=false,erasing=false;
 function openAcct(next){acctNext=typeof next=='function'?next:null;making=!acct();erasing=false;$('title').hidden=true;$('acct').hidden=false;drawAcct()}
-function closeAcct(){$('acct').hidden=true;$('title').hidden=false;nameTitle()}
-const nameTitle=()=>$('me').textContent=acct()?'Account: '+acct().name:'Create an account';
+function closeAcct(){$('acct').hidden=true;if(backTo)goBack();else $('title').hidden=false;nameTitle()}
+const nameTitle=()=>$('sacc').textContent=$('me').textContent=acct()?'Account: '+acct().name:'Create an account';
 function drawAcct(){const m=$('acct'),a=acct();m.innerHTML='';const top=el('div','bar','',m);el('button','',a||!making?'Back':'Not now',top).onclick=()=>{if(making&&a){making=false;drawAcct()}else closeAcct()};el('h2','',making?'Create an account':'Account',top);el('span','','',top);
 if(making||!a){const box=el('div','abox','',m),i=field('acctname','Your name','',16,box),ok=()=>{const v=i.value.trim().slice(0,16);if(!v){netNote('Type a name first.');i.focus();return}if(ACC.list.some(q=>q.name.toLowerCase()==v.toLowerCase())){netNote('There is already an account with that name here.');return}
 const n={id:Math.random().toString(36).slice(2),name:v,made:Date.now(),on:blank(),off:blank(),used:{}};ACC.list.push(n);ACC.cur=n.id;if(!saveAcc())netNote('This window can\u2019t save, so the account lasts until you close it.',7000);making=false;nameTitle();if(acctNext){const f=acctNext;acctNext=null;closeAcct();f()}else drawAcct()};
@@ -2035,7 +2087,7 @@ addEventListener('keydown',e=>{const i=$('newname');if(!NE)return;if(i&&e.target
 // ---- the Controls screen edits either everyone's standard controls (kFor = null) or one name's own
 let kFor=null;const kbOf=i=>kFor?.kb[i]||K[i];
 function openKeys(a){kFor=a;wait=pwait=null;$('title').hidden=$('menu').hidden=true;$('keys').hidden=false;keys()}
-function closeKeys(){wait=pwait=null;kFor=null;$('keys').hidden=true;if(title)$('title').hidden=false;else{screen();menu()}}
+function closeKeys(){wait=pwait=null;kFor=null;$('keys').hidden=true;if(backTo)goBack();else if(title)$('title').hidden=false;else{screen();menu()}}
 function setPad(g,map){if(kFor){kFor.pads[padKind(g)]=map;saveNames()}else{padMap[g.id]=map;savePads()}}
 function whose(m){if(!NM.list.length)return;const r=el('div','row kwho','',m);el('b','','Controls for',r);for(const a of[null,...NM.list]){const b=el('button','',a?a.name:'No name',r);b.setAttribute('aria-pressed',a==kFor);b.onclick=()=>{kFor=a;wait=pwait=null;keys()}}}
 reset();menu();screen();requestAnimationFrame(loop);
