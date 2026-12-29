@@ -38,6 +38,9 @@ html{overflow-x:hidden}body:not(.play){background:#0d1030}
 .p2{background:#a87f0c!important}.p3{background:#23843f!important}.off{background:#444a66}
 .css .panels{grid-template-columns:repeat(4,1fr);gap:6px}.css .panel{flex-direction:column;align-items:stretch;gap:4px;padding:4px;transform:none;border-radius:6px}
 .css .who{display:flex;flex-direction:column;align-items:center;flex:1;background:#0005;text-align:center;min-height:60px}.css .who[aria-pressed=true]{border-color:#ffe36e;box-shadow:0 0 12px #ffe36e}.css .who .face{width:80%;margin:auto}.css .ready:disabled{opacity:.5}
+#howto{box-sizing:border-box;min-height:100%;justify-content:flex-start;padding-top:clamp(12px,4vh,48px)}.htabs{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px}.htabs button{flex:1 1 110px;margin:0;padding:10px;font-size:18px;font-weight:800}.css .htabs button[aria-pressed=true]{background:#ffe36e;color:#141233}
+.hlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:10px}.hlist>div{background:#0b0d22b0;border-radius:6px;padding:12px 16px;text-align:left}.hlist strong{display:block;font-size:19px;color:#ffe36e;margin-bottom:3px}.hlist span{font-size:17px;line-height:1.4}
+.hkeys{display:grid;gap:1px 12px;background:#0b0d22b0;border-radius:6px;padding:10px 16px;text-align:left;font-size:16px}.hkeys>*{padding:4px 0;overflow-wrap:anywhere}.hkeys strong{color:#ffe36e}
 #settings{box-sizing:border-box;min-height:100%}#settings>button{max-width:320px;padding:12px;margin-top:20px;font-size:20px}
 .hand{position:fixed;left:-14px;top:-2px;z-index:20;pointer-events:none;width:40px;height:48px;filter:drop-shadow(2px 4px 2px #000a);will-change:transform}.hand svg{display:block;width:100%;height:100%}.hand b{position:absolute;left:26px;top:34px;font:900 12px system-ui;color:#fff;border:2px solid #fff;border-radius:12px;padding:1px 4px;background:#d32f3f}button.hov{outline:4px solid #ffe36e;filter:brightness(1.25)}
 #results{box-sizing:border-box;min-height:100%;text-align:center}.win{font:italic 900 clamp(32px,8vw,64px) system-ui;margin:8px auto}.ranks{display:flex;justify-content:center;gap:8px;margin-bottom:12px}.rank{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;border:3px solid #fff;border-radius:8px;padding:6px;min-width:0}.rank em{font-size:28px;font-weight:900}#results .row{justify-content:center}
@@ -65,7 +68,8 @@ html.pad,html.pad *{cursor:none!important}
 <div id="title"><h2>Skyledge</h2><button data-m="vs">Versus</button><button id="goonline">Online</button><button data-m="train">Training</button><button id="me">Account</button><button id="help">Controls</button><button id="opt">Settings</button><button id="exit">Exit game</button></div>
 <div id="quit" class="over" hidden><div role="dialog" aria-labelledby="ask"><h2 id="ask">Are you sure you want to exit?</h2><button id="yes">Yes, exit</button><button id="no">No, keep playing</button></div></div>
 <div id="bye" class="over" hidden><div><h2>Thanks for playing</h2><p>You can close this tab now.</p><button id="again">Back to main menu</button></div></div>
-<div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="fs">Full screen: off</button><div class="vol wide"><span>Menu music</span><button data-v="-10" aria-label="Music quieter">−</button><input type="range" min="0" max="100" aria-label="Menu music volume"><button data-v="10" aria-label="Music louder">+</button><b></b></div></div>
+<div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="fs">Full screen: off</button><div class="vol wide"><span>Menu music</span><button data-v="-10" aria-label="Music quieter">−</button><input type="range" min="0" max="100" aria-label="Menu music volume"><button data-v="10" aria-label="Music louder">+</button><b></b></div><button id="hgo">How to play</button><button id="sctl">Controls</button><button id="sacc">Account</button></div>
+<div id="howto" class="css" hidden></div>
 <canvas id="c" width="960" height="540" hidden></canvas>
 <div id="train" class="css" hidden></div>
 <div id="keys" class="css" hidden></div>
@@ -78,7 +82,7 @@ html.pad,html.pad *{cursor:none!important}
 <div class="vol side"><span aria-hidden="true">♪</span><button data-v="10" aria-label="Music louder">+</button><input type="range" min="0" max="100" aria-label="Menu music volume" orient="vertical"><button data-v="-10" aria-label="Music quieter">−</button><b></b></div>
 <p><b>Player 1:</b> A/D move (hold Shift to walk), W up, S crouch and fast fall. Space jump, F short hop, J attack, I strong, K special, L shield and dodge, U grab.<br>
 <b>Player 2:</b> arrows move. Numpad 0 jump, . short hop, 1 attack, 4 strong, 2 special, 3 shield, 5 grab. Gamepads work too.</p>
-<p><b>Tech:</b> wavedash by holding a down-diagonal and pressing shield with jump (or during a jump). Landing lag cancels automatically. Reverse aerial rush: run, flick back and jump during the skid to jump backwards while still moving forward, then press forward and attack for a back air. Press shield just before landing to tech. Hold a direction when hit to DI. Down special can be jump-cancelled.</p>
+<p><b>Tech:</b> wavedash by holding a down-diagonal and pressing shield with jump (or during a jump). Landing lag cancels automatically. Reverse aerial rush: run, flick back and jump during the skid to jump backwards while still moving forward, then press forward and attack for a back air. Press shield just before landing to tech. Hold a direction when hit to DI. Down special can be jump-cancelled. B-reverse: use a special, then right away tap the stick the other way to turn around and reverse your momentum. Wave bounce: flick back, let go and use a special, then right away tap forward to keep facing forward but fly backwards.</p>
 <script src="three.min.js"></script><script src="peerjs.min.js"></script>
 <script>
 const C=document.getElementById('c'),X2=0;let X=C.getContext('2d');
@@ -806,7 +810,7 @@ const held={};let show=false,P,shots,over,freeze,mode='vs',playing=false,sel=[0,
 function fx(x,y,col,n,v){if(N&&!once([x/24|0,y/24|0,n].join()))return;for(let i=0;i<n;i++){const a=Math.random()*7,q=v*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,col,life:14+Math.random()*12})}}
 onkeydown=e=>{if([0,1,2,3].some(i=>Object.values(nick(i)?.kb[i]||K[i]).includes(e.code)))e.preventDefault();held[e.code]=1};
 onkeyup=e=>held[e.code]=0;onblur=()=>{for(const k in held)held[k]=0};
-function fighter(i){return{i,t:prac&&i?BAG:TYPES[sel[i]],pose:null,x:[340,620,430,530][i],y:FY,vx:0,vy:0,kx:0,ky:0,f:i%2?-1:1,st:'idle',n:0,pct:0,stock:4,sh:60,air:false,jumps:1,inv:0,lag:0,hit:false,tech:0,buf:{},in:{},prev:{},cool:0,upUsed:false,drop:0,ledges:0,gp:0,item:0,peel:0,chg:0,wall:false,lcd:0}}
+function fighter(i){return{i,t:prac&&i?BAG:TYPES[sel[i]],pose:null,x:[340,620,430,530][i],y:FY,vx:0,vy:0,kx:0,ky:0,f:i%2?-1:1,st:'idle',n:0,pct:0,stock:4,sh:60,air:false,jumps:1,inv:0,lag:0,hit:false,tech:0,buf:{},in:{},prev:{},cool:0,upUsed:false,drop:0,ledges:0,gp:0,item:0,peel:0,chg:0,lx:0,tx:0,tn:0,tm:0,bh:0,brev:0,wall:false,lcd:0}}
 let roster=[],endT=0,count=0,score=0,scored=[];const SPY=130;
 function results(){playing=false;screen();$('menu').hidden=$('online').hidden=true;const m=$('results');m.hidden=false;m.innerHTML='';
 const rank=roster.slice().sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(b.dead||0)-(a.dead||0)),w=rank[0],who=p=>N?(p.i==N.me?'You:':N.name+':'):types[p.i]=='cpu'?'CPU':tagOf(p.i)?tagOf(p.i)+':':'P'+(p.i+1);
@@ -842,10 +846,13 @@ function attack(p,m){if(m=='fthrow'&&p.t==TYPES[4])m='carry';set(p,'attack');p.m
  // a side special started on the ground stays over that platform
  p.home=m=='side'&&!p.air?[[L,FY,R-L],...PL].find(([x,y,w])=>Math.abs(p.y-y)<3&&p.x>=x&&p.x<=x+w):null}
 function airdodge(p){let x=dirx(p.in),y=diry(p.in),d=Math.hypot(x,y)||1;p.vx=x/d*11;p.vy=y/d*11;p.kx=p.ky=0;p.air=true;set(p,'dodge')}
+const BREV=4,FLICK=10;// frames after a special for the B-reverse; frames a backward flick counts before one
+function reversing(p,x){const tap=x&&x!=p.lx;p.lx=x;if(p.bh)p.bh--;if(!x)p.bh=0;if(tap){if(p.air&&(!p.tn||Math.abs(p.vx)>Math.abs(p.tm)))p.tm=p.vx;p.tx=x;p.tn=FLICK}else if(p.tn)p.tn--;
+if(p.brev){p.brev--;if(p.st!='attack')p.brev=0;else if(tap&&x==-p.f){p.f=x;p.vx=-p.vx;p.bh=12;p.brev=p.tn=0;fx(p.x,p.y-30,'#ffffff',6,3)}}}
 function actions(p){const c=p.in,x=dirx(c);
 if((p.item||p.peel)&&(p.buf.a>0||p.buf.t>0)){const k=p.buf.t>0&&p.aim||c,ax=dirx(k);p.buf.a=p.buf.t=0;if(ax&&!p.air)p.f=ax;p.toss=[ax*p.f,diry(k)];attack(p,'toss');return true}
 if(p.buf.a>0&&pickUp(p))return true;
-if(use(p,'s')){if(c.u){if(!p.upUsed){p.upUsed=true;if(x)p.f=x;attack(p,'up');const q=mv(p,'up')[10].rise;p.air=p.t!=TYPES[5]&&!mv(p,'up')[10].stay||p.aerial;p.vy=q[1];p.vx=x*q[0];return true}}else if(!c.d&&x&&p.air&&p.sideUsed&&tabled(p.t)&&(!p.t.smash||p.t==TYPES[3])){}// one side special per trip through the air, since it no longer ends in free fall
+if(use(p,'s')){p.brev=BREV;if(BREV&&!x&&p.tn&&p.tx==-p.f){p.f=p.tx;if(p.air)p.vx=p.tm}p.tn=0;if(c.u){if(!p.upUsed){p.upUsed=true;if(x)p.f=x;attack(p,'up');const q=mv(p,'up')[10].rise;p.air=p.t!=TYPES[5]&&!mv(p,'up')[10].stay||p.aerial;p.vy=q[1];p.vx=x*q[0];return true}}else if(!c.d&&x&&p.air&&p.sideUsed&&tabled(p.t)&&(!p.t.smash||p.t==TYPES[3])){}// one side special per trip through the air, since it no longer ends in free fall
 else{if(x)p.f=x;if(!c.d&&x&&p.air)p.sideUsed=true;attack(p,c.d?'shine':x?p.t==TYPES[8]&&!c.w?'sideS':'side':'neutral');return true}}
 if(p.air){
  if(use(p,'b')){airdodge(p);return true}
@@ -874,7 +881,7 @@ if(p.rar&&!['squat','fall','attack'].includes(p.st))p.rar=0;
 if(p.rar&&p.air&&p.rarHold)p.rarHold=x!=-p.rar?0:p.rarHold-1;
 if(p.st=='run'&&!p.dashT){p.ran=7;p.ranF=p.f;p.ranV=Math.abs(p.vx)}else if(p.ran)p.ran--;
 if(p.ran&&x==-p.ranF&&!c.w&&!c.d&&!p.air&&(p.st=='run'||p.st=='idle'||p.st=='walk')){p.ran=0;p.f=x;p.rv=p.ranF*p.ranV;p.dashT=0;set(p,'turn')}
-switch(p.st){case'sun':p.vx=p.vy=p.kx=p.ky=0;if(p.n>=p.lag){const a=p.after;p.after=null;if(a){p.pct-=a[1];launch(p,...a)}else set(p,p.air?'fall':'idle')}break;
+reversing(p,x);switch(p.st){case'sun':p.vx=p.vy=p.kx=p.ky=0;if(p.n>=p.lag){const a=p.after;p.after=null;if(a){p.pct-=a[1];launch(p,...a)}else set(p,p.air?'fall':'idle')}break;
 case'idle':case'walk':case'run':case'crouch':
  if(actions(p))break;
  if(c.d){p.st='crouch';friction(.5);if(use(p,'d')&&p.y<FY){p.drop=12;p.air=true;p.y+=2;set(p,'fall')}}
@@ -892,7 +899,7 @@ case'helpless':
  if(!(p.rar&&(!x||x==-p.rar&&p.rarHold||x==p.rar&&p.vx*x>t.air))){p.rar=0;const a=t.acc||.5;p.vx+=Math.max(-a,Math.min(a,x*t.air-p.vx))}if(c.d&&p.vy>0&&!p.dheld)p.vy=t.ff;break;
 case'dodge':p.vx*=.9;p.vy*=.9;if(p.n>3&&p.n<(t.dg?30:28))p.inv=1;if(p.n>=(t.dg?49:35))set(p,'helpless');break;
 case'attack':{const m=mv(p,p.m);
- if(p.air){if(p.m!='up')if(x){if(x*p.vx<0)p.vx+=x*(t.acc||.5);else if(x*p.vx<t.air)p.vx=x*Math.min(t.air,x*p.vx+.15)}if(c.d&&p.vy>0&&p.m!='shine')p.vy=t.ff}else friction(p.m=='dash'?.25:.5);
+ if(p.air){if(p.m!='up')if(x&&!(p.bh&&x*p.vx<0)){if(x*p.vx<0)p.vx+=x*(t.acc||.5);else if(x*p.vx<t.air)p.vx=x*Math.min(t.air,x*p.vx+.15)}if(c.d&&p.vy>0&&p.m!='shine')p.vy=t.ff}else friction(p.m=='dash'?.25:.5);
  // Zippy and Eago: jab, jab, rapid kicks; separate hits reconnect; small lunges
  if(p.m=='toss'&&p.n==8)tossItem(p);if(t.smash){if(smash(p,x,c,limbMove(p)))break}else if(tabled(t)){const A=limbMove(p),blaze=t==TYPES[5],wolf=!spacie(t);if(blaze)falcon(p,x,A);
  if(p.m=='jab'||p.m=='jab2'){if(p.n==1)p.next=false;if(use(p,'a'))p.next=true;if(p.n>=(blaze?p.m=='jab'?9:8:p.m=='jab'||wolf?7:9)&&(p.next||p.m=='jab2'&&c.a&&!wolf)){attack(p,p.m=='jab'?'jab2':wolf?'jab3':'jabr');p.next=false;break}}
@@ -1081,7 +1088,7 @@ if(h==3){
  if(p.m=='up'&&n>=20&&n<46&&p.fv){const s=Math.hypot(...p.fv),tx=x,ty=diry(c);if((tx||ty)&&s){const a=Math.atan2(p.fv[1],p.fv[0]),b=Math.atan2(ty,tx),d=Math.atan2(Math.sin(b-a),Math.cos(b-a)),t=a+Math.max(-.07,Math.min(.07,d));p.fv=[Math.round(Math.cos(t)*s*4096)/4096,Math.round(Math.sin(t)*s*4096)/4096];if(Math.abs(p.fv[0])>1)p.f=Math.sign(p.fv[0])}}
  if(p.m=='shine'&&n==20){if(!p.peel){shots=shots.filter(s=>!(s.o==p&&s.k=='peel'));shot(p,{x:p.x-p.f*14,y:p.y-54,v:-p.f*2.4,vy:-7,g:.5,d:3,trap:1,trip:34,r:9,life:600,k:'peel'})}}}
 if(h==4){
- if(p.m=='neutral'){p.gp=p.gp||0;if(p.air)p.vx*=.97;if(p.gp>=10||n>2&&(use(p,'s')||use(p,'a'))){p.pw=p.gp;const k=p.gp>=10?'punchF':'punch';p.gp=0;return go(k)}
+ if(p.m=='neutral'){p.gp=p.gp||0;if(p.air)p.vx*=.97;if(p.gp>=10||n>2&&(use(p,'s')||use(p,'a'))){p.pw=p.gp;if(n>2)p.brev=BREV;const k=p.gp>=10?'punchF':'punch';p.gp=0;return go(k)}
   if(n>3&&(['b','j','h','g','l','r'].some(k=>p.buf[k]>0)))return end();if(n%11==0){p.gp++;fx(p.x-p.f*8,p.y-50,'#ffe36e',5,4);if(p.gp>=10){fx(p.x,p.y-40,'#ffffff',30,7);return end()}}return false}
  if(/^punchF/.test(p.m)&&n==19)shake=12;if(p.m=='up'&&!p.aerial){if(n>=19&&n<=63)p.vx=x?x*5:p.vx*.9;p.upUsed=false}
  if(p.m=='up'&&p.aerial&&n>4&&n<68){if(x)p.vx=Math.max(-7.4,Math.min(7.4,p.vx+x*.45));if(p.vy>1.6)p.vy=1.6}
@@ -1094,7 +1101,7 @@ if(h==7){
  if(p.m=='dair'){if(n<14&&p.vy>0)p.vy*=.6;if(n>=17&&n<=64)p.vy=14.5}
  if(p.m=='shine'&&n==17&&!p.item){p.item=299;fx(p.x+p.f*4,p.y-62,'#ffd23f',8,4)}}
 if(h==8){
- if(p.m=='neutral'){p.gp=p.gp||0;if(p.air)p.vx*=.98;if(p.gp>=125||n>8&&(use(p,'s')||use(p,'a'))){p.pw=p.gp/125;const k=p.gp>=125?'blastF':'blast';p.gp=0;return go(k)}
+ if(p.m=='neutral'){p.gp=p.gp||0;if(p.air)p.vx*=.98;if(p.gp>=125||n>8&&(use(p,'s')||use(p,'a'))){p.pw=p.gp/125;if(n>2)p.brev=BREV;const k=p.gp>=125?'blastF':'blast';p.gp=0;return go(k)}
   if(n>3&&(['b','j','h','g','l','r'].some(k=>p.buf[k]>0)))return end();if(n>13&&++p.gp>=125){fx(p.x+p.f*30,p.y-36,'#ffffff',24,6);return end()}if(n%8==0)fx(p.x+p.f*30,p.y-36,'#8ff4ff',2,3);return false}
  if(p.m=='blast'&&n==3||p.m=='blastF'&&n==16){const q=p.pw||0,r=Math.round((1.9+6.1*q)*3.7);shot(p,{x:p.x+p.f*(26+r*.6),y:p.y-36,v:p.f*Math.round((9+4*q)*4)/4,d:Math.round((5+23*q)*10)/10,r,life:60,k:'charge',kb:[q>.6?40:361,14+32*q,42+8*q]});p.vx-=p.f*q*3;if(q>.9)shake=10}
  if(p.m=='side'&&n==18&&shots.filter(s=>s.o==p&&s.k=='homing').length<2)shot(p,{v:p.f*5.6,home:1,d:8,r:8,life:118,k:'homing',kb:[361,30,45]});
@@ -1110,6 +1117,7 @@ if(p.m=='shine'){if(n==1){p.tv=p.vx;if(!p.air)p.torn=0;p.torn=p.torn||0}if(n>=8&
 function smashLand(p){const q=mv(p,p.m)[10],n=p.n;
 if(q.land&&n>=q.land[0]&&n<=q.land[1]){attack(p,q.land[2]);shake=6;return}
 if(p.m=='up'&&!p.aerial&&!q.rise?.[1]&&q.stay)return;
+if(p.m=='punchF'&&n<=20){p.aerial=false;return}// a full charge punch carries on through a landing, so it works out of a short hop
 if(q.ac&&(n<=q.ac[0]||n>=q.ac[1]))set(p,'land',4);else if(q.ll!=null)set(p,'land',q.ll);else if(p.m=='up')set(p,'land',18)}
 // what a hit does besides launching. Returns true when the normal launch should not happen
 function extra(p,o,m){const x=m[10]?.x;if(!x||o.inv)return false;
@@ -1749,7 +1757,7 @@ requestAnimationFrame(listen)}
 let tx=0,ty=0;
 function tilt(){let x=0,y=0;if(!playing&&!pwait)for(const g of pads()){const m=mapOf(g),v=a=>Math.max(0,...(m[a]||[]).map(id=>amount(g,id)));const h=v('cr')-v('cl'),w=v('cd')-v('cu');if(Math.abs(h)>.25)x=h;if(Math.abs(w)>.25)y=w}
 tx+=(x-tx)*.12;ty+=(y-ty)*.12;const moving=Math.abs(tx)+Math.abs(ty)>.005;
-for(const id of['title','menu','keys','settings','results']){const e=$(id);e.style.transform=moving?`perspective(900px) rotateY(${tx*22}deg) rotateX(${-ty*16}deg)`:'';e.style.boxShadow=moving?`${-tx*30}px ${-ty*30+10}px 40px #000a`:''}
+for(const id of['title','menu','keys','settings','howto','results']){const e=$(id);e.style.transform=moving?`perspective(900px) rotateY(${tx*22}deg) rotateX(${-ty*16}deg)`:'';e.style.boxShadow=moving?`${-tx*30}px ${-ty*30+10}px 40px #000a`:''}
 requestAnimationFrame(tilt)}
 requestAnimationFrame(tilt);
 // One pointer at a time: controller input hides the mouse cursor, and really moving the mouse (not a bump of the desk) brings it back and puts the hands away
@@ -1783,7 +1791,7 @@ if(performance.now()<calm)continue;const turn=(hit('dyeR')?1:0)-(hit('dyeL')?1:0
 if(NE){if(hit('s'))NE.edit?NE.key('s'):closeNamer();else if(hit('go'))NE.edit?NE.key('go'):closeNamer();else if(hit('a')&&t?.closest('#namer'))t.click();continue}if(hit('a')&&t){if(css&&t.matches('.who'))h.hold=[...t.closest('.panels').children].indexOf(t.parentElement);
 if(css&&t.matches('.tile')){const s=h.hold??(mode=='train'?0:i);if(mode=='vs'&&types[s]=='off')types[s]='hmn';pick=s;h.hold=null}t.click()}
 else if(hit('s')&&!$('quit').hidden)$('no').click();else if(hit('s')&&!$('bye').hidden)$('again').click();
-else if(hit('s'))($('settings').hidden?document.querySelector('#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
+else if(hit('s'))($('settings').hidden?document.querySelector('#howto:not([hidden]) .bar button,#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
 else if(hit('go')&&$('quit').hidden&&$('bye').hidden)(!$('results').hidden?$('tocss'):!$('title').hidden?document.querySelector('#title button[data-m=vs]'):$('menu').hidden?document.querySelector('#online:not([hidden]) #quick:not(:disabled)'):css?document.querySelector('.ready'):t?.matches('.tile')?t:document.querySelector('.stages .tile'))?.click()}
 document.querySelectorAll('.hov').forEach(e=>over.has(e)||e.classList.remove('hov'));over.forEach(e=>e.classList.add('hov'));
 requestAnimationFrame(cursors)}
@@ -1795,6 +1803,54 @@ if(e.code!='Escape'){const[i,a]=wait,old=kbOf(i)[a];if(kFor){const m={...kbOf(i)
 $('help').onclick=()=>openKeys(null);const fsLabel=()=>$('fs').textContent=document.fullscreenEnabled||document.fullscreenElement?'Full screen: '+(document.fullscreenElement?'on':'off'):'Full screen is blocked in this window. Open the game in a browser tab.';
 $('fs').onclick=()=>{wantFull=!document.fullscreenElement;if(wantFull)goFull();else document.exitFullscreen()};
 addEventListener('fullscreenchange',()=>{owed=false;asking=0;document.querySelector('.fnote')?.remove();fsLabel()});fsLabel();
+// How to play, opened from Settings: one topic at a time so each fits on screen without scrolling
+const HOWTO={
+Basics:[['Goal','Knock the others off the screen. Everyone has 4 lives, and the last fighter left wins.'],
+['Damage','Hits raise your percent. The higher it is, the farther you fly.'],
+['Move','Tilt the stick or press left and right to run. A light tilt or the walk key walks.'],
+['Jump','Jump again in the air for a double jump. The short hop button, or a quick tap of jump, gives a low hop.'],
+['Platforms','Jump up through them. Tap down to drop through.'],
+['Fast fall','Press down while falling to drop faster.'],
+['Get back to the stage','Use your double jump first, then up special. You grab the ledge when you fall next to it.'],
+['On the ledge','Jump, attack to climb up hitting, shield to roll up, press toward the stage to climb, or away to let go.']],
+Attacks:[['Attack','Press it alone for a jab, with a direction for a tilt, or while running for a dash attack.'],
+['Strong attack','Big launching hits to the side, up or down. On a controller, flick the right stick or C-stick.'],
+['In the air','Attack with no direction, forward, back, up or down gives five different moves. The right stick or C-stick works too.'],
+['Special','Alone, to the side, up or down. Each fighter has their own four.'],
+['Charged specials','Some specials get stronger the longer you charge them, like Gorillum’s punch.'],
+['Grab and throw','Grab beats shields. Then press a direction to throw, or attack to hit first.'],
+['Banana peels and bombs','Press attack next to a banana peel to pick it up. Attack with a direction throws what you hold.']],
+Defense:[['Shield','Hold it to block. It shrinks as you use it, and if it breaks you are stunned.'],
+['Dodge on the ground','While shielding, press left or right to roll, or down to dodge on the spot.'],
+['Air dodge','Press shield in the air with a direction. You can’t act again until you land.'],
+['Shield grab','Press attack or grab while shielding.'],
+['Tech','Press shield just before you hit the ground to get up at once. Hold left or right to roll away.'],
+['Steer when hit (DI)','Hold a direction as you are launched to change your path. This saves lives.']],
+Advanced:[['Wavedash','Hold down and to the side, then press jump and shield together to slide along the ground.'],
+['Reverse aerial rush','Run, flick back and jump during the skid. You fly forward facing backward, ready for a back air.'],
+['B-reverse','Use a special, then right away tap the other way. You turn around and fly back.'],
+['Turnaround special','Flick back, let go, then use a special. You face the other way but keep drifting.'],
+['Wave bounce','Do a turnaround special, then right away tap forward. You face forward but fly back.'],
+['Wall jump','Below the ledge, press jump while falling against the side of the stage.'],
+['Jump out of a down special','Press jump during Zippy, Eago, Scar or Soltice’s down special.']]};
+const BTN={xbox:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Left stick','Right stick','D-pad up','D-pad down','D-pad left','D-pad right'],gc:['X','A','B','Y','L','R','','Z']};
+let howTab='Basics';
+function howto(tab){howTab=tab||howTab;const m=$('howto');m.innerHTML='';$('settings').hidden=true;m.hidden=false;
+const top=el('div','bar','',m);el('button','','Back',top).onclick=closeHow;el('h2','','How to play',top);el('span','','',top);
+const row=el('div','htabs','',m);[...Object.keys(HOWTO),'Controls'].forEach(t=>{const b=el('button','',t,row);b.setAttribute('aria-pressed',t==howTab);b.onclick=()=>howto(t)});
+if(howTab!='Controls'){const g=el('div','hlist','',m);HOWTO[howTab].forEach(([a,b])=>{const c=el('div','','',g);el('strong','',a,c);el('span','',b,c)});return}
+const kind=(map,k)=>a=>a=='w'?'Light tilt':'lrud'.includes(a)?'Left stick':[...(map[a]||[]).map(x=>x[0]=='b'?k&&BTN[k][x.slice(1)]||'Button '+x.slice(1):'Stick'),...(a=='t'?[k=='xbox'?'Right stick':'C-stick']:[])].join(', ')||'Not set';
+const g0=pads()[0],std=g0?.mapping=='standard',k0=g0&&(std?GCPAD.test(g0.id)?'':'xbox':GCPAD.test(g0.id)?'gc':''),key=n=>a=>label(K[n][a]).replace(/^(Shift|Control|Alt)(Left|Right)$/,'$2 $1').replace('Decimal','.'),cols=[['Player 1 keys',key(0)],['Player 2 keys',key(1)],...(g0?[['Your controller',kind(mapOf(g0),k0)]]:[['Xbox',kind(LAYOUT.xbox,'xbox')],['GameCube',kind(LAYOUT.gc,'gc')]])];
+const g=el('div','hkeys','',m);g.style.gridTemplateColumns='1.3fr'+' 1fr'.repeat(cols.length);['Action',...cols.map(c=>c[0])].forEach(t=>el('strong','',t,g));
+for(const a in NAMES){el('b','',NAMES[a],g);cols.forEach(c=>el('span','',c[1](a),g))}
+el('p','','A name picked on character select can have its own buttons.',m);el('button','hgo','Change controls',m).onclick=()=>{m.hidden=true;backTo='howto';openKeys(null)}}
+function closeHow(){$('howto').hidden=true;$('settings').hidden=false}
+$('hgo').onclick=()=>howto('Basics');
+addEventListener('keydown',e=>{if(e.code=='Escape'&&!$('howto').hidden)closeHow()});
+addEventListener('gamepadconnected',()=>{if(!$('howto').hidden)howto()});
+let backTo='';const goBack=()=>{const b=backTo;backTo='';$(b).hidden=false};
+$('sctl').onclick=()=>{$('settings').hidden=true;backTo='settings';openKeys(null)};
+$('sacc').onclick=()=>{$('settings').hidden=true;backTo='settings';openAcct()};
 $('opt').onclick=()=>{$('title').hidden=true;$('settings').hidden=false;fsLabel()};$('optback').onclick=()=>{$('settings').hidden=true;$('title').hidden=false};
 document.querySelectorAll('#title button[data-m]').forEach(b=>b.onclick=()=>{goFull();mode=b.dataset.m;title=false;step2=false;pick=0;reset();menu();screen()});
 addEventListener('keydown',e=>{if(!playing)return;if(e.code=='Escape')$('back').click();if(e.code=='Enter'&&over&&!N)reset()});
@@ -1842,8 +1898,8 @@ function record(how){const a=acct(),i=N?N.me:0,p=roster.find(q=>q.i==i);if(!a||!
 const s=N?a.on:a.off;s[how]++;s.kos+=p.kos||0;s.falls+=p.falls||0;s.sds+=p.sds||0;if(how=='w')s.best=Math.max(s.best,++s.run);else if(how=='l')s.run=0;a.used[p.t.name]=(a.used[p.t.name]||0)+1;saveAcc()}
 let acctNext=null,making=false,erasing=false;
 function openAcct(next){acctNext=typeof next=='function'?next:null;making=!acct();erasing=false;$('title').hidden=true;$('acct').hidden=false;drawAcct()}
-function closeAcct(){$('acct').hidden=true;$('title').hidden=false;nameTitle()}
-const nameTitle=()=>$('me').textContent=acct()?'Account: '+acct().name:'Create an account';
+function closeAcct(){$('acct').hidden=true;if(backTo)goBack();else $('title').hidden=false;nameTitle()}
+const nameTitle=()=>$('sacc').textContent=$('me').textContent=acct()?'Account: '+acct().name:'Create an account';
 function drawAcct(){const m=$('acct'),a=acct();m.innerHTML='';const top=el('div','bar','',m);el('button','',a||!making?'Back':'Not now',top).onclick=()=>{if(making&&a){making=false;drawAcct()}else closeAcct()};el('h2','',making?'Create an account':'Account',top);el('span','','',top);
 if(making||!a){const box=el('div','abox','',m),i=field('acctname','Your name','',16,box),ok=()=>{const v=i.value.trim().slice(0,16);if(!v){netNote('Type a name first.');i.focus();return}if(ACC.list.some(q=>q.name.toLowerCase()==v.toLowerCase())){netNote('There is already an account with that name here.');return}
 const n={id:Math.random().toString(36).slice(2),name:v,made:Date.now(),on:blank(),off:blank(),used:{}};ACC.list.push(n);ACC.cur=n.id;if(!saveAcc())netNote('This window can\u2019t save, so the account lasts until you close it.',7000);making=false;nameTitle();if(acctNext){const f=acctNext;acctNext=null;closeAcct();f()}else drawAcct()};
@@ -1857,7 +1913,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='7',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='8',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
@@ -2031,7 +2087,7 @@ addEventListener('keydown',e=>{const i=$('newname');if(!NE)return;if(i&&e.target
 // ---- the Controls screen edits either everyone's standard controls (kFor = null) or one name's own
 let kFor=null;const kbOf=i=>kFor?.kb[i]||K[i];
 function openKeys(a){kFor=a;wait=pwait=null;$('title').hidden=$('menu').hidden=true;$('keys').hidden=false;keys()}
-function closeKeys(){wait=pwait=null;kFor=null;$('keys').hidden=true;if(title)$('title').hidden=false;else{screen();menu()}}
+function closeKeys(){wait=pwait=null;kFor=null;$('keys').hidden=true;if(backTo)goBack();else if(title)$('title').hidden=false;else{screen();menu()}}
 function setPad(g,map){if(kFor){kFor.pads[padKind(g)]=map;saveNames()}else{padMap[g.id]=map;savePads()}}
 function whose(m){if(!NM.list.length)return;const r=el('div','row kwho','',m);el('b','','Controls for',r);for(const a of[null,...NM.list]){const b=el('button','',a?a.name:'No name',r);b.setAttribute('aria-pressed',a==kFor);b.onclick=()=>{kFor=a;wait=pwait=null;keys()}}}
 reset();menu();screen();requestAnimationFrame(loop);
