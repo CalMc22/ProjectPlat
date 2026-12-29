@@ -1,0 +1,26 @@
+{
+ "build": 1,
+ "shell": 1,
+ "files": {
+  "index.html": {
+   "sha256": "f2ac5da5a3ad9ecc9ff48cffeaa198669c0a8c406dc743ba2cabd38787678231",
+   "size": 219122
+  },
+  "three.min.js": {
+   "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+   "size": 603445
+  },
+  "peerjs.min.js": {
+   "sha256": "7604d8c31bec4f134b0d15c2d80b1d095ea18af005354f439f14291fcd7b4168",
+   "size": 86948
+  },
+  "menu.mp3": {
+   "sha256": "0c8af937f44c8a9f70087dd81c1cb8ea5445ec8dfec07b4af72b29607d446641",
+   "size": 1358934
+  },
+  "library-licenses.txt": {
+   "sha256": "9d24236febe4d1bf50eb9ab0f6ccf4d7f2722b7f27b4c60d735161031c587b1e",
+   "size": 2191
+  }
+ }
+}
