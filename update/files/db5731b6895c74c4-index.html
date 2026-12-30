@@ -41,7 +41,7 @@ html{overflow-x:hidden}body:not(.play){background:#0d1030}
 #howto{box-sizing:border-box;min-height:100%;justify-content:flex-start;padding-top:clamp(12px,4vh,48px)}.htabs{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px}.htabs button{flex:1 1 110px;margin:0;padding:10px;font-size:18px;font-weight:800}.css .htabs button[aria-pressed=true]{background:#ffe36e;color:#141233}
 .hlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:10px}.hlist>div{background:#0b0d22b0;border-radius:6px;padding:12px 16px;text-align:left}.hlist strong{display:block;font-size:19px;color:#ffe36e;margin-bottom:3px}.hlist span{font-size:17px;line-height:1.4}
 .hkeys{display:grid;gap:1px 12px;background:#0b0d22b0;border-radius:6px;padding:10px 16px;text-align:left;font-size:16px}.hkeys>*{padding:4px 0;overflow-wrap:anywhere}.hkeys strong{color:#ffe36e}
-#settings{box-sizing:border-box;min-height:100%}#settings .vol.wide{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;position:relative;box-sizing:border-box;width:min(320px,100% - 96px);margin:20px auto 0}#settings .vol.wide span{grid-column:1/-1;text-align:center;font-size:20px}#settings .vol.wide input{width:100%;min-width:0;margin:0}#settings .vol.wide b{position:absolute;left:calc(100% + 8px);bottom:6px}#settings>button{max-width:320px;padding:12px;margin-top:20px;font-size:20px}
+:is(#settings,#sounds){box-sizing:border-box;min-height:100%}:is(#settings,#sounds) .vol.wide{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;position:relative;box-sizing:border-box;width:min(320px,100% - 96px);margin:20px auto 0}:is(#settings,#sounds) .vol.wide span{grid-column:1/-1;text-align:center;font-size:20px}:is(#settings,#sounds) .vol.wide input{width:100%;min-width:0;margin:0}:is(#settings,#sounds) .vol.wide b{position:absolute;left:calc(100% + 8px);bottom:6px}:is(#settings,#sounds)>button{max-width:320px;padding:12px;margin-top:20px;font-size:20px}
 .hand{position:fixed;left:-14px;top:-2px;z-index:20;pointer-events:none;width:40px;height:48px;filter:drop-shadow(2px 4px 2px #000a);will-change:transform}.hand svg{display:block;width:100%;height:100%}.hand b{position:absolute;left:26px;top:34px;font:900 12px system-ui;color:#fff;border:2px solid #fff;border-radius:12px;padding:1px 4px;background:#d32f3f}button.hov{outline:4px solid #ffe36e;filter:brightness(1.25)}
 #results{box-sizing:border-box;min-height:100%;text-align:center}.win{font:italic 900 clamp(32px,8vw,64px) system-ui;margin:8px auto}.ranks{display:flex;justify-content:center;gap:8px;margin-bottom:12px}.rank{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;border:3px solid #fff;border-radius:8px;padding:6px;min-width:0}.rank em{font-size:28px;font-weight:900}#results .row{justify-content:center}
 .play #train{top:50%;left:50%;right:auto;transform:translate(-50%,-50%) scale(1.25);width:min(360px,76%);max-height:76%;overflow:auto;padding:12px;border:4px solid #aab4d8;border-radius:8px;flex-direction:column;justify-content:flex-start;gap:5px}#train h2{margin:0 0 4px;text-align:center}
@@ -91,10 +91,10 @@ body:not(.play){background:var(--night);color-scheme:dark}
 .enter>.bar::before{animation:band .35s cubic-bezier(.2,.9,.3,1) backwards,run 2.4s linear infinite}.enter>.bar h2{animation:inR .4s .08s cubic-bezier(.2,.9,.3,1) backwards}.enter>.bar button{animation:inL .3s .1s backwards}
 /* buttons */
 .css button,.over button,.play #train button{border-radius:0;transition:transform .12s cubic-bezier(.2,1.6,.4,1),background-color .12s,color .12s}
-.bar button,.css .row button,.htabs button,#settings>button,.hgo,.over button,.play #train button,.css .ready,.css .obig,.css .second{font-family:var(--disp);font-style:italic;font-weight:600;border:0;clip-path:var(--cut);background:#141a4a;box-shadow:none;padding:9px 24px}
+.bar button,.css .row button,.htabs button,:is(#settings,#sounds)>button,.hgo,.over button,.play #train button,.css .ready,.css .obig,.css .second{font-family:var(--disp);font-style:italic;font-weight:600;border:0;clip-path:var(--cut);background:#141a4a;box-shadow:none;padding:9px 24px}
 .bar button{background:#0b0e2c;font-size:17px}.css .row button{font-size:18px}
-:is(.bar,.row,#settings,.over,#train) button:is(:hover,.hov,:focus-visible),.htabs button:is(:hover,.hov,:focus-visible),.hgo:is(:hover,.hov,:focus-visible),.css .obig:is(:hover,.hov,:focus-visible):not(:disabled){background:var(--gold)!important;color:#11143a!important;outline:0;transform:scale(1.04)}
-html.pad :is(.bar,.row,#settings,.over,#train,.htabs) button:hover:not(.hov){background:#141a4a!important;color:#fff!important;transform:none}
+:is(.bar,.row,:is(#settings,#sounds),.over,#train) button:is(:hover,.hov,:focus-visible),.htabs button:is(:hover,.hov,:focus-visible),.hgo:is(:hover,.hov,:focus-visible),.css .obig:is(:hover,.hov,:focus-visible):not(:disabled){background:var(--gold)!important;color:#11143a!important;outline:0;transform:scale(1.04)}
+html.pad :is(.bar,.row,:is(#settings,#sounds),.over,#train,.htabs) button:hover:not(.hov){background:#141a4a!important;color:#fff!important;transform:none}
 .css button:active{transform:scale(.96)}button.hov{outline-color:var(--gold)}
 .css .htabs button{font-size:19px;padding:9px 20px}.css .htabs button[aria-pressed=true]{background:var(--gold);color:#11143a}
 .css .ready{position:relative;flex:none;font:italic 900 clamp(22px,4.2vh,36px)/1 var(--disp);padding:clamp(6px,1.2vh,12px);color:#1b0c00;background:repeating-linear-gradient(115deg,#fff5 0 14px,#fff0 14px 28px),linear-gradient(90deg,#ff7a1f,var(--gold) 50%,#ff7a1f);background-size:56px 100%,100% 100%;clip-path:polygon(22px 0,100% 0,calc(100% - 22px) 100%,0 100%);animation:run .9s linear infinite}
@@ -125,11 +125,11 @@ html.pad .css .tile:hover:not(.hov){box-shadow:none}html.pad .css .tile:hover:no
 #menu .stages{gap:clamp(10px,1.6vw,22px);margin-block:auto;max-width:min(1500px,165vh)}.stages .tile{aspect-ratio:16/10;min-height:0;border:0;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)}.css .stages .tile .sart{position:absolute;inset:0;width:100%;height:100%;border-radius:0;transition:transform .35s cubic-bezier(.2,.9,.3,1);transform:scale(1.04)}.css .stages .tile:is(:hover,.hov,:focus-visible) .sart{transform:scale(1.2)}
 .css .stages .tile strong{padding:6px 10px 8px 12%;font-size:clamp(20px,3.4vw,40px)}.stages .tile:not(:hover):not(.hov){filter:saturate(.75) brightness(.8)}
 /* settings, how to play, controls, account */
-#settings::after,#acct::after{content:'';margin-block:auto}#settings>.bar{margin-bottom:auto}
-.css#settings>button{position:relative;max-width:460px;min-height:clamp(44px,8vh,66px);margin-top:clamp(8px,1.7vh,16px);font:italic 900 clamp(20px,3.5vh,30px)/1 var(--disp);background:linear-gradient(105deg,var(--ac) 0 18px,#fff3 18px 21px,#141a4ae8 21px,#0b0e2ce0);clip-path:var(--cut)}
-#settings .vol.wide{width:min(460px,100% - 96px);padding:0 10px;margin-top:clamp(8px,1.7vh,16px)}#settings .vol.wide span{font:italic 600 20px/1.2 var(--disp)}#settings .vol.wide b{font:italic 900 18px/28px var(--disp)}.css .vol.wide button{border:0;background:#141a4a;font-weight:900}
-#settings .vol.wide input{max-width:none}.vol.wide input{appearance:none;height:16px;background:none}.vol.wide input::-webkit-slider-runnable-track{height:12px;background:linear-gradient(90deg,var(--ac),var(--gold));transform:skewX(-20deg)}.vol.wide input::-webkit-slider-thumb{appearance:none;width:16px;height:26px;margin-top:-7px;background:#fff;box-shadow:0 0 0 3px #11143a}.vol.wide input::-moz-range-track{height:12px;background:linear-gradient(90deg,var(--ac),var(--gold))}
-.enter#settings>button,.enter#settings>.vol,.enter .htabs button{animation:inL .34s calc(.06s + var(--i)*45ms) cubic-bezier(.2,.9,.3,1) backwards}
+:is(#settings,#sounds)::after,#acct::after{content:'';margin-block:auto}:is(#settings,#sounds)>.bar{margin-bottom:auto}
+.css:is(#settings,#sounds)>button{position:relative;max-width:460px;min-height:clamp(44px,8vh,66px);margin-top:clamp(8px,1.7vh,16px);font:italic 900 clamp(20px,3.5vh,30px)/1 var(--disp);background:linear-gradient(105deg,var(--ac) 0 18px,#fff3 18px 21px,#141a4ae8 21px,#0b0e2ce0);clip-path:var(--cut)}
+:is(#settings,#sounds) .vol.wide{width:min(460px,100% - 96px);padding:0 10px;margin-top:clamp(8px,1.7vh,16px)}:is(#settings,#sounds) .vol.wide span{font:italic 600 20px/1.2 var(--disp)}:is(#settings,#sounds) .vol.wide b{font:italic 900 18px/28px var(--disp)}.css .vol.wide button{border:0;background:#141a4a;font-weight:900}
+:is(#settings,#sounds) .vol.wide input{max-width:none}.vol.wide input{appearance:none;height:16px;background:none}.vol.wide input::-webkit-slider-runnable-track{height:12px;background:linear-gradient(90deg,var(--ac),var(--gold));transform:skewX(-20deg)}.vol.wide input::-webkit-slider-thumb{appearance:none;width:16px;height:26px;margin-top:-7px;background:#fff;box-shadow:0 0 0 3px #11143a}.vol.wide input::-moz-range-track{height:12px;background:linear-gradient(90deg,var(--ac),var(--gold))}
+.enter:is(#settings,#sounds)>button,.enter:is(#settings,#sounds)>.vol,.enter .htabs button{animation:inL .34s calc(.06s + var(--i)*45ms) cubic-bezier(.2,.9,.3,1) backwards}
 .hlist>div,.hkeys,.astats{background:#0b0e2cd9;border:0;border-radius:0}.hlist>div{border-left:5px solid var(--ac)}.hlist strong,.hkeys strong{font:italic 900 20px/1.25 var(--disp);color:var(--gold)}.enter .hlist>div{animation:inUp .32s calc(.05s + var(--i)*35ms) cubic-bezier(.2,.9,.3,1) backwards}.enter :is(.hkeys,.binds,.astats,.ahead){animation:inUp .35s .12s cubic-bezier(.2,.9,.3,1) backwards}
 .binds strong{font:italic 900 16px/1.3 var(--disp);color:var(--gold)}.binds button{border:0;background:#141a4a;font-weight:600}.binds button:is(:hover,.hov){background:var(--gold);color:#11143a;outline:0}
 .ahead strong,.ocols h3{font-family:var(--disp)!important}#acct>.bar{margin-bottom:auto}
@@ -150,7 +150,8 @@ html.pad .css .tile:hover:not(.hov){box-shadow:none}html.pad .css .tile:hover:no
 <div id="title"><h2>Skyledge</h2><button data-m="vs">Versus</button><button id="goonline">Online</button><button data-m="train">Training</button><button id="opt">Settings</button><button id="exit">Exit game</button><p id="tdesc"></p></div>
 <div id="quit" class="over" hidden><div role="dialog" aria-labelledby="ask"><h2 id="ask">Are you sure you want to exit?</h2><button id="yes">Yes, exit</button><button id="no">No, keep playing</button></div></div>
 <div id="bye" class="over" hidden><div><h2>Thanks for playing</h2><p>You can close this tab now.</p><button id="again">Back to main menu</button></div></div>
-<div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="sacc">Account</button><div class="vol wide"><span>Menu music</span><button data-v="-10" aria-label="Music quieter">−</button><input type="range" min="0" max="100" aria-label="Menu music volume"><button data-v="10" aria-label="Music louder">+</button><b></b></div><div class="vol wide sfxv xv" data-k="stm"><span>Stage music</span><button data-v="-10" aria-label="Stage music quieter">−</button><input type="range" min="0" max="100" aria-label="Stage music volume"><button data-v="10" aria-label="Stage music louder">+</button><b></b></div><div class="vol wide sfxv"><span>Menu sounds</span><button data-v="-10" aria-label="Sounds quieter">−</button><input type="range" min="0" max="100" aria-label="Menu sounds volume"><button data-v="10" aria-label="Sounds louder">+</button><b></b></div><div class="vol wide sfxv xv" data-k="fx"><span>Fight sounds</span><button data-v="-10" aria-label="Fight sounds quieter">−</button><input type="range" min="0" max="100" aria-label="Fight sounds volume"><button data-v="10" aria-label="Fight sounds louder">+</button><b></b></div><div class="vol wide sfxv xv" data-k="env"><span>Environment</span><button data-v="-10" aria-label="Environment quieter">−</button><input type="range" min="0" max="100" aria-label="Environment volume"><button data-v="10" aria-label="Environment louder">+</button><b></b></div><button id="sctl">Controls</button><button id="hgo">How to play</button><button id="fs">Full screen: off</button></div>
+<div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="sacc">Account</button><button id="sgo">Sounds</button><button id="sctl">Controls</button><button id="hgo">How to play</button><button id="fs">Full screen: off</button></div>
+<div id="sounds" class="css" hidden><div class="bar"><button id="sndback">Back</button><h2>Sounds</h2></div><div class="vol wide"><span>Menu music</span><button data-v="-10" aria-label="Music quieter">−</button><input type="range" min="0" max="100" aria-label="Menu music volume"><button data-v="10" aria-label="Music louder">+</button><b></b></div><div class="vol wide sfxv xv" data-k="stm"><span>Stage music</span><button data-v="-10" aria-label="Stage music quieter">−</button><input type="range" min="0" max="100" aria-label="Stage music volume"><button data-v="10" aria-label="Stage music louder">+</button><b></b></div><div class="vol wide sfxv"><span>Menu sounds</span><button data-v="-10" aria-label="Sounds quieter">−</button><input type="range" min="0" max="100" aria-label="Menu sounds volume"><button data-v="10" aria-label="Sounds louder">+</button><b></b></div><div class="vol wide sfxv xv" data-k="fx"><span>Fight sounds</span><button data-v="-10" aria-label="Fight sounds quieter">−</button><input type="range" min="0" max="100" aria-label="Fight sounds volume"><button data-v="10" aria-label="Fight sounds louder">+</button><b></b></div><div class="vol wide sfxv xv" data-k="env"><span>Environment</span><button data-v="-10" aria-label="Environment quieter">−</button><input type="range" min="0" max="100" aria-label="Environment volume"><button data-v="10" aria-label="Environment louder">+</button><b></b></div></div>
 <div id="howto" class="css" hidden></div>
 <canvas id="c" width="960" height="540" hidden></canvas>
 <div id="train" class="css" hidden></div>
@@ -632,9 +633,9 @@ move('fair',41,[H(10,12,16,361,20,85,L('a1',[1,5.5],[.6,4.5])),H(13,14,15,270,30
 // back air: a back kick
 const bk1=A({lean:58,a1:80,e1:20,a2:40,e2:30,l1:-92,k1:-2,l2:46,k2:-110}),bk2=(a,b,c)=>L('l1',[1.08,a],[.6,b],[.15,c]);
 move('bair',31,[H(7,8,13,361,20,97,bk2(6,5,5)),H(9,16,8,361,10,100,bk2(5,4,4),{late:1})],[K(0,AI),K(4,A({lean:40,l1:56,k1:-130,l2:40,k2:-100})),K(7,bk1,{l1:1.75}),K(16,bk1,{l1:1.6}),K(31,AI)],{ll:18,ac:[6,31]});
-// up air: an upward headbutt
-const hb0=(l,o={})=>A({lean:l,a1:-30,e1:30,a2:-50,e2:30,l1:30,k1:-70,l2:-6,k2:-60,...o});
-move('uair',37,[H(6,10,13,90,32,90,[['head',6,6*U],['head',-4,5*U]])],[K(0,AI),K(4,hb0(60,{drop:8})),K(6,hb0(-6,{drop:-6})),K(10,hb0(-26,{drop:-10})),K(18,hb0(0)),K(37,AI)],{ll:25,ac:[5,26]});
+// up air: arches back, then swings his head up and forward, like Melee Donkey Kong (Kry67). Damage and timing are Smash 4's
+const hb0=(l,o={})=>A({lean:l,a1:-34,e1:30,a2:-50,e2:26,l1:30,k1:-70,l2:-6,k2:-60,...o}),ar=(l,o={})=>hb0(l,{a1:-76,e1:20,a2:-92,e2:16,l1:-26,k1:-62,l2:-46,k2:-48,...o});
+move('uair',37,[H(6,10,13,90,32,90,[['head',[8,6],6*U],['head',[-1,5],5*U]])],[K(0,AI),K(2,ar(-44,{drop:2})),K(4,ar(-58,{drop:1})),K(6,ar(-24,{drop:-8,a1:-60,a2:-76,l1:-4,k1:-70,l2:-22})),K(8,hb0(14,{drop:-10,l1:40,k1:-84,l2:14,k2:-74})),K(10,hb0(46,{drop:-6,l1:66,k1:-92,l2:40,k2:-84})),K(14,hb0(58,{drop:0,l1:70,k1:-96,l2:44,k2:-88})),K(24,hb0(30,{l1:46,k1:-84})),K(37,AI)],{ll:25,ac:[5,26]});
 // down air: a stomp
 const sm=A({lean:-6,a1:130,e1:20,a2:-130,e2:-20,l1:7,k1:-4,l2:-7,k2:-2});
 move('dair',54,[H(14,16,16,270,30,90,[...L('l1',[1,5]),...L('l2',[1,5]),SP(0,-22,5*U,{d:13,a:361,b:20})])],[K(0,AI),K(8,A({lean:20,a1:140,e1:30,a2:-130,e2:-30,l1:92,k1:-140,l2:80,k2:-140})),K(12,A({lean:20,a1:150,a2:-140,l1:94,k1:-142,l2:84,k2:-142})),K(14,sm,{l1:1.6,l2:1.6}),K(16,sm,{l1:1.6,l2:1.6}),K(26,A({l1:30,k1:-60})),K(54,AI)],{ll:24,ac:[2,50]});
@@ -816,7 +817,7 @@ if(!spacie(p.t)||p.st!='attack'||p.m!='uair')return 0;const ease=u=>(u=Math.max(
 // where a point of a limb (or the tail, or the body) is on screen, relative to the fighter
 // where a point of one of these fighters' limbs, sword, tail or head is on screen. Matches the drawn (stretched, turned) model
 function smashPoint(p,f,part,t){if(part=='at')return[t[0]*p.f,t[1]];const h=TYPES.indexOf(p.t),sc=p.t.sc||1,[lean,a1,e1,,,,,,,rot,drop]=f.pose,hip=[0,-25+drop],L=limbsOf(h,f.pose),lim=(j,x,y)=>{const q=L[j],S=f.s[['a1','a2','l1','l2'][j]],dx=q.end[0]-q.o[0],dy=q.end[1]-q.o[1],l=Math.hypot(dx,dy)||1;return S<1.02?[x,y]:warp({...q,u:[dx/l,dy/l],L:l,S,T:1+(S-1)*.1,G:1+(S-1)*.15,turn:0},x,y)};let x,y,z=0;
-if(part=='head'){const n=seg(...hip,180-lean,19);[x,y]=seg(...n,180-lean*.5,h==4?10:9);x+=t}
+if(part=='head'){const n=seg(...hip,180-lean,19);[x,y]=seg(...n,180-lean*.5,h==4?10:9);if(t.length){const u=lean*Math.PI/180,c=Math.cos(u),s=Math.sin(u);x+=t[0]*c+t[1]*s;y+=t[0]*s-t[1]*c}else x+=t}
 else if(part=='tail'){[x,y]=seg(...hip,f.tail[0],35*f.tail[1]*t);z=-4}
 else if(part=='sword'){[x,y]=lim(0,...seg(...seg(...seg(...seg(...hip,180-lean,15),a1,11),a1+e1,11),a1+e1,31*t));z=15}
 else{const j=['a1','a2','l1','l2'].indexOf(part),q=L[j],S=f.s[part];x=q.o[0]+(q.end[0]-q.o[0])*S*t;y=q.o[1]+(q.end[1]-q.o[1])*S*t;z=q.z}
@@ -1580,7 +1581,7 @@ joint(bm[1],hp,-lean*D2R,0,-twC,1+breath*.008,1+breath*.004,1+breath*.012,[0,25,
 // on his knuckles, Gorillum's elbows point out to the sides, so his arms come straight down to the floor
 const ape=h==4?ease(s,'ape',p.st=='idle'||p.st=='walk'||p.st=='run'?1:0,atk?.6:.25):0,flare=[0,0,0,0];if(ape>.01)for(const[j,A,H]of[[1,A1,H1],[3,A2,H2]]){const mx=(sh[0]+H[0])/2,my=(sh[1]+H[1])/2,x=A[0]-mx,y=A[1]-my,t=1.0*ape;flare[j]=Math.hypot(x,y)*Math.sin(t);A[0]=mx+x*Math.cos(t);A[1]=my+y*Math.cos(t)}
 const nk=seg(...hip,180-lean,19),hd=seg(...nk,180-lean*.5,(h==4?10:9)-(g.dip||0)+breath*.12);
-joint(bm[2],up(hd,g.headZ||0),-(lean*.32+(P[11]||0)+(fx?0:settle(s,P)))*D2R,0,-look,1,1,1,[g.hx||0,53,0]);
+joint(bm[2],up(hd,g.headZ||0),-(lean*.32+(h==4&&atk&&p.m=='uair'?clamp(lean,-50,40)*.45:0)+(P[11]||0)+(fx?0:settle(s,P)))*D2R,0,-look,1,1,1,[g.hx||0,53,0]);
 // arms: shoulders ride on the chest, elbows out and fists in when relaxed
 const ez=ease(s,'ez',calm?1.6:.6,.2),hz=ease(s,'hz',calm?(h==9?0:g.fist??4.5):1.2,.2),cy=Math.cos(twA),sy=Math.sin(twA),cl=Math.cos(lean*D2R),sl=Math.sin(lean*D2R);
 // facing the camera, Gorillum and Nova still swing their arms ahead and behind, so the hits stay under the fists: the arm on that side takes each one
@@ -2001,7 +2002,7 @@ else if(p.st=='land'&&evading(p)&&Math.abs(p.vx)>1&&tick%2==0)dust(p.x-Math.sign
 if(p.st=='dodge'&&fresh)ringFx(p.x,p.y-30,28,14);
 if(p.st=='hurt'&&p.air&&Math.hypot(p.kx,p.ky)>5&&tick%2==0)puff(p.x,p.y-30,0,0,8+Math.min(7,Math.hypot(p.kx,p.ky)*.5),22,'#d9d4e4');
 if(p.st=='attack'&&!p.air){const m=mv(p,p.m);if(p.n==m[0]&&['fs','ds','dtilt','dash','shine','side'].includes(p.m))dust(p.x+p.f*18,p.y,p.m=='fs'||heavy>1?8:5,6*heavy,p.m=='ds'||p.m=='shine'?0:p.f)}}
-if(p.st=='attack'&&p.tips){if(w.st!='attack'||w.m!=p.m||p.n<w.n)p.hist=[];if(p.n!=w.n){(p.hist||(p.hist=[])).push(p.tips);if(p.hist.length>6)p.hist.shift()}}else p.hist=null;
+if(p.st=='attack'&&p.tips){if(w.st!='attack'||w.m!=p.m||p.n<w.n)p.hist=[];if(p.n!=w.n){(p.hist||(p.hist=[])).push(p.tips);if(h==4&&p.m=='uair'){if(p.n<5)p.hist=[];else{const f=foxFrame(p);if(f)p.tips.head=smashPoint(p,f,'head',[4,7])}}if(p.hist.length>6)p.hist.shift()}}else p.hist=null;
 p.was={st:p.st,air:p.air,jumps:p.jumps,n:p.n,m:p.m,vy:p.vy,y:p.y}}
 // a tapered swipe: faint at the tail, solid and white-edged at the leading end
 function ribbon(path,wide,col){const L=[],Rt=[];path.forEach((q,i)=>{const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d,r=wide*Math.pow(i/(path.length-1),1.4)*.5;L.push([q[0]+nx*r,q[1]+ny*r]);Rt.push([q[0]-nx*r,q[1]-ny*r])});
@@ -2012,8 +2013,9 @@ X.save();X.lineCap='round';X.lineJoin='round';
 if(live&&H.length>2){
  // trail whichever limbs or weapon are actually moving fastest
  const moved=H.at(-1).map((_,k)=>{let d=0;for(let i=1;i<H.length;i++)if(H[i][k]&&H[i-1][k])d+=Math.hypot(H[i][k][0]-H[i-1][k][0],H[i][k][1]-H[i-1][k][1]);return[d*(k>3?1.5:1),k]}).sort((a,b)=>b[0]-a[0]).filter(q=>q[0]>16).slice(0,2);
+ if(h==4&&p.m=='uair'){moved.length=0;if(p.n<=12)moved.push([0,'head'])}
  for(const[,k]of moved){const pts=H.map(t=>t[k]).filter(Boolean).map(([x,y])=>[p.x+x,p.y+y]);if(pts.length<3)continue;
-  const wide=(k>3?15:h==4?19:11)*sc,path=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],c=pts[Math.min(i+1,pts.length-1)],z=pts[Math.max(i-2,0)];
+  const wide=(k=='head'?30:k>3?15:h==4?19:11)*sc,path=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],c=pts[Math.min(i+1,pts.length-1)],z=pts[Math.max(i-2,0)];
    for(let j=1;j<=4;j++){const u=j/4,sp=(q)=>.5*(2*a[q]+(b[q]-z[q])*u+(2*z[q]-5*a[q]+4*b[q]-c[q])*u*u+(-z[q]+3*a[q]-3*b[q]+c[q])*u*u*u);path.push([sp(0),sp(1)])}}
   ribbon(path,wide,col);
   const tip=path.at(-1);if(h==5&&tick%2==0)puff(tip[0],tip[1],Math.random()-.5,-1,4,12,tick%4?'#ff8a1f':'#ffd23f');if(h==4&&tick%3==0)puff(tip[0],tip[1],Math.random()*2-1,1,3,14,'#a99a86')}
@@ -2117,7 +2119,7 @@ requestAnimationFrame(listen)}
 let tx=0,ty=0;
 function tilt(){let x=0,y=0;if(!playing&&!pwait)for(const g of pads()){const m=mapOf(g),v=a=>Math.max(0,...(m[a]||[]).map(id=>amount(g,id)));const h=v('cr')-v('cl'),w=v('cd')-v('cu');if(Math.abs(h)>.25)x=h;if(Math.abs(w)>.25)y=w}
 tx+=(x-tx)*.12;ty+=(y-ty)*.12;const moving=Math.abs(tx)+Math.abs(ty)>.005;
-for(const id of['title','menu','keys','settings','howto','results']){const e=$(id);e.style.transform=moving?`perspective(900px) rotateY(${tx*22}deg) rotateX(${-ty*16}deg)`:'';e.style.boxShadow=moving?`${-tx*30}px ${-ty*30+10}px 40px #000a`:''}
+for(const id of['title','menu','keys','settings','sounds','howto','results']){const e=$(id);e.style.transform=moving?`perspective(900px) rotateY(${tx*22}deg) rotateX(${-ty*16}deg)`:'';e.style.boxShadow=moving?`${-tx*30}px ${-ty*30+10}px 40px #000a`:''}
 requestAnimationFrame(tilt)}
 requestAnimationFrame(tilt);
 // One pointer at a time: controller input hides the mouse cursor, and really moving the mouse (not a bump of the desk) brings it back and puts the hands away
@@ -2151,7 +2153,7 @@ if(performance.now()<calm)continue;const turn=(hit('dyeR')?1:0)-(hit('dyeL')?1:0
 if(NE){if(hit('s'))NE.edit?NE.key('s'):closeNamer();else if(hit('go'))NE.edit?NE.key('go'):closeNamer();else if(hit('a')&&t?.closest('#namer'))t.click();continue}if(hit('a')&&t?.disabled)sfx('no');if(hit('a')&&t){if(css&&t.matches('.who'))h.hold=[...t.closest('.panels').children].indexOf(t.parentElement);
 if(css&&t.matches('.tile')){const s=h.hold??(mode=='train'?0:i);if(mode=='vs'&&types[s]=='off')types[s]='hmn';pick=s;h.hold=null}t.click()}
 else if(hit('s')&&playing&&tm)tmenu(false);else if(hit('s')&&!$('quit').hidden)$('no').click();else if(hit('s')&&!$('bye').hidden)$('again').click();
-else if(hit('s'))($('settings').hidden?document.querySelector('#howto:not([hidden]) .bar button,#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
+else if(hit('s'))($('settings').hidden?document.querySelector('#sounds:not([hidden]) .bar button,#howto:not([hidden]) .bar button,#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
 else if(hit('go')&&$('quit').hidden&&$('bye').hidden)(!$('results').hidden?$('tocss'):!$('title').hidden?document.querySelector('#title button[data-m=vs]'):$('menu').hidden?document.querySelector('#online:not([hidden]) #quick:not(:disabled)'):css?document.querySelector('.ready'):t?.matches('.tile')?t:document.querySelector('.stages .tile'))?.click()}
 document.querySelectorAll('.hov').forEach(e=>over.has(e)||e.classList.remove('hov'));over.forEach(e=>e.classList.add('hov'));
 requestAnimationFrame(cursors)}
@@ -2210,12 +2212,13 @@ $('hgo').onclick=()=>howto('Basics');
 addEventListener('keydown',e=>{if(e.code=='Escape'&&!$('howto').hidden)closeHow()});
 addEventListener('gamepadconnected',()=>{if(!$('howto').hidden)howto()});
 let backTo='';const goBack=()=>{const b=backTo;backTo='';$(b).hidden=false};
+const closeSnd=()=>{$('sounds').hidden=true;$('settings').hidden=false};$('sgo').onclick=()=>{$('settings').hidden=true;$('sounds').hidden=false};$('sndback').onclick=closeSnd;addEventListener('keydown',e=>{if(e.code=='Escape'&&!$('sounds').hidden)closeSnd()});
 $('sctl').onclick=()=>{$('settings').hidden=true;backTo='settings';openKeys(null)};
 $('sacc').onclick=()=>{$('settings').hidden=true;backTo='settings';openAcct()};
 // ---------- menu backdrop, live fighters, screen wipes and hit sparks. All of this is drawing only and never touches the fight ----------
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,BG=$('bg'),B=BG.getContext('2d'),FXC=$('fxc'),F2=FXC.getContext('2d'),DISP='Kanit,system-ui';
 document.fonts?.load('italic 900 40px Kanit').catch(()=>{});
-const SCREENS=['title','settings','howto','keys','acct','results','online','menu'],MODE={vs:['#ff3b52','Up to four fighters on one screen, players or computers.'],goonline:['#2f8bff','Quick match with anyone, or share a lobby code with a friend.'],train:['#16b364','Practice combos on a dummy at your own pace.'],opt:['#9a5bff','Account, sound, controls and how to play.'],exit:['#7c86ad','Leave Skyledge.']};
+const SCREENS=['title','settings','sounds','howto','keys','acct','results','online','menu'],MODE={vs:['#ff3b52','Up to four fighters on one screen, players or computers.'],goonline:['#2f8bff','Quick match with anyone, or share a lobby code with a friend.'],train:['#16b364','Practice combos on a dummy at your own pace.'],opt:['#9a5bff','Account, sounds, controls and how to play.'],exit:['#7c86ad','Leave Skyledge.']};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),css=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,out3=t=>1-Math.pow(1-t,3);
 let ac=rgb('#ff3b52'),acTo='#ff3b52',cur='vs',key='',sub='',word='Skyledge',picks='',wipe=null,sparks=[],enterT=0,lastUi=0,uiN=0;
 const setAc=c=>{if(c==acTo)return;acTo=c;document.documentElement.style.setProperty('--ac',c)};
@@ -2262,8 +2265,8 @@ const burst2=(x,y,c,n=14,v=7)=>{if(still||sparks.length>240)return;sparks.push({
 const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},PCOL=['#ff4a5c','#4a8cff','#ffc22e','#35d06f'];
 function onUi(){const[id,e,k,s]=screenNow(),fresh=k!=key,tab=!fresh&&s!=sub;if(id=='none')return;
 const names=e?[...e.querySelectorAll('.panel .who')].map(q=>(q.querySelector('strong')?.textContent||'')+(q.querySelector('.face')?.pal??'')):[];
-if(fresh||tab){if(e){for(const q of e.querySelectorAll('.grid,.panels,.hlist,.ranks,.htabs'))[...q.children].forEach((c,i)=>c.style.setProperty('--i',i));if(id=='settings')[...e.children].forEach((c,i)=>c.style.setProperty('--i',i));e.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>SCREENS.forEach(q=>$(q).classList.remove('enter')),1700)}
-if(fresh){if(id=='title')setCur(titleBtns.find(b=>modeId(b)==cur));else if(id=='menu'&&!step2)setAc(mode=='vs'?'#ff3b52':'#16b364');else if(id=='online')setAc('#2f8bff');else if(['settings','howto','keys','acct'].includes(id))setAc('#9a5bff');
+if(fresh||tab){if(e){for(const q of e.querySelectorAll('.grid,.panels,.hlist,.ranks,.htabs'))[...q.children].forEach((c,i)=>c.style.setProperty('--i',i));if(id=='settings'||id=='sounds')[...e.children].forEach((c,i)=>c.style.setProperty('--i',i));e.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>SCREENS.forEach(q=>$(q).classList.remove('enter')),1700)}
+if(fresh){if(id=='title')setCur(titleBtns.find(b=>modeId(b)==cur));else if(id=='menu'&&!step2)setAc(mode=='vs'?'#ff3b52':'#16b364');else if(id=='online')setAc('#2f8bff');else if(['settings','sounds','howto','keys','acct'].includes(id))setAc('#9a5bff');
 if(id=='results'){const p=roster.slice().sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(b.dead||0)-(a.dead||0))[0];if(p){hero=new Star(TYPES.indexOf(p.t),p.i,palOf(p.i));heroIn=heroT=performance.now();setAc(PCOL[p.i])}}
 word=id=='title'?'Skyledge':e&&e.querySelector('.bar h2,.win')?.textContent||word;if(key)sfxWipe();if(key&&!still)wipe={t:performance.now(),c:acTo};if(id=='title'&&key){heroIn=performance.now()}}}
 else if(e){if(e.classList.contains('enter')&&(id=='menu'||id=='online')&&performance.now()-entered>150)e.classList.remove('enter');
@@ -2373,7 +2376,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='13',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='14',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
