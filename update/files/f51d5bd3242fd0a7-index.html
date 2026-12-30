@@ -618,12 +618,12 @@ move('dtilt',22,[H(7,9,7,361,10,80,L('a1',[.4,3.6],[.7,3.6],[1,3.8,{d:6}]))],[K(
 // forward smash: a giant clap
 const cp2=(y)=>G({lean:50,a1:94,e1:0,a2:90,e2:0,l1:64,k1:-60,l2:-52,k2:-6,drop:8});
 move('fs',54,[H(22,23,20,46,30,91,[...L('a1',[1,5.6]),...L('a2',[1,5.6]),...L('a1',[.55,4.6,{d:19,a:361,b:25}])])],[K(0,I),K(10,G({lean:4,a1:-80,e1:-20,a2:-110,e2:-10,l1:40,k1:-60,l2:-34,k2:-36,drop:6})),K(18,G({lean:-4,a1:-90,e1:-20,a2:-120,e2:-10,l1:46,k1:-66,l2:-36,k2:-40,drop:7})),K(22,cp2(),{a1:1.45,a2:1.45}),K(26,cp2(),{a1:1.45,a2:1.45}),K(36,P(cp2(),{lean:44}),{a1:1.15,a2:1.15}),K(54,I)]);
-// up smash: a clap overhead
-const uc0=G({lean:4,a1:176,e1:4,a2:184,e2:-4,l1:34,k1:-30,l2:-28,k2:-18,drop:-2});
-move('us',49,[H(14,15,18,90,30,83,[SP(0,-26*U,8.8*U),SP(3.5*U,-20*U,7*U)])],[K(0,I),K(7,G({lean:46,a1:-40,e1:20,a2:-60,e2:20,l1:66,k1:-110,l2:-14,k2:-90,drop:12})),K(11,G({lean:20,a1:120,e1:20,a2:-120,e2:-20,drop:4})),K(14,uc0,{a1:1.75,a2:1.75}),K(18,uc0,{a1:1.75,a2:1.75}),K(27,P(uc0,{a1:150,a2:210}),{a1:1.1,a2:1.1}),K(49,I)],{inv:[12,15]});
-// down smash: both arms go up, then slam down on each side
-const ds0=(a,l=20)=>G({lean:l,a1:a,e1:0,a2:-a,e2:0,l1:46,k1:-60,l2:-40,k2:-40,drop:a<100?11:2}),dsh=(d,a,b)=>[...L('a1',[1,5.4,{d,a,b}],[.55,5,{d:14,a:b==35?82:98,b:35}]),...L('a2',[1,5.4,{d,a,b}],[.55,5,{d:14,a:b==35?82:98,b:35}])];
-move('ds',55,[H(11,12,17,70,35,88,dsh(17,70,35)),H(13,14,18,55,30,88,dsh(18,55,30),{late:1})],[K(0,I),K(6,ds0(150,8)),K(10,ds0(160,6),{a1:1.15,a2:1.15}),K(11,ds0(112,8),{a1:1.35,a2:1.35}),K(13,ds0(74,16),{a1:1.35,a2:1.35}),K(16,ds0(62,20),{a1:1.35,a2:1.35}),K(30,ds0(60,22),{a1:1.1,a2:1.1}),K(55,I)],{out:1});
+// up smash: Ultimate Donkey Kong's (Kry67). Crouches, throws both arms out wide and claps them together overhead, facing the camera. Arm 1 is on one side of the screen, arm 2 on the other
+const uc0=(a,l,o={})=>G({lean:l,a1:a,e1:0,a2:-a,e2:0,l1:22,k1:-40,l2:-16,k2:-30,drop:3,...o}),ucl=uc0(199,0,{l1:6,k1:-10,l2:-6,k2:-10,drop:-5});
+move('us',49,[H(14,15,19,90,40,84,[SP(0,-28*U,8.8*U),SP(5*U,-18*U,7*U),SP(-5*U,-18*U,7*U)])],[K(0,I),K(6,uc0(30,30,{e1:14,e2:-14,l1:60,k1:-112,l2:30,k2:-112,drop:14})),K(9,uc0(78,14,{l1:46,k1:-86,l2:14,k2:-80,drop:10}),{a1:1.25,a2:1.25}),K(12,uc0(134,2,{l1:14,k1:-24,l2:-10,k2:-20,drop:-2}),{a1:1.55,a2:1.55}),K(14,ucl,{a1:1.75,a2:1.75}),K(18,ucl,{a1:1.75,a2:1.75}),K(23,uc0(160,0),{a1:1.35,a2:1.35}),K(33,uc0(96,8),{a1:1.05,a2:1.05}),K(49,I)],{inv:[12,15]});
+// down smash: Ultimate Donkey Kong's (Kry67). Rears up with both arms over his head, then slams them down on each side, facing the camera
+const ds0=(a,l=0,d=11)=>G({lean:l,a1:a,e1:0,a2:-a,e2:0,l1:d>5?46:14,k1:d>5?-86:-24,l2:d>5?10:-10,k2:d>5?-80:-20,drop:d}),dsh=(d,a,b)=>[...L('a1',[1,5.4,{d,a,b}],[.55,5,{d:14,a:b==35?82:98,b:35}]),...L('a2',[1,5.4,{d,a,b}],[.55,5,{d:14,a:b==35?82:98,b:35}])];
+move('ds',55,[H(11,12,17,70,35,88,dsh(17,70,35)),H(13,14,18,55,30,88,dsh(18,55,30),{late:1})],[K(0,I),K(5,ds0(150,-4,0),{a1:1.2,a2:1.2}),K(9,ds0(172,-8,-4),{a1:1.35,a2:1.35}),K(11,ds0(112,2,4),{a1:1.35,a2:1.35}),K(13,ds0(70,4,12),{a1:1.4,a2:1.4}),K(16,ds0(54,6,14),{a1:1.35,a2:1.35}),K(30,ds0(50,8,13),{a1:1.15,a2:1.15}),K(55,I)],{out:1});
 // neutral air: a spinning lariat
 const lr=A({lean:4,a1:90,e1:0,a2:-90,e2:0,l1:16,k1:-40,l2:-14,k2:-50});
 move('nair',38,[H(10,13,11,361,20,100,[SP(38,-42,5*U),SP(-38,-42,5*U),SP(0,-40,5*U)]),H(14,26,8,361,10,100,[SP(38,-42,4*U),SP(-38,-42,4*U),SP(0,-40,4*U)],{late:1})],[K(0,AI),K(6,A({a1:60,e1:70,a2:-30,e2:60,lean:14}),{yaw:60}),K(10,lr,{a1:1.2,a2:1.2,yaw:0}),K(26,lr,{a1:1.2,a2:1.2,yaw:-900}),K(33,A({a1:60,a2:-60}),{yaw:-1080}),K(38,AI,{yaw:-1080})],{ll:17,ac:[9,27]});
@@ -633,9 +633,9 @@ move('fair',41,[H(10,12,16,361,20,85,L('a1',[1,5.5],[.6,4.5])),H(13,14,15,270,30
 // back air: a back kick
 const bk1=A({lean:58,a1:80,e1:20,a2:40,e2:30,l1:-92,k1:-2,l2:46,k2:-110}),bk2=(a,b,c)=>L('l1',[1.08,a],[.6,b],[.15,c]);
 move('bair',31,[H(7,8,13,361,20,97,bk2(6,5,5)),H(9,16,8,361,10,100,bk2(5,4,4),{late:1})],[K(0,AI),K(4,A({lean:40,l1:56,k1:-130,l2:40,k2:-100})),K(7,bk1,{l1:1.75}),K(16,bk1,{l1:1.6}),K(31,AI)],{ll:18,ac:[6,31]});
-// up air: an upward headbutt
-const hb0=(l,o={})=>A({lean:l,a1:-30,e1:30,a2:-50,e2:30,l1:30,k1:-70,l2:-6,k2:-60,...o});
-move('uair',37,[H(6,10,13,90,32,90,[['head',6,6*U],['head',-4,5*U]])],[K(0,AI),K(4,hb0(60,{drop:8})),K(6,hb0(-6,{drop:-6})),K(10,hb0(-26,{drop:-10})),K(18,hb0(0)),K(37,AI)],{ll:25,ac:[5,26]});
+// up air: arches back, then swings his head up and forward, like Melee Donkey Kong (Kry67). Damage and timing are Smash 4's
+const hb0=(l,o={})=>A({lean:l,a1:-34,e1:30,a2:-50,e2:26,l1:30,k1:-70,l2:-6,k2:-60,...o}),ar=(l,o={})=>hb0(l,{a1:-76,e1:20,a2:-92,e2:16,l1:-26,k1:-62,l2:-46,k2:-48,...o});
+move('uair',37,[H(6,10,13,90,32,90,[['head',[8,6],6*U],['head',[-1,5],5*U]])],[K(0,AI),K(2,ar(-44,{drop:2})),K(4,ar(-58,{drop:1})),K(6,ar(-24,{drop:-8,a1:-60,a2:-76,l1:-4,k1:-70,l2:-22})),K(8,hb0(14,{drop:-10,l1:40,k1:-84,l2:14,k2:-74})),K(10,hb0(46,{drop:-6,l1:66,k1:-92,l2:40,k2:-84})),K(14,hb0(58,{drop:0,l1:70,k1:-96,l2:44,k2:-88})),K(24,hb0(30,{l1:46,k1:-84})),K(37,AI)],{ll:25,ac:[5,26]});
 // down air: a stomp
 const sm=A({lean:-6,a1:130,e1:20,a2:-130,e2:-20,l1:7,k1:-4,l2:-7,k2:-2});
 move('dair',54,[H(14,16,16,270,30,90,[...L('l1',[1,5]),...L('l2',[1,5]),SP(0,-22,5*U,{d:13,a:361,b:20})])],[K(0,AI),K(8,A({lean:20,a1:140,e1:30,a2:-130,e2:-30,l1:92,k1:-140,l2:80,k2:-140})),K(12,A({lean:20,a1:150,a2:-140,l1:94,k1:-142,l2:84,k2:-142})),K(14,sm,{l1:1.6,l2:1.6}),K(16,sm,{l1:1.6,l2:1.6}),K(26,A({l1:30,k1:-60})),K(54,AI)],{ll:24,ac:[2,50]});
@@ -817,7 +817,7 @@ if(!spacie(p.t)||p.st!='attack'||p.m!='uair')return 0;const ease=u=>(u=Math.max(
 // where a point of a limb (or the tail, or the body) is on screen, relative to the fighter
 // where a point of one of these fighters' limbs, sword, tail or head is on screen. Matches the drawn (stretched, turned) model
 function smashPoint(p,f,part,t){if(part=='at')return[t[0]*p.f,t[1]];const h=TYPES.indexOf(p.t),sc=p.t.sc||1,[lean,a1,e1,,,,,,,rot,drop]=f.pose,hip=[0,-25+drop],L=limbsOf(h,f.pose),lim=(j,x,y)=>{const q=L[j],S=f.s[['a1','a2','l1','l2'][j]],dx=q.end[0]-q.o[0],dy=q.end[1]-q.o[1],l=Math.hypot(dx,dy)||1;return S<1.02?[x,y]:warp({...q,u:[dx/l,dy/l],L:l,S,T:1+(S-1)*.1,G:1+(S-1)*.15,turn:0},x,y)};let x,y,z=0;
-if(part=='head'){const n=seg(...hip,180-lean,19);[x,y]=seg(...n,180-lean*.5,h==4?10:9);x+=t}
+if(part=='head'){const n=seg(...hip,180-lean,19);[x,y]=seg(...n,180-lean*.5,h==4?10:9);if(t.length){const u=lean*Math.PI/180,c=Math.cos(u),s=Math.sin(u);x+=t[0]*c+t[1]*s;y+=t[0]*s-t[1]*c}else x+=t}
 else if(part=='tail'){[x,y]=seg(...hip,f.tail[0],35*f.tail[1]*t);z=-4}
 else if(part=='sword'){[x,y]=lim(0,...seg(...seg(...seg(...seg(...hip,180-lean,15),a1,11),a1+e1,11),a1+e1,31*t));z=15}
 else{const j=['a1','a2','l1','l2'].indexOf(part),q=L[j],S=f.s[part];x=q.o[0]+(q.end[0]-q.o[0])*S*t;y=q.o[1]+(q.end[1]-q.o[1])*S*t;z=q.z}
@@ -1566,7 +1566,7 @@ let to=0;for(const[d,edge]of[[near(H,K),7+a],[near(K,F),8+b],[near(H,sh)+1,c]])i
 function gripOn(m,p,w){const s=m.sway,g=m.S.rig,H=m.hand,d=angDiff(w,H.a);if(!s.side)s.side=1;if(d*s.side<-50&&Math.abs(d)<150)s.side=-s.side;const to=clamp(angDiff(d,s.side*90),-58,58);s.bend=s.bend===undefined||s.fresh?to:s.bend+(to-s.bend)*(1-Math.pow(p.st=='attack'?.25:.6,s.dt));
 const A=(H.a+s.bend)*D2R,G=H.G,z=g.az,c=joint(m.bm[5],H.wr,A,H.tilt*.4,0,G,G,G,[0,40-g.al*2+1.6,z]);return new THREE.Vector3(.4,40-g.al*2-2.2,z-.5).applyMatrix4(c)}
 // Spriggy, Gorillum and Nova turn to the camera for their down airs, like Scar (Kry67), and back again. 0 to the side, 1 to the camera
-function camTurn(p,h){if(p.st!='attack'||h!=4&&h!=7&&h!=8)return 0;const n=p.n;if(p.m=='dairL')return smooth(1-n/8);if(p.m!='dair')return 0;const[a,b]=mv(p,'dair');return n<a?smooth(n/a):n<a+b+4?1:smooth(1-(n-a-b-4)/8)}
+function camTurn(p,h){if(p.st!='attack'||h!=4&&h!=7&&h!=8)return 0;const n=p.n;if(p.m=='dairL')return smooth(1-n/8);if(h==4&&p.m=='us')return smooth((n-1)/7)*(1-smooth((n-23)/9));if(h==4&&p.m=='ds')return smooth(n/6)*(1-smooth((n-24)/9));if(p.m!='dair')return 0;const[a,b]=mv(p,'dair');return n<a?smooth(n/a):n<a+b+4?1:smooth(1-(n-a-b-4)/8)}
 function pose3d(p,m,h,plan){const P=GUNS[h]?gunArm(p,swayOf(p,h),h):p.pose,[lean,a1,e1,a2,e2,l1,k1,l2,k2,,drop]=P,g=m.S.rig,s=swings.get(p.i+':'+h)||swayOf(p,h),bm=m.bm,fx=foxFrame(p),atk=p.st=='attack',hip=[0,-25+drop],AL=ARM[h],LL=LEG[h],T=g.tw??1,calm=['idle','walk','run','crouch','fall','jump','squat','land','shield','turn','ledge','spawn'].includes(p.st);
 const sc=p.t.sc||1,vel=[(p.vx||0)*p.f/sc,(p.vy||0)/sc],B2=(j,x,y)=>{const w=plan?.find(q=>q.i==j);return w?warp(w,x,y):[x,y]},th=j=>{const w=plan?.find(q=>q.i==j);return w?1+(w.T-1)*.8:1},tip=j=>{const w=plan?.find(q=>q.i==j);return w?1+(w.G-1)*.8:1};
 // Kry67: fighters face straight to the side, never angled toward the camera
@@ -1581,7 +1581,7 @@ joint(bm[1],hp,-lean*D2R,0,-twC,1+breath*.008,1+breath*.004,1+breath*.012,[0,25,
 // on his knuckles, Gorillum's elbows point out to the sides, so his arms come straight down to the floor
 const ape=h==4?ease(s,'ape',p.st=='idle'||p.st=='walk'||p.st=='run'?1:0,atk?.6:.25):0,flare=[0,0,0,0];if(ape>.01)for(const[j,A,H]of[[1,A1,H1],[3,A2,H2]]){const mx=(sh[0]+H[0])/2,my=(sh[1]+H[1])/2,x=A[0]-mx,y=A[1]-my,t=1.0*ape;flare[j]=Math.hypot(x,y)*Math.sin(t);A[0]=mx+x*Math.cos(t);A[1]=my+y*Math.cos(t)}
 const nk=seg(...hip,180-lean,19),hd=seg(...nk,180-lean*.5,(h==4?10:9)-(g.dip||0)+breath*.12);
-joint(bm[2],up(hd,g.headZ||0),-(lean*.32+(P[11]||0)+(fx?0:settle(s,P)))*D2R,0,-look,1,1,1,[g.hx||0,53,0]);
+joint(bm[2],up(hd,g.headZ||0),-(lean*.32+(h==4&&atk&&p.m=='uair'?clamp(lean,-50,40)*.45:0)+(P[11]||0)+(fx?0:settle(s,P)))*D2R,0,-look,1,1,1,[g.hx||0,53,0]);
 // arms: shoulders ride on the chest, elbows out and fists in when relaxed
 const ez=ease(s,'ez',calm?1.6:.6,.2),hz=ease(s,'hz',calm?(h==9?0:g.fist??4.5):1.2,.2),cy=Math.cos(twA),sy=Math.sin(twA),cl=Math.cos(lean*D2R),sl=Math.sin(lean*D2R);
 // facing the camera, Gorillum and Nova still swing their arms ahead and behind, so the hits stay under the fists: the arm on that side takes each one
@@ -2002,7 +2002,7 @@ else if(p.st=='land'&&evading(p)&&Math.abs(p.vx)>1&&tick%2==0)dust(p.x-Math.sign
 if(p.st=='dodge'&&fresh)ringFx(p.x,p.y-30,28,14);
 if(p.st=='hurt'&&p.air&&Math.hypot(p.kx,p.ky)>5&&tick%2==0)puff(p.x,p.y-30,0,0,8+Math.min(7,Math.hypot(p.kx,p.ky)*.5),22,'#d9d4e4');
 if(p.st=='attack'&&!p.air){const m=mv(p,p.m);if(p.n==m[0]&&['fs','ds','dtilt','dash','shine','side'].includes(p.m))dust(p.x+p.f*18,p.y,p.m=='fs'||heavy>1?8:5,6*heavy,p.m=='ds'||p.m=='shine'?0:p.f)}}
-if(p.st=='attack'&&p.tips){if(w.st!='attack'||w.m!=p.m||p.n<w.n)p.hist=[];if(p.n!=w.n){(p.hist||(p.hist=[])).push(p.tips);if(p.hist.length>6)p.hist.shift()}}else p.hist=null;
+if(p.st=='attack'&&p.tips){if(w.st!='attack'||w.m!=p.m||p.n<w.n)p.hist=[];if(p.n!=w.n){(p.hist||(p.hist=[])).push(p.tips);if(h==4&&(p.m=='us'||p.m=='ds')){const f=foxFrame(p),sc=p.t.sc||1;if(f)for(const j of[0,1]){const q=smashPoint(p,f,j?'a2':'a1',1.15),o=j?-1:1;q[0]+=o*p.f*15*sc*(1-Math.max(0,Math.min(1,o*p.f*q[0]/25/sc)));p.tips[j]=q}if(p.n<9)p.hist=[];if(p.m=='us'&&p.n==14){const x=p.x,y=p.y-104*(p.t.sc||1);puffs.push({x,y,vx:0,vy:0,r:26,life:6,max:6,flash:'#7fe9ff'});ringFx(x,y,46,14);dust(x,y,6,6)}}if(h==4&&p.m=='uair'){if(p.n<5)p.hist=[];else{const f=foxFrame(p);if(f)p.tips.head=smashPoint(p,f,'head',[4,7])}}if(p.hist.length>6)p.hist.shift()}}else p.hist=null;
 p.was={st:p.st,air:p.air,jumps:p.jumps,n:p.n,m:p.m,vy:p.vy,y:p.y}}
 // a tapered swipe: faint at the tail, solid and white-edged at the leading end
 function ribbon(path,wide,col){const L=[],Rt=[];path.forEach((q,i)=>{const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d,r=wide*Math.pow(i/(path.length-1),1.4)*.5;L.push([q[0]+nx*r,q[1]+ny*r]);Rt.push([q[0]-nx*r,q[1]-ny*r])});
@@ -2013,8 +2013,9 @@ X.save();X.lineCap='round';X.lineJoin='round';
 if(live&&H.length>2){
  // trail whichever limbs or weapon are actually moving fastest
  const moved=H.at(-1).map((_,k)=>{let d=0;for(let i=1;i<H.length;i++)if(H[i][k]&&H[i-1][k])d+=Math.hypot(H[i][k][0]-H[i-1][k][0],H[i][k][1]-H[i-1][k][1]);return[d*(k>3?1.5:1),k]}).sort((a,b)=>b[0]-a[0]).filter(q=>q[0]>16).slice(0,2);
+ if(h==4&&(p.m=='us'||p.m=='ds'))moved.splice(0,9,...(p.n<=(p.m=='ds'?15:17)?[[0,0],[0,1]]:[]));if(h==4&&p.m=='uair'){moved.length=0;if(p.n<=12)moved.push([0,'head'])}
  for(const[,k]of moved){const pts=H.map(t=>t[k]).filter(Boolean).map(([x,y])=>[p.x+x,p.y+y]);if(pts.length<3)continue;
-  const wide=(k>3?15:h==4?19:11)*sc,path=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],c=pts[Math.min(i+1,pts.length-1)],z=pts[Math.max(i-2,0)];
+  const wide=(k=='head'?30:k>3?15:h==4?19:11)*sc,path=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],c=pts[Math.min(i+1,pts.length-1)],z=pts[Math.max(i-2,0)];
    for(let j=1;j<=4;j++){const u=j/4,sp=(q)=>.5*(2*a[q]+(b[q]-z[q])*u+(2*z[q]-5*a[q]+4*b[q]-c[q])*u*u+(-z[q]+3*a[q]-3*b[q]+c[q])*u*u*u);path.push([sp(0),sp(1)])}}
   ribbon(path,wide,col);
   const tip=path.at(-1);if(h==5&&tick%2==0)puff(tip[0],tip[1],Math.random()-.5,-1,4,12,tick%4?'#ff8a1f':'#ffd23f');if(h==4&&tick%3==0)puff(tip[0],tip[1],Math.random()*2-1,1,3,14,'#a99a86')}
@@ -2375,7 +2376,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='13',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='15',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
@@ -2788,7 +2789,7 @@ CUES=[{side:[[1,'zcharge',1,1,1],[20,'zip',1.08]],up:FC(22,42,1.05),shine:[[1,'s
 {side:[[1,'zcharge',.9,1,1],[16,'zip',.95]],up:FC(22,42,.95),shine:[[1,'shine',.93]]},
 {side:[[8,'cape']],fs:[[9,'swA'],[12,'flameS']],up:[[2,'swK',1.2],[3,'bling']],shine:[8,16,24,32,40].map(f=>[f,'spin',1+f*.006]),shineA:[8,16,24,32,40].map(f=>[f,'spin',1+f*.006])},
 {neutral:[[2,'bowdraw',1.2,.7]],popX:[[2,'boom',1.15]],side:[[7,'boing']],up:[[1,'jetc',1,1,1],[18,'jet']],flipH:[[4,'heave']]},
-{neutral:{per:11,l:[[3,'swR']]},punch:[[14,'swR',1.1]],punchA:[[14,'swR',1.1]],punchF:[[1,'fcharge',1.5,.8,1],[17,'flaunch',.85]],punchFA:[[1,'fcharge',1.5,.8,1],[16,'flaunch',.85]],side:[[17,'swR',1.15]],sideA:[[17,'swR',1.15]],shine:[[19,'quake'],[30,'quake',.96],[41,'quake',.92]],shineA:[[6,'swR'],[12,'swR',1.1]],up:{per:7,to:62,l:[[4,'swH',.9]]},upA:{per:8,to:66,l:[[3,'swH',.9]]}},
+{us:[[11,'swR'],[14,'rock',1.15]],neutral:{per:11,l:[[3,'swR']]},punch:[[14,'swR',1.1]],punchA:[[14,'swR',1.1]],punchF:[[1,'fcharge',1.5,.8,1],[17,'flaunch',.85]],punchFA:[[1,'fcharge',1.5,.8,1],[16,'flaunch',.85]],side:[[17,'swR',1.15]],sideA:[[17,'swR',1.15]],shine:[[19,'quake'],[30,'quake',.96],[41,'quake',.92]],shineA:[[6,'swR'],[12,'swR',1.1]],up:{per:7,to:62,l:[[4,'swH',.9]]},upA:{per:8,to:66,l:[[3,'swH',.9]]}},
 {neutral:[[1,'fcharge',.8,1,1],[24,'fcharge',.95,1,1],[49,'flaunch',.8],[52,'boomS',.8]],side:[[13,'flame',1.1]],sideH:[[1,'flaunch',1.15,.8]],sideHA:[[1,'flaunch',1.15,.8]],up:[[11,'swH',1.15]],upH:[[16,'boomS',1.1]],shine:[[12,'flaunch',1.1,.8],[20,'flame',1.1]],shineL:[[1,'landH'],[1,'flameS']],fs:[[15,'flame',1.1]]},
 {side:[[1,'zcharge',.75,1,1],[15,'zip',.85],[18,'claw',.9]],sideA:[[1,'zcharge',.75,1,1],[15,'zip',.85],[18,'claw',.9]],up:[[1,'fcharge',1.3,1,1],[17,'flaunch',.85]],shine:[[1,'shine',.8]]},
 {neutral:[[2,'bowdraw',1,1,1]],side:[[24,'swA']],shine:[[14,'pop',.8],[18,'fuse']],toss:[[6,'swA']],tossA:[[6,'swA']],dairL:[[1,'clang']]},
