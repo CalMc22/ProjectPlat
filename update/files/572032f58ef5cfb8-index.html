@@ -57,6 +57,8 @@ html{overflow-x:hidden}body:not(.play){background:#0d1030}
 html .fnote{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;pointer-events:none;background:#141233ee;color:#fff;border:2px solid #ffe36e;border-radius:12px;padding:10px 18px;font:700 16px system-ui;text-align:center}
 /* online screen */#acct{box-sizing:border-box;min-height:100%;padding:16px 48px}.abox{max-width:480px!important;padding:24px 0}.abox .ready{margin-top:14px}.ahead{display:flex;align-items:center;gap:14px;margin:8px auto 14px}.ahead .face{width:96px;margin:0}.ahead strong{display:block;font:italic 900 32px/1.1 system-ui;overflow-wrap:anywhere}.astats{display:grid;grid-template-columns:2fr 1fr 1fr;border:2px solid #aab4d8;border-radius:6px;overflow:hidden;background:#141233}.astats>*{padding:7px 14px;border-bottom:1px solid #aab4d844;font-variant-numeric:tabular-nums}.css .second{background:#2458c9}.ocode{font:900 56px/1.1 ui-monospace,Consolas,monospace;letter-spacing:.12em;margin:6px 0;color:#ffe36e;user-select:text}#online{box-sizing:border-box;min-height:100%;justify-content:flex-start;padding:16px 48px}.ocols{display:grid;grid-template-columns:3fr 2fr;gap:18px;margin-top:10px}.ocols h3{margin:14px 0 6px;font:italic 900 20px system-ui}.css .tile[aria-pressed=true]{border-color:#ffe36e;box-shadow:0 0 12px #ffe36e}.ofield{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin:4px 8px 4px 0}.ofield input{font:700 16px system-ui;width:9em;padding:6px 8px;border:2px solid #c9d2f5;border-radius:4px;background:#141233;color:#fff}#codein{width:4.5em;text-transform:uppercase}.ofriend button{margin-right:8px}.osmall{font-size:14px;margin:8px 0}.olead{font-size:20px;text-align:center;padding:60px 16px}.oplayer{display:flex;align-items:center;gap:10px;background:#141233;border:2px solid #aab4d8;border-radius:6px;padding:4px 10px;margin-bottom:6px}.oplayer .face{width:48px;margin:0}.oplayer div{flex:1;min-width:0}.oplayer strong,.oplayer small{display:block;overflow-wrap:anywhere}.css button:disabled{opacity:.6;cursor:default}@media(max-width:700px){.ocols{grid-template-columns:minmax(0,1fr)}}
 #online{justify-content:center}.css .panel{min-width:0}.css .panel>div.who.opt{padding:4px 8px}.css .panel>div.who{border:2px solid #c9d2f5;border-radius:4px;padding:4px 12px;box-sizing:border-box}.css .who.opt{justify-content:center;gap:8px}.css .oask{font:italic 900 72px/1 system-ui;opacity:.55;margin:auto}.css .who .ocode{font-size:clamp(18px,2.9vw,36px);letter-spacing:.08em;margin:0}.css .who.opt small{line-height:1.35}.css .obig{font-weight:800;padding:6px 14px}.css .tile:disabled{cursor:default}.css .tile:disabled:hover{transform:none}.css button:disabled:not(.tile){opacity:.5}.who.opt .ofield{margin:0}.ofoot{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px}
+/* pause menu */.play header{display:none}.play #train:not([hidden]){top:50%;left:auto;right:0;transform:translateY(-50%);width:min(max(330px,24vw),80%);max-height:calc(100% - 24px);box-sizing:border-box;padding:0 22px 18px 34px;gap:7px;clip-path:polygon(26px 0,100% 0,100% 100%,0 100%);border-right:0;animation:pausein .2s cubic-bezier(.2,.9,.3,1)}.play #train:not([hidden]) button{font-size:clamp(19px,1.35vw,34px);padding:clamp(6px,1.1vh,14px) 20px}@media(max-height:620px){.play #train:not([hidden]){gap:4px;padding-bottom:10px}.play #train h2{display:none}.play #train .pwho{padding-block:7px;margin-bottom:4px;font-size:18px}.play #train:not([hidden]) button{font-size:14px;line-height:1.2;padding:5px 20px}}
+@keyframes pausein{from{transform:translate(100%,-50%)}}#train .pwho{max-width:none;align-self:stretch;width:auto}.pwho{--pc:#ff4a5c;display:flex;align-items:center;gap:10px;margin:0 -22px 8px -34px;padding:12px 18px 12px 40px;background:linear-gradient(90deg,var(--pc),#0b0e2c 130%);border-bottom:3px solid #fff;color:#fff;font:italic 900 clamp(22px,1.6vw,40px)/1.15 var(--disp)}.pwho.p1{--pc:#2f6fe0}.pwho.p2{--pc:#c98a00}.pwho.p3{--pc:#1c9a4c}.pwho b{flex:none;padding:3px 9px;background:#fff;color:#11143a;transform:skewX(-10deg)}.pwho i{min-width:0;overflow-wrap:anywhere}.pnote{color:#cfd6ff;font:600 14px/1.35 system-ui;text-align:center}
 #ver{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9;pointer-events:none;padding:2px 9px;border-radius:10px;background:#141233cc;color:#fff;font:700 13px/1.5 system-ui}.play #ver{display:none}
 /* names */.nwrap{position:relative;flex:none}.css .nbar{display:flex;align-items:stretch;width:100%;padding:0;background:#0b0d22;border:2px solid #fff;border-radius:3px;overflow:hidden;font:italic 800 15px/1 system-ui;transform:skewX(-6deg)}.nbar i{padding:7px 8px;border-right:2px solid #fff;font-style:normal}.nbar b{flex:1;align-self:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nbar span{align-self:center;padding:0 8px;font-style:normal}
 .nlist{position:absolute;left:0;right:0;bottom:calc(100% + 5px);z-index:6;display:flex;flex-direction:column;gap:3px;padding:6px;background:#0b0d22f5;border:2px solid #fff;border-radius:4px;box-shadow:0 6px 18px #000c}.css .nlist button{position:relative;flex:1;min-width:0;padding:5px 8px;border:0;border-radius:2px;background:#262c5c;font:700 14px/1.25 system-ui;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.css .nlist button:hover,.css .nlist button.hov{background:#4753a8}.css .nlist button[aria-pressed=true]{background:#ffe36e;color:#141233}.css .nlist .nnew{background:#b0252f;text-align:center}.css .panel .nrow{flex-direction:row;gap:3px}.css .nlist .nedit{flex:none;background:#3a4178;font-size:12px}.css .npages button{text-align:center}.nlist i{position:absolute;right:4px;top:4px;font:800 11px system-ui;padding:2px 5px;border-radius:8px}
@@ -70,7 +72,7 @@ html.pad,html.pad *{cursor:none!important}
 #bg,#fxc{position:fixed;inset:0;width:100%;height:100%;border-radius:0;background:none;pointer-events:none}#bg{z-index:-1}#fxc{z-index:25}.play #bg{display:none}
 body:not(.play){background:var(--night);color-scheme:dark}
 #title,.css{background:none;border:0;box-shadow:none!important}
-@keyframes inL{from{opacity:0;transform:translateX(-90px) skewX(14deg)}}@keyframes inR{from{opacity:0;transform:translateX(90px) skewX(-14deg)}}@keyframes inUp{from{opacity:0;transform:translateY(46px)}}@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}}@keyframes slam{0%{opacity:0;transform:scale(2.6) rotate(-5deg)}60%{opacity:1;transform:scale(.94)}}@keyframes sheen{from{background-position:140% 0}to{background-position:-60% 0}}@keyframes run{to{background-position:56px 0}}@keyframes glow{50%{box-shadow:0 0 26px 2px var(--gold)}}@keyframes band{from{transform:translateX(-50%) scaleX(0)}}
+@keyframes inL{from{opacity:0;transform:translateX(-90px) skewX(14deg)}}@keyframes inR{from{opacity:0;transform:translateX(90px) skewX(-14deg)}}@keyframes inUp{from{opacity:0;transform:translateY(46px)}}@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}}@keyframes slam{0%{opacity:0;transform:scale(2.6) rotate(-5deg)}60%{opacity:1;transform:scale(.94)}}@keyframes sheen{from{background-position:140% 0}to{background-position:-60% 0}}@keyframes run{to{background-position:56px 0,0 0}}@keyframes glow{50%{box-shadow:0 0 26px 2px var(--gold)}}@keyframes band{from{transform:translateX(-50%) scaleX(0)}}
 /* title */
 #title{align-items:flex-start;gap:0;padding:clamp(12px,3vh,40px) clamp(20px,6vw,110px) 64px;position:relative;overflow:hidden}
 #title h2{font:italic 900 clamp(56px,min(13vw,21vh),190px)/.86 var(--disp);letter-spacing:-.035em;margin:0 0 clamp(14px,3.4vh,40px);padding:.06em .14em .06em 0;color:#fff;text-shadow:none;background:linear-gradient(105deg,#fff 42%,var(--gold) 49%,#fff 56%) 140% 0/260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 5px 0 var(--ac)) drop-shadow(0 12px 18px #000a);animation:sheen 5.5s 1s infinite}
@@ -144,7 +146,7 @@ html.pad .css .tile:hover:not(.hov){box-shadow:none}html.pad .css .tile:hover:no
 @media(max-width:600px){.css .tile strong{font-size:13px;padding-inline:4px}.css .panel .who:not(.opt) strong{font-size:16px}.css .panel .who:not(.opt) small{font-size:17px}#menu{padding-inline:40px 10px}#online,#acct{padding-inline:12px}.bar h2{font-size:22px}.css .stages{grid-template-columns:1fr!important}.stages .tile{aspect-ratio:16/7}.css .panel>button:first-child:not(.who){font-size:13px;padding-inline:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><canvas id="bg" aria-hidden="true"></canvas><canvas id="fxc" aria-hidden="true"></canvas>
-<header><h1>Skyledge</h1><button id="back">Main menu</button><button id="box">Show hitboxes</button><button id="re">Restart</button></header>
+<header><h1>Skyledge</h1><button id="back" hidden>Main menu</button></header>
 <div id="title"><h2>Skyledge</h2><button data-m="vs">Versus</button><button id="goonline">Online</button><button data-m="train">Training</button><button id="opt">Settings</button><button id="exit">Exit game</button><p id="tdesc"></p></div>
 <div id="quit" class="over" hidden><div role="dialog" aria-labelledby="ask"><h2 id="ask">Are you sure you want to exit?</h2><button id="yes">Yes, exit</button><button id="no">No, keep playing</button></div></div>
 <div id="bye" class="over" hidden><div><h2>Thanks for playing</h2><p>You can close this tab now.</p><button id="again">Back to main menu</button></div></div>
@@ -892,7 +894,7 @@ onkeydown=e=>{if([0,1,2,3].some(i=>Object.values(nick(i)?.kb[i]||K[i]).includes(
 onkeyup=e=>held[e.code]=0;onblur=()=>{for(const k in held)held[k]=0};
 function fighter(i){return{i,t:prac&&i?BAG:TYPES[sel[i]],pose:null,x:[340,620,430,530][i],y:FY,vx:0,vy:0,kx:0,ky:0,f:i%2?-1:1,st:'idle',n:0,pct:0,stock:4,sh:60,air:false,jumps:1,inv:0,lag:0,hit:false,tech:0,buf:{},in:{},prev:{},cool:0,upUsed:false,drop:0,ledges:0,gp:0,item:0,peel:0,chg:0,lx:0,tx:0,tn:0,tm:0,bh:0,brev:0,wall:false,lcd:0}}
 let roster=[],endT=0,count=0,score=0,scored=[];const SPY=130;
-function results(){playing=false;screen();$('menu').hidden=$('online').hidden=true;const m=$('results');m.hidden=false;m.innerHTML='';
+function results(){playing=tm=paused=false;screen();$('menu').hidden=$('online').hidden=true;const m=$('results');m.hidden=false;m.innerHTML='';
 const rank=roster.slice().sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(b.dead||0)-(a.dead||0)),w=rank[0],who=p=>N?(p.i==N.me?'You:':N.name+':'):types[p.i]=='cpu'?'CPU':tagOf(p.i)?tagOf(p.i)+':':'P'+(p.i+1);
 nameStats(w);record(w.out?'d':w.i==(N?N.me:0)?'w':'l');el('h2','win',w.out?'Draw':w.t.name+' wins!',m);const row=el('div','ranks','',m);
 rank.forEach((p,n)=>{const c=el('div','rank p'+p.i,'',row);el('em','',['1st','2nd','3rd','4th'][n],c);portrait(TYPES.indexOf(p.t),p.i,c);el('strong','',who(p)+' '+p.t.name,c);
@@ -905,6 +907,8 @@ if(g){const m=mapOf(g,own),v=a=>Math.max(0,...(m[a]||[]).map(id=>amount(g,id)));
 for(const a in m)if(v(a)>(a[0]=='c'?.6:a=='u'||a=='d'?.55:.3))c[a]=true;
 const x=Math.max(v('l'),v('r'));if(x>.3&&x<.7)c.w=true;
 }
+if(mute[p.i]===1){mute[p.i]={};for(const a of['j','h','a','s','t','b','g'])if(c[a]&&!p.in?.[a])mute[p.i][a]=1}
+if(mute[p.i])for(const a in mute[p.i])if(c[a])c[a]=false;else delete mute[p.i][a];
 // the C-stick only picks an attack direction; movement stays on the left stick and movement keys
 if(c.cl||c.cr||c.cu||c.cd){c.t=true;c.aim={l:c.cl,r:c.cr,u:c.cu,d:c.cd}}
 return c}
@@ -2112,7 +2116,7 @@ const css=!$('menu').hidden&&!step2;
 if(performance.now()<calm)continue;const turn=(hit('dyeR')?1:0)-(hit('dyeL')?1:0);if(turn&&!$('online').hidden){onlineDye(turn);continue}if(css&&turn){const box=document.elementFromPoint(h.x,h.y)?.closest('.panel'),at=box?[...box.parentElement.children].indexOf(box):-1,ok=n=>n<(mode=='train'?2:4)&&(mode=='train'||types[n]!='off');nextDye([h.hold,h.moved&&at>=0&&(mode=='train'||types[at]=='cpu')?at:null,mode=='train'?0:i].find(n=>n!=null&&n>=0&&ok(n)),turn);continue}
 if(NE){if(hit('s'))NE.edit?NE.key('s'):closeNamer();else if(hit('go'))NE.edit?NE.key('go'):closeNamer();else if(hit('a')&&t?.closest('#namer'))t.click();continue}if(hit('a')&&t?.disabled)sfx('no');if(hit('a')&&t){if(css&&t.matches('.who'))h.hold=[...t.closest('.panels').children].indexOf(t.parentElement);
 if(css&&t.matches('.tile')){const s=h.hold??(mode=='train'?0:i);if(mode=='vs'&&types[s]=='off')types[s]='hmn';pick=s;h.hold=null}t.click()}
-else if(hit('s')&&!$('quit').hidden)$('no').click();else if(hit('s')&&!$('bye').hidden)$('again').click();
+else if(hit('s')&&playing&&tm)tmenu(false);else if(hit('s')&&!$('quit').hidden)$('no').click();else if(hit('s')&&!$('bye').hidden)$('again').click();
 else if(hit('s'))($('settings').hidden?document.querySelector('#howto:not([hidden]) .bar button,#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
 else if(hit('go')&&$('quit').hidden&&$('bye').hidden)(!$('results').hidden?$('tocss'):!$('title').hidden?document.querySelector('#title button[data-m=vs]'):$('menu').hidden?document.querySelector('#online:not([hidden]) #quick:not(:disabled)'):css?document.querySelector('.ready'):t?.matches('.tile')?t:document.querySelector('.stages .tile'))?.click()}
 document.querySelectorAll('.hov').forEach(e=>over.has(e)||e.classList.remove('hov'));over.forEach(e=>e.classList.add('hov'));
@@ -2134,7 +2138,8 @@ Basics:[['Goal','Knock the others off the screen. Everyone has 4 lives, and the 
 ['Platforms','Jump up through them. Tap down to drop through.'],
 ['Fast fall','Press down while falling to drop faster.'],
 ['Get back to the stage','Use your double jump first, then up special. You grab the ledge when you fall next to it.'],
-['On the ledge','Jump, attack to climb up hitting, shield to roll up, press toward the stage to climb, or away to let go.']],
+['On the ledge','Jump, attack to climb up hitting, shield to roll up, press toward the stage to climb, or away to let go.'],
+['Pause','Press Start on a controller, or Enter, P or Escape on a keyboard. Online fights keep going.']],
 Attacks:[['Attack','Press it alone for a jab, with a direction for a tilt, or while running for a dash attack.'],
 ['Strong attack','Big launching hits to the side, up or down. On a controller, flick the right stick or C-stick.'],
 ['In the air','Attack with no direction, forward, back, up or down gives five different moves. The right stick or C-stick works too.'],
@@ -2257,12 +2262,20 @@ if(!still){rays(go?26:14,120+age*7,340+age*22,col,Math.max(0,.55-age/34)*end,go?
 X.globalAlpha=end;X.translate(480,270);const z=(still?1:1+Math.pow(1-Math.min(1,age/8),2)*1.8)*(2-end);X.scale(z,z);X.strokeStyle='#141233';X.lineWidth=14;X.lineJoin='round';text(go?'GO!':count>120?'3':count>80?'2':'1',0,go?54:48,go?156:140,col);X.restore();X.strokeStyle='#141233';X.lineWidth=5}
 $('opt').onclick=()=>{$('title').hidden=true;$('settings').hidden=false;fsLabel()};$('optback').onclick=()=>{$('settings').hidden=true;$('title').hidden=false};
 document.querySelectorAll('#title button[data-m]').forEach(b=>b.onclick=()=>{goFull();mode=b.dataset.m;title=false;step2=false;pick=0;reset();menu();screen()});
-addEventListener('keydown',e=>{if(!playing)return;if(e.code=='Escape')$('back').click();if(e.code=='Enter'&&over&&!N)reset()});
-function screen(){$('results').hidden=true;document.body.classList.toggle('play',playing);$('title').hidden=!title;C.hidden=!playing;$('menu').hidden=playing||title||onl;$('online').hidden=playing||!onl;$('back').hidden=$('box').hidden=!playing;$('re').hidden=!playing||!!N;$('train').hidden=!(playing&&mode=='train'&&tm)}
-$('back').onclick=()=>{if(onl)return closeOnline();playing=false;title=true;reset();screen();menu()};$('box').onclick=e=>{show=!show;e.target.blur()};$('re').onclick=e=>{reset();e.target.blur()};
+addEventListener('keydown',e=>{if(!playing)return;if(e.code=='Enter'&&over&&!N&&!tm)reset()});
+function screen(){$('results').hidden=true;document.body.classList.toggle('play',playing);$('title').hidden=!title;C.hidden=!playing;$('menu').hidden=playing||title||onl;$('online').hidden=playing||!onl;$('train').hidden=!(playing&&tm)}
+$('back').onclick=()=>{if(onl)return closeOnline();playing=false;title=true;reset();screen();menu()};
 const O={dummy:['stand','walk','jump','crouch','shield','attack','cpu','human'],dums:[1,2,3],di:['none','away','random'],speed:[1,.5,.25]};
 const T={dums:1,di:'none',speed:1,pct:0,lock:false};let tm=false,best=0,padHeld={};
-function tmenu(open){if(open!=tm)sfx(open?'open':'close');tm=paused=open;screen();if(!open)return;const m=$('train');m.innerHTML='';if(prac)return pracMenu(m);el('h2','','Training menu',m);
+// who opened the menu, and buttons still held from closing it (they do nothing in the fight until let go)
+let pauser=0;const mute=[];
+function matchMenu(m){const b=(t,f)=>{const q=el('button','',t,m);q.onclick=()=>f(q);return q};b('Resume',()=>tmenu(false));b('Hitboxes: '+(show?'on':'off'),()=>{show=!show;tmenu(true)});
+if(N){let sure=false;b('Quit match',q=>{if(sure)return leaveNet();sure=true;q.textContent=over?'Press again to quit':'Quit? It counts as a loss'});el('div','pnote','Online fights keep going while this is open.',m);return}
+b('Restart match',()=>{for(let i=0;i<4;i++)mute[i]=1;reset();screen()});b('Quit match',()=>{playing=false;step2=false;reset();screen();menu();calm=performance.now()+300})}
+function tmenu(open,who=0){if(open!=tm)sfx(open?'open':'close');if(!open&&tm)for(let i=0;i<4;i++)mute[i]=1;
+if(open&&!tm){pauser=who;$('train').scrollTop=0}const at=open&&tm?[...$('train').querySelectorAll('button')].indexOf(document.activeElement):-1;
+tm=open;paused=open&&!N;screen();if(!open){document.activeElement?.blur();return}const m=$('train');m.innerHTML='';const top=el('div','pwho p'+(N?N.me:pauser),'',m);el('b','','P'+((N?N.me:pauser)+1),top);el('i','',N?'Match menu':(tagOf(pauser)??'Player '+(pauser+1))+' paused',top);
+if(at>=0)setTimeout(()=>$('train').querySelectorAll('button')[at]?.focus());if(prac)return pracMenu(m);if(mode!='train')return matchMenu(m);el('h2','','Training menu',m);
 const b=(t,f,again=true)=>{el('button','',t,m).onclick=()=>{f();if(again)tmenu(true)}},next=(l,v)=>l[(l.indexOf(v)+1)%l.length];
 b('Resume',()=>tmenu(false),false);
 b('Dummy action: '+dummy,()=>dummy=next(O.dummy,dummy));
@@ -2278,8 +2291,16 @@ b('Quit training',()=>$('back').click(),false)}
 function dummyInput(p){if(dummy=='human')return read(p);if(dummy=='cpu')return ai(p);const t=tick%120;
 return{j:dummy=='jump'&&!p.air&&p.st=='idle',b:dummy=='shield',d:dummy=='crouch',l:dummy=='walk'&&t<60,r:dummy=='walk'&&t>=60,w:dummy=='walk',a:dummy=='attack'&&tick%45<3}}
 function trainStep(){best=Math.max(best,combo);for(const q of P.slice(1)){if(T.lock&&q.st!='hurt')q.pct=T.pct}}
-function padTrain(){if(!playing||mode!='train')return;for(const[n,f]of[[9,()=>tmenu(!tm)],[8,()=>{reset();tmenu(false)}]]){const d=pads().some(g=>g.buttons[n]?.pressed);if(d&&!padHeld[n])f();padHeld[n]=d}}
-addEventListener('keydown',e=>{if(!playing||mode!='train')return;if(e.code=='KeyR'){reset();tmenu(false)}if(e.code=='KeyP'||e.code=='Enter'){e.preventDefault();tmenu(!tm)}if(e.code=='KeyO')adv=true});
+// Start (or Enter, P or Escape) opens and closes the menu for whoever pressed it; a press that began before the battle doesn't count
+let wasIn=false;const openMenu=i=>{if(over&&!tm&&mode!='train')return;tmenu(!tm,i);const h=hands[i],b=$('train').querySelector('button');if(tm&&h&&b){const m=$('train');h.x=innerWidth-m.offsetWidth*.25;h.y=(innerHeight-m.offsetHeight)/2+b.offsetTop+b.offsetHeight*.6;h.on=true}};
+function padTrain(){const now={};pads().forEach((g,i)=>{for(const n of[8,9])if(g.buttons[n]?.pressed)now[i+'/'+n]=1});const was=padHeld,inside=wasIn;padHeld=now;wasIn=playing;if(!playing||!inside)return;
+for(let i=0;i<4;i++){if(now[i+'/9']&&!was[i+'/9']){openMenu(i);return}if(mode=='train'&&now[i+'/8']&&!was[i+'/8']){reset();tmenu(false);return}}}
+const keyTaken=c=>[0,1,2,3].some(i=>(mode=='train'?!i:types[i]=='hmn')&&Object.values(nick(i)?.kb[i]||K[i]).includes(c));
+addEventListener('keydown',e=>{if(!playing||e.repeat&&e.code!='ArrowDown'&&e.code!='ArrowUp')return;const list=[...$('train').querySelectorAll('button')],on=list.indexOf(document.activeElement);
+if(tm&&(e.code=='ArrowDown'||e.code=='ArrowUp')){e.preventDefault();list[(on+(e.code=='ArrowDown'?1:on<0?0:-1)+list.length)%list.length].focus();sfx('move');return}
+if(tm&&e.code=='Enter'&&on>=0)return;
+if(e.code=='Escape'||(e.code=='Enter'&&(!over||mode=='train')||e.code=='KeyP')&&(tm||!keyTaken(e.code))){e.preventDefault();openMenu(0);if(tm)$('train').querySelector('button')?.focus({preventScroll:true});return}
+if(mode!='train')return;if(e.code=='KeyR'){reset();tmenu(false)}if(e.code=='KeyO')adv=true});
 let last=performance.now(),acc=0;
 function loop(t){padTrain();acc+=Math.min(100,t-last)*(mode=='train'&&playing?T.speed:1);last=t;while(acc>=16.667){if(!paused||adv){tick++;if(playing&&N)netTick();else if(playing){step();if(mode=='train')trainStep();if(over&&++endT>130)results()}else P.forEach(p=>p.n++);adv=false}acc-=16.667}draw();requestAnimationFrame(loop)}
 $('exit').onclick=()=>{$('quit').hidden=false;$('no').focus()};$('no').onclick=()=>{$('quit').hidden=true};
@@ -2419,7 +2440,7 @@ const ahead=(N.lead-N.theirAdv)/2,rest=ahead>=1&&N.fr>=N.skip;if(rest)N.skip=N.f
 if(!rest&&N.fr-conf<12){
 // slow connections get a little more input delay, set during the countdown when nobody can move
 if(N.fr<150&&N.fr%30==29&&N.rtt){const d=Math.max(3,Math.min(8,Math.round(N.rtt/33.3)-7));while(N.D<d){N.D++;N.local.push(N.local.at(-1))}}
-while(N.local.length<=N.fr+N.D)N.local.push(document.hidden?0:toBits(read({i:0})));
+while(N.local.length<=N.fr+N.D)N.local.push(document.hidden||tm?0:toBits(read({i:0})));
 simFrame(N.fr);N.fr++;N.stall=0}else if(!rest)N.stall++;
 const c=Math.min(conf,N.fr-1),hf=c-c%60;if(hf>0&&!N.hs.has(hf)&&N.st.has(hf)&&hf<=conf){const live=saveSim();loadSim(N.st.get(hf));const h=simHash();loadSim(live);N.hs.set(hf,h);N.h=[hf,h];if(N.hs.size>20)N.hs.delete(N.hs.keys().next().value)}
 tell();
@@ -2538,8 +2559,8 @@ let wipeAt=0;const sfxWipe=()=>{const t=performance.now();if(t-wipeAt>300)sfxPla
 function sfxFor(b){const t=b.textContent.trim(),is=q=>b.matches(q);
 if(is('.vol button')){const v=b.closest('.sfxv')?sfxVol:vol;return['tick',.8+v/160]}
 if(is('.nkeys button')||t=='Space'&&is('#namer button'))return['type'];if(t=='Erase')return['erase'];
-if(is('#no')||/^(Back|Not now|Cancel|Main menu|Main Menu|Stop searching|Leave.*)$/.test(t)&&!b.dataset.m)return['back'];
-if(t=='Resume')return['close'];if(is('.stages .tile'))return['start'];if(is('#title button[data-m],#goonline,.ready,#quick'))return['big'];if(is('#exit'))return['open'];
+if(is('#no')||/^(Back|Not now|Cancel|Main menu|Main Menu|Stop searching|Quit.*|Press again to quit|Leave.*)$/.test(t)&&!b.dataset.m)return['back'];
+if(t=='Resume')return['close'];if(t=='Restart match')return['big'];if(is('.stages .tile'))return['start'];if(is('#title button[data-m],#goonline,.ready,#quick'))return['big'];if(is('#exit'))return['open'];
 if(is('.htabs button'))return['tab'];if(is('.dyes button,[aria-pressed],.nbar,#train button,#keys :not(.bar)>button,#fs,.npages button')||/^(Human|CPU|Off)$/.test(t))return['tog'];return['ok']}
 const sfxQuiet=()=>playing&&!tm;
 addEventListener('click',v=>{const b=v.target.closest?.('button');if(b&&!b.disabled)sfx(...sfxFor(b))},true);
