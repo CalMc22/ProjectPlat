@@ -148,7 +148,7 @@ html.pad .css .tile:hover:not(.hov){box-shadow:none}html.pad .css .tile:hover:no
 <div id="title"><h2>Skyledge</h2><button data-m="vs">Versus</button><button id="goonline">Online</button><button data-m="train">Training</button><button id="opt">Settings</button><button id="exit">Exit game</button><p id="tdesc"></p></div>
 <div id="quit" class="over" hidden><div role="dialog" aria-labelledby="ask"><h2 id="ask">Are you sure you want to exit?</h2><button id="yes">Yes, exit</button><button id="no">No, keep playing</button></div></div>
 <div id="bye" class="over" hidden><div><h2>Thanks for playing</h2><p>You can close this tab now.</p><button id="again">Back to main menu</button></div></div>
-<div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="sacc">Account</button><div class="vol wide"><span>Menu music</span><button data-v="-10" aria-label="Music quieter">−</button><input type="range" min="0" max="100" aria-label="Menu music volume"><button data-v="10" aria-label="Music louder">+</button><b></b></div><button id="sctl">Controls</button><button id="hgo">How to play</button><button id="fs">Full screen: off</button></div>
+<div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="sacc">Account</button><div class="vol wide"><span>Menu music</span><button data-v="-10" aria-label="Music quieter">−</button><input type="range" min="0" max="100" aria-label="Menu music volume"><button data-v="10" aria-label="Music louder">+</button><b></b></div><div class="vol wide sfxv"><span>Menu sounds</span><button data-v="-10" aria-label="Sounds quieter">−</button><input type="range" min="0" max="100" aria-label="Menu sounds volume"><button data-v="10" aria-label="Sounds louder">+</button><b></b></div><button id="sctl">Controls</button><button id="hgo">How to play</button><button id="fs">Full screen: off</button></div>
 <div id="howto" class="css" hidden></div>
 <canvas id="c" width="960" height="540" hidden></canvas>
 <div id="train" class="css" hidden></div>
@@ -1309,7 +1309,7 @@ WHEEL=[4,152,4,-158,-4,40,-6,-42,-6,0,0,0,0],WHIRL=[26,98,6,-104,-10,62,-92,-44,
 FLOOR=[-6,158,30,140,40,112,-96,92,-104,0,0,24,0],KICK=[-22,150,10,128,14,66,-10,44,-14,0,0,-10,0],HAND=[-14,172,4,164,8,24,-30,-14,-42,0,0,-20,0],
 SPOT={spin:[-12,34,112,22,118,46,-76,-22,-58,0,9,6,0],sweep:[-22,112,22,-96,-24,50,-70,-34,-34,0,9,10,0],duck:[42,30,118,14,124,96,-140,-4,-122,0,17,-20,0],lean:[-46,74,64,-30,60,66,-84,-6,-76,0,11,34,0]};
 // a tech is a landing out of a launch. tdir: 1 forward, -1 backward, 0 on the spot
-function techOf(p,h){const s=swings.get(p.i+':'+h);if(!s)return null;if(p.st!='land')s.tech=0;else if(!s.tech&&p.lag==22&&p.inv&&/^hurt/.test(s.key||'')){s.tech=1;s.tdir=Math.abs(p.vx)>.5?Math.sign(p.vx)*p.f:0}return s.tech?s:null}
+function techOf(p,h){const s=swings.get(p.i+':'+h);if(!s)return null;if(p.st!='land'||p.lag!=22||p.n<(s.tn||0))s.tech=0;s.tn=p.st=='land'?p.n:0;if(p.st=='land'&&!s.tech&&p.lag==22&&p.inv&&/^hurt/.test(s.key||'')){s.tech=1;s.tdir=Math.abs(p.vx)>.5?Math.sign(p.vx)*p.f:0}return s.tech?s:null}
 const evading=p=>p.st=='roll'||p.st=='spot'||p.st=='land'&&p.lag==22&&!!swings.get(p.i+':'+TYPES.indexOf(p.t))?.tech;
 // q: pose. y,z: moved up, or into the background. yaw: turned about the upright axis. cx: where it rolls around
 function evade(p,h){const n=p.n,I=stance(h).slice();while(I.length<13)I.push(0);const E={q:I,y:0,z:0,x:0,yaw:0,cx:0,ball:0},big=h==4;
@@ -1335,7 +1335,7 @@ const ghosts=[];let ghostTick=0;
 function ev_ghost(m,p){if(!playing||!m.sk?.visible||m.gt==tick)return;m.gt=tick;let g=ghosts.find(q=>q.life<=0);if(!g){if(ghosts.length>=16)return;const q=new THREE.MeshBasicMaterial({skinning:true,transparent:true,depthWrite:false}),e=new THREE.SkinnedMesh(m.sk.geometry,q),k=new THREE.Skeleton(MB.map(()=>new THREE.Bone()));k.update=function(){if(this.boneTexture)this.boneTexture.needsUpdate=true};e.bindMode='detached';e.bind(k,new THREE.Matrix4());e.frustumCulled=false;e.matrixAutoUpdate=false;scene.add(e);ghosts.push(g={e})}
 m.o.updateMatrixWorld(true);g.e.geometry=m.sk.geometry;g.e.matrix.copy(m.b.matrixWorld);g.e.matrix.elements[14]=-62;g.e.skeleton.boneMatrices.set(m.sk.skeleton.boneMatrices.subarray(0,MB.length*16));g.e.material.color.set(p.st=='land'?'#d8fbff':'#8fd0ff');g.life=g.max=p.st=='roll'?11:7;g.e.material.opacity=.34;g.e.visible=true}
 function agePast(){const d=clamp(tick-ghostTick,0,20);ghostTick=tick;for(const g of ghosts){g.life-=d;g.e.visible=playing&&g.life>0;g.e.material.opacity=.34*Math.max(0,g.life/g.max)}}
-function bodyPose(p,h,q){if(p.st=='roll'||p.st=='spot'||p.st=='land'&&techOf(p,h))return evade(p,h).q;const n=p.n,sc=p.t.sc||1,fwd=(p.vx||0)*p.f,I=stance(h),P=q=>{while(q.length<13)q.push(0);return q};
+function bodyPose(p,h,q){const tc=techOf(p,h);if(p.st=='roll'||p.st=='spot'||tc)return evade(p,h).q;const n=p.n,sc=p.t.sc||1,fwd=(p.vx||0)*p.f,I=stance(h),P=q=>{while(q.length<13)q.push(0);return q};
 switch(p.st){
 case'idle':{const[B,v,spring,A,C,N]=MOOD[h],w=tick*v+p.i*1.7,k=spring?Math.pow(.5+.5*Math.sin(w),1.4)*2-1:Math.sin(w),l=Math.sin(w-.7),l2=Math.sin(w-1.35),c=Math.sin(tick*.021+p.i*2);q=I.slice();while(q.length<13)q.push(0);
 q[0]+=k*C*.6+c*C*.7;q[1]+=l*A*.6-c*2;q[2]+=l2*A;q[3]-=l*A*.55+c*2;q[4]+=Math.sin(w-1.7)*A;q[11]-=l*N*.6+c*N*.5;return plant(q,LEG[h],B*(k+1)*.5+(spring?.6:.9))}
@@ -2074,7 +2074,7 @@ el('button','',on?'Press or tilt':(mapOf(g,kFor)[a]||[]).map(x=>x[0]=='b'?'Butto
 function listen(){if(!pwait||$('keys').hidden){pwait=null;return}const g=pads().find(q=>q.id==pwait.id);
 if(g&&!pwait.armed)pwait.armed=!g.buttons.some(b=>b.pressed);else if(g){let hit=g.buttons.findIndex(b=>b.pressed),id=hit<0?null:'b'+hit;
 if(!id){const n=g.axes.findIndex((v,i)=>Math.abs(v)>.6&&Math.abs(v-pwait.base[i])>.6);if(n>=0)id='a'+n+(g.axes[n]>0?'+':'-')}
-if(id){setPad(g,{...mapOf(g,kFor),[pwait.a]:[id]});pwait=null;keys();return}}
+if(id){setPad(g,{...mapOf(g,kFor),[pwait.a]:[id]});pwait=null;sfx('ok');keys();return}}
 requestAnimationFrame(listen)}
 let tx=0,ty=0;
 function tilt(){let x=0,y=0;if(!playing&&!pwait)for(const g of pads()){const m=mapOf(g),v=a=>Math.max(0,...(m[a]||[]).map(id=>amount(g,id)));const h=v('cr')-v('cl'),w=v('cd')-v('cu');if(Math.abs(h)>.25)x=h;if(Math.abs(w)>.25)y=w}
@@ -2106,11 +2106,11 @@ if(dx||dy)h.moved=true;if(dx||dy||now.a||now.s||now.go||now.dyeL||now.dyeR){h.on
 // same speed at any refresh rate, and across the screen in the same time at any size
 const fast=Math.max(620,Math.min(1500,innerWidth*.6))*dt;h.x=Math.max(0,Math.min(innerWidth-4,h.x+dx*fast));h.y=Math.max(0,Math.min(innerHeight-4,h.y+dy*fast));if(dy&&(h.y<20||h.y>innerHeight-24))scrollBy(0,dy*600*dt);
 h.e.style.transform=`translate(${h.x}px,${h.y}px)`;
-const t=document.elementFromPoint(h.x,h.y)?.closest('button');if(t)over.add(t);
+const t=document.elementFromPoint(h.x,h.y)?.closest('button');if(t)over.add(t);sfxOver(h.over??={},t||null,!!(dx||dy));
 const css=!$('menu').hidden&&!step2;
 // right button for the next palette, left for the one before: for your own fighter, or for a computer player's panel you have moved your hand onto
 if(performance.now()<calm)continue;const turn=(hit('dyeR')?1:0)-(hit('dyeL')?1:0);if(turn&&!$('online').hidden){onlineDye(turn);continue}if(css&&turn){const box=document.elementFromPoint(h.x,h.y)?.closest('.panel'),at=box?[...box.parentElement.children].indexOf(box):-1,ok=n=>n<(mode=='train'?2:4)&&(mode=='train'||types[n]!='off');nextDye([h.hold,h.moved&&at>=0&&(mode=='train'||types[at]=='cpu')?at:null,mode=='train'?0:i].find(n=>n!=null&&n>=0&&ok(n)),turn);continue}
-if(NE){if(hit('s'))NE.edit?NE.key('s'):closeNamer();else if(hit('go'))NE.edit?NE.key('go'):closeNamer();else if(hit('a')&&t?.closest('#namer'))t.click();continue}if(hit('a')&&t){if(css&&t.matches('.who'))h.hold=[...t.closest('.panels').children].indexOf(t.parentElement);
+if(NE){if(hit('s'))NE.edit?NE.key('s'):closeNamer();else if(hit('go'))NE.edit?NE.key('go'):closeNamer();else if(hit('a')&&t?.closest('#namer'))t.click();continue}if(hit('a')&&t?.disabled)sfx('no');if(hit('a')&&t){if(css&&t.matches('.who'))h.hold=[...t.closest('.panels').children].indexOf(t.parentElement);
 if(css&&t.matches('.tile')){const s=h.hold??(mode=='train'?0:i);if(mode=='vs'&&types[s]=='off')types[s]='hmn';pick=s;h.hold=null}t.click()}
 else if(hit('s')&&!$('quit').hidden)$('no').click();else if(hit('s')&&!$('bye').hidden)$('again').click();
 else if(hit('s'))($('settings').hidden?document.querySelector('#howto:not([hidden]) .bar button,#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
@@ -2121,7 +2121,7 @@ requestAnimationFrame(cursors);
 addEventListener('gamepadconnected',()=>{if(!$('keys').hidden)keys()});
 addEventListener('keydown',e=>{if($('keys').hidden)return;e.preventDefault();e.stopImmediatePropagation();
 if(!wait){if(pwait){pwait=null;keys();return}if(e.code=='Escape')closeKeys();return}
-if(e.code!='Escape'){const[i,a]=wait,old=kbOf(i)[a];if(kFor){const m={...kbOf(i)};for(const x in m)if(m[x]==e.code)m[x]=old;m[a]=e.code;kFor.kb[i]=m;saveNames();wait=null;keys();return}K.forEach(k=>{for(const x in k)if(k[x]==e.code)k[x]=old});K[i][a]=e.code;save()}wait=null;keys()},true);
+if(e.code!='Escape'){const[i,a]=wait,old=kbOf(i)[a];if(kFor){const m={...kbOf(i)};for(const x in m)if(m[x]==e.code)m[x]=old;m[a]=e.code;kFor.kb[i]=m;saveNames();wait=null;keys();return}K.forEach(k=>{for(const x in k)if(k[x]==e.code)k[x]=old});K[i][a]=e.code;save()}wait=null;sfx('ok');keys()},true);
 const fsLabel=()=>$('fs').textContent=document.fullscreenEnabled||document.fullscreenElement?'Full screen: '+(document.fullscreenElement?'on':'off'):'Full screen is blocked in this window. Open the game in a browser tab.';
 $('fs').onclick=()=>{wantFull=!document.fullscreenElement;if(wantFull)goFull();else document.exitFullscreen()};
 addEventListener('fullscreenchange',()=>{owed=false;asking=0;document.querySelector('.fnote')?.remove();fsLabel()});fsLabel();
@@ -2176,7 +2176,7 @@ $('sacc').onclick=()=>{$('settings').hidden=true;backTo='settings';openAcct()};
 // ---------- menu backdrop, live fighters, screen wipes and hit sparks. All of this is drawing only and never touches the fight ----------
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,BG=$('bg'),B=BG.getContext('2d'),FXC=$('fxc'),F2=FXC.getContext('2d'),DISP='Kanit,system-ui';
 document.fonts?.load('italic 900 40px Kanit').catch(()=>{});
-const SCREENS=['title','settings','howto','keys','acct','results','online','menu'],MODE={vs:['#ff3b52','Up to four fighters on one screen, players or computers.'],goonline:['#2f8bff','Quick match with anyone, or share a lobby code with a friend.'],train:['#16b364','Practice combos on a dummy at your own pace.'],opt:['#9a5bff','Account, music, controls and how to play.'],exit:['#7c86ad','Leave Skyledge.']};
+const SCREENS=['title','settings','howto','keys','acct','results','online','menu'],MODE={vs:['#ff3b52','Up to four fighters on one screen, players or computers.'],goonline:['#2f8bff','Quick match with anyone, or share a lobby code with a friend.'],train:['#16b364','Practice combos on a dummy at your own pace.'],opt:['#9a5bff','Account, sound, controls and how to play.'],exit:['#7c86ad','Leave Skyledge.']};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),css=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,out3=t=>1-Math.pow(1-t,3);
 let ac=rgb('#ff3b52'),acTo='#ff3b52',cur='vs',key='',sub='',word='Skyledge',picks='',wipe=null,sparks=[],enterT=0,lastUi=0,uiN=0;
 const setAc=c=>{if(c==acTo)return;acTo=c;document.documentElement.style.setProperty('--ac',c)};
@@ -2226,9 +2226,9 @@ const names=e?[...e.querySelectorAll('.panel .who')].map(q=>(q.querySelector('st
 if(fresh||tab){if(e){for(const q of e.querySelectorAll('.grid,.panels,.hlist,.ranks,.htabs'))[...q.children].forEach((c,i)=>c.style.setProperty('--i',i));if(id=='settings')[...e.children].forEach((c,i)=>c.style.setProperty('--i',i));e.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>SCREENS.forEach(q=>$(q).classList.remove('enter')),1700)}
 if(fresh){if(id=='title')setCur(titleBtns.find(b=>modeId(b)==cur));else if(id=='menu'&&!step2)setAc(mode=='vs'?'#ff3b52':'#16b364');else if(id=='online')setAc('#2f8bff');else if(['settings','howto','keys','acct'].includes(id))setAc('#9a5bff');
 if(id=='results'){const p=roster.slice().sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(b.dead||0)-(a.dead||0))[0];if(p){hero=new Star(TYPES.indexOf(p.t),p.i,palOf(p.i));heroIn=heroT=performance.now();setAc(PCOL[p.i])}}
-word=id=='title'?'Skyledge':e&&e.querySelector('.bar h2,.win')?.textContent||word;if(key&&!still)wipe={t:performance.now(),c:acTo};if(id=='title'&&key){heroIn=performance.now()}}}
+word=id=='title'?'Skyledge':e&&e.querySelector('.bar h2,.win')?.textContent||word;if(key)sfxWipe();if(key&&!still)wipe={t:performance.now(),c:acTo};if(id=='title'&&key){heroIn=performance.now()}}}
 else if(e){if(e.classList.contains('enter')&&(id=='menu'||id=='online')&&performance.now()-entered>150)e.classList.remove('enter');
-const was=picks.split('|');if((id=='menu'||id=='online')&&was.length==names.length)names.forEach((n,i)=>{if(n&&n!=was[i]){const q=e.querySelectorAll('.panel .who')[i];if(n.replace(/\d+$/,'')!=was[i].replace(/\d+$/,'')){q.classList.add('slam');burst2(...mid(q),PCOL[i],22,10)}else burst2(...mid(q),PCOL[i],8,6)}})}
+const was=picks.split('|');if((id=='menu'||id=='online')&&was.length==names.length)names.forEach((n,i)=>{if(n&&n!=was[i]){const q=e.querySelectorAll('.panel .who')[i];if(n.replace(/\d+$/,'')!=was[i].replace(/\d+$/,'')){q.classList.add('slam');sfx('slam');burst2(...mid(q),PCOL[i],22,10)}else{sfx('dye',1+palOf(i)*.03);burst2(...mid(q),PCOL[i],8,6)}}})}
 if(fresh||tab)entered=performance.now();key=k;sub=s;picks=names.join('|');fxFrame()}
 let entered=0;const seeUi=new MutationObserver(onUi);for(const k of SCREENS)seeUi.observe($(k),{attributes:true,attributeFilter:['hidden'],childList:true});seeUi.observe(document.body,{attributes:true,attributeFilter:['class']});
 new MutationObserver(()=>{if(!$('namer').hidden){$('namer').classList.add('pop');setTimeout(()=>$('namer').classList.remove('pop'),300)}}).observe($('namer'),{attributes:true,attributeFilter:['hidden']});
@@ -2262,7 +2262,7 @@ function screen(){$('results').hidden=true;document.body.classList.toggle('play'
 $('back').onclick=()=>{if(onl)return closeOnline();playing=false;title=true;reset();screen();menu()};$('box').onclick=e=>{show=!show;e.target.blur()};$('re').onclick=e=>{reset();e.target.blur()};
 const O={dummy:['stand','walk','jump','crouch','shield','attack','cpu','human'],dums:[1,2,3],di:['none','away','random'],speed:[1,.5,.25]};
 const T={dums:1,di:'none',speed:1,pct:0,lock:false};let tm=false,best=0,padHeld={};
-function tmenu(open){tm=paused=open;screen();if(!open)return;const m=$('train');m.innerHTML='';if(prac)return pracMenu(m);el('h2','','Training menu',m);
+function tmenu(open){if(open!=tm)sfx(open?'open':'close');tm=paused=open;screen();if(!open)return;const m=$('train');m.innerHTML='';if(prac)return pracMenu(m);el('h2','','Training menu',m);
 const b=(t,f,again=true)=>{el('button','',t,m).onclick=()=>{f();if(again)tmenu(true)}},next=(l,v)=>l[(l.indexOf(v)+1)%l.length];
 b('Resume',()=>tmenu(false),false);
 b('Dummy action: '+dummy,()=>dummy=next(O.dummy,dummy));
@@ -2288,9 +2288,9 @@ $('again').onclick=()=>{$('bye').hidden=true};
 addEventListener('keydown',e=>{if(e.code=='Escape'&&!$('quit').hidden)$('no').click()});
 const bgm=new Audio('menu.mp3');bgm.loop=true;
 let vol=60;try{const v=localStorage.getItem('music');if(v!==null&&isFinite(+v))vol=+v}catch(e){}
-function setVol(v){vol=Math.max(0,Math.min(100,Math.round(v)));bgm.volume=vol/100;document.querySelectorAll('.vol input').forEach(s=>s.value=vol);document.querySelectorAll('.vol b').forEach(t=>t.textContent=vol+'%');try{localStorage.setItem('music',vol)}catch(e){}}
-document.querySelectorAll('.vol button').forEach(b=>b.onclick=()=>{setVol(vol+ +b.dataset.v);b.blur()});
-document.querySelectorAll('.vol input').forEach(s=>{s.oninput=()=>setVol(+s.value);s.onchange=()=>s.blur()});setVol(vol);
+function setVol(v){vol=Math.max(0,Math.min(100,Math.round(v)));bgm.volume=vol/100;document.querySelectorAll('.vol:not(.sfxv) input').forEach(s=>s.value=vol);document.querySelectorAll('.vol:not(.sfxv) b').forEach(t=>t.textContent=vol+'%');try{localStorage.setItem('music',vol)}catch(e){}}
+document.querySelectorAll('.vol:not(.sfxv) button').forEach(b=>b.onclick=()=>{setVol(vol+ +b.dataset.v);b.blur()});
+document.querySelectorAll('.vol:not(.sfxv) input').forEach(s=>{s.oninput=()=>setVol(+s.value);s.onchange=()=>s.blur()});setVol(vol);
 function music(){if(!playing&&$('results').hidden&&$('bye').hidden){if(bgm.paused)bgm.play().catch(()=>{})}else if(!bgm.paused){bgm.pause();bgm.currentTime=0}}
 for(const e of['pointerdown','keydown','click'])addEventListener(e,()=>setTimeout(music));setInterval(music,200);
 // ---- Accounts: kept on this computer only, no sign-in. on = online record, off = Versus record (player 1)
@@ -2479,9 +2479,9 @@ const t=el('div','astats nstats','',d);for(const[k,v]of[['Wins',s.w],['Losses',s
 const r=el('div','nbtns','',d);el('button','','Change controls',r).onclick=()=>{closeNamer();openKeys(a)};el('button','','Rename',r).onclick=()=>{NE.edit=true;drawNamer()};
 el('button','',NE.sure?'Really delete '+a.name+'?':'Delete',r).onclick=()=>{if(!NE.sure){NE.sure=true;drawNamer();return}NM.list=NM.list.filter(q=>q!=a);NM.use=NM.use.map(u=>u===a.id?null:u);saveNames();closeNamer()};el('button','ndone','Done',r).onclick=closeNamer;return}
 d.setAttribute('aria-label','Enter a name');el('h2','',a?'Rename '+a.name:'Enter a name',d);const i=field('newname','',a?a.name:'',NMAX,d),cnt=el('p','ncount','',d),upd=()=>cnt.textContent=i.value.length+' / '+NMAX;i.setAttribute('aria-label','Name');upd();i.addEventListener('input',upd);
-const put=c=>{if(i.value.length<NMAX)i.value+=c;upd()},back=()=>{i.value=[...i.value].slice(0,-1).join('');upd()},ok=()=>{const v=i.value.trim().slice(0,NMAX);if(!v){netNote('Enter a name first.');return}if(/^(CPU|P[1-4])$/.test(v)){netNote('That name can\u2019t be used. Try another.');return}if(NM.list.some(q=>q!=a&&q.name.toLowerCase()==v.toLowerCase())){netNote('That name is already saved.');return}
+const put=c=>{if(i.value.length<NMAX)i.value+=c;upd()},back=()=>{i.value=[...i.value].slice(0,-1).join('');upd()},ok=()=>{const v=i.value.trim().slice(0,NMAX);if(!v){netNote('Enter a name first.');sfx('no');return}if(/^(CPU|P[1-4])$/.test(v)){netNote('That name can\u2019t be used. Try another.');sfx('no');return}if(NM.list.some(q=>q!=a&&q.name.toLowerCase()==v.toLowerCase())){netNote('That name is already saved.');sfx('no');return}
 if(a){a.name=v;saveNames();closeNamer();return}const q={id:Math.random().toString(36).slice(2),name:v,kb:{},pads:{},st:blank(),used:{}},n=NE.n;NM.list.push(q);const kept=(pickName(n,q.id),saveNames());closeNamer();if(!kept)netNote('This window can\u2019t save, so the name lasts until you close it.',7000)};
-const cancel=()=>{if(a){NE.edit=false;drawNamer()}else closeNamer()};NE.key=k=>{if(k=='go')ok();else if(i.value)back();else cancel()};
+const cancel=()=>{if(a){NE.edit=false;drawNamer()}else closeNamer()};NE.key=k=>{if(k=='go'){sfx('ok');ok()}else if(i.value){sfx('erase');back()}else cancel()};
 i.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();ok()}else if(e.key=='Escape')cancel()});
 const kb=el('div','nkeys','',d);for(const row of['1234567890','QWERTYUIOP','ASDFGHJKL-','ZXCVBNM.!?'])for(const c of row){const t=upper?c:c.toLowerCase();el('button','',t,kb).onclick=()=>put(t)}
 const r=el('div','nbtns','',d);el('button','',upper?'abc':'ABC',r).onclick=()=>{upper=!upper;const v=i.value;drawNamer();$('newname').value=v;$('newname').dispatchEvent(new Event('input'))};el('button','','Space',r).onclick=()=>put(' ');el('button','','Random',r).onclick=()=>{const l=RANDOM.filter(q=>!NM.list.some(z=>z.name==q));i.value=l[Math.random()*l.length|0]||'';upd()};el('button','','Erase',r).onclick=back;el('button','','Cancel',r).onclick=cancel;el('button','ndone','OK',r).onclick=ok;
@@ -2491,9 +2491,68 @@ addEventListener('keydown',e=>{const i=$('newname');if(!NE)return;if(i&&e.target
 // ---- the Controls screen edits either everyone's standard controls (kFor = null) or one name's own
 let kFor=null;const kbOf=i=>kFor?.kb[i]||K[i];
 function openKeys(a){kFor=a;wait=pwait=null;$('title').hidden=$('menu').hidden=true;$('keys').hidden=false;keys()}
-function closeKeys(){wait=pwait=null;kFor=null;$('keys').hidden=true;if(backTo)goBack();else if(title)$('title').hidden=false;else{screen();menu()}}
+function closeKeys(){sfx('back');wait=pwait=null;kFor=null;$('keys').hidden=true;if(backTo)goBack();else if(title)$('title').hidden=false;else{screen();menu()}}
 function setPad(g,map){if(kFor){kFor.pads[padKind(g)]=map;saveNames()}else{padMap[g.id]=map;savePads()}}
 function whose(m){if(!NM.list.length)return;const r=el('div','row kwho','',m);el('b','','Controls for',r);for(const a of[null,...NM.list]){const b=el('button','',a?a.name:'No name',r);b.setAttribute('aria-pressed',a==kFor);b.onclick=()=>{kFor=a;wait=pwait=null;keys()}}}
+// ---------- menu and button sounds. All original, made from sine waves and noise when the page starts. They never touch the fight ----------
+// each part: s start (s), f pitch or [from,to], d fade length, v loudness, a attack, m metal amount, z = filtered noise [from Hz, to Hz]
+const SFX={
+move:{p:1,t:[{f:1568,d:.05,v:.3},{f:3150,d:.028,v:.16},{z:[7000,4000],d:.012,v:.2}],e:.1},
+tick:{p:2,t:[{f:1175,d:.045,v:.34},{f:2360,d:.025,v:.14},{z:[5000,3000],d:.01,v:.16}],e:.08},
+type:{p:2,t:[{f:988,d:.05,v:.3},{f:1976,d:.03,v:.16},{z:[3800,1800],d:.018,v:.3}],e:.06},
+erase:{p:3,t:[{f:[760,520],d:.07,v:.36},{z:[2600,900],d:.03,v:.26}],e:.06},
+tog:{p:2,t:[{f:880,d:.05,v:.3},{s:.045,f:1319,d:.09,v:.34,m:.3},{z:[5200,2600],d:.014,v:.2}],e:.16},
+dye:{p:4,t:[{f:1175,d:.1,v:.26,m:.5},{s:.03,f:1760,d:.14,v:.24,m:.5},{z:[3000,8500],d:.07,a:.03,v:.14}],e:.22},
+tab:{p:3,t:[{z:[1200,6000],d:.09,a:.035,v:.34},{s:.05,f:1319,d:.08,v:.3,m:.3},{s:.05,f:659,d:.06,v:.18}],e:.16},
+ok:{p:3,t:[{f:988,d:.1,v:.28,m:.6},{s:.055,f:1480,d:.3,v:.34,m:.8},{s:.055,f:2217,d:.2,v:.12},{f:[320,180],d:.07,v:.3},{z:[8000,3500],d:.03,v:.22}],e:.3},
+back:{p:4,t:[{f:[880,830],d:.08,v:.28,m:.4},{s:.06,f:[587,554],d:.2,v:.34,m:.4},{f:[240,110],d:.12,v:.32},{z:[4200,700],d:.14,a:.01,v:.2}],e:.22},
+open:{p:4,t:[{z:[700,5200],d:.12,a:.06,v:.3},{f:[440,740],d:.09,v:.2},{s:.07,f:1109,d:.22,v:.28,m:.6},{s:.1,f:1661,d:.22,v:.18,m:.6}],e:.25},
+close:{p:5,t:[{z:[5200,700],d:.13,a:.02,v:.28},{f:[1109,740],d:.09,v:.24},{s:.06,f:554,d:.16,v:.28,m:.4}],e:.2},
+shut:{p:1.5,t:[{z:[4200,700],d:.12,a:.02,v:.24},{f:[880,554],d:.12,v:.24}],e:.18},
+no:{p:9,t:[{f:[165,150],d:.11,v:.42,m:1.6},{s:.1,f:[147,131],d:.17,v:.42,m:1.6},{z:[900,400],d:.05,v:.2}],e:.05},
+big:{p:5,t:[{f:[190,52],d:.26,v:.6},{z:[1500,7500],d:.2,a:.09,v:.26},{f:740,d:.14,v:.22,m:.8},{s:.07,f:1109,d:.45,v:.26,m:.9},{s:.12,f:1480,d:.6,v:.24,m:.9},{s:.12,f:2217,d:.4,v:.1},{z:[6000,1500],d:.05,v:.3}],e:.42},
+slam:{p:6,t:[{f:[230,46],d:.24,v:.75},{z:[3400,300],d:.11,v:.5},{f:523,d:.26,v:.22,m:1.5},{f:784,d:.2,v:.16,m:1.3},{s:.05,f:1568,d:.4,v:.16,m:.9},{s:.09,f:2349,d:.35,v:.09}],e:.3},
+start:{p:7,t:[{f:[210,38],d:.5,v:.8},{z:[500,7000],d:.42,a:.2,v:.3},{z:[5000,400],d:.22,v:.36},{f:440,d:.5,v:.2,m:1.1},{s:.08,f:659,d:.6,v:.2,m:.9},{s:.16,f:880,d:.9,v:.24,m:.9},{s:.16,f:1319,d:.8,v:.16,m:.8}],e:.5},
+wipe:{p:0,t:[{z:[350,3800],d:.3,a:.14,v:.3},{s:.16,z:[3400,500],d:.26,a:.08,v:.2}],e:.2}};
+// one sound as two channels of samples: the parts, then a short bright echo that is a little different in each ear
+function sfxMake(q,rate){const end=Math.max(...q.t.map(k=>(k.s||0)+(k.a||0)+k.d*2.6))+.34,n=Math.ceil(end*rate),dry=new Float32Array(n);let seed=7919;const rnd=()=>{seed=seed*16807%2147483647;return seed/1073741823.5-1};
+for(const k of q.t){const i0=Math.round((k.s||0)*rate),a=k.a||.0015,len=Math.min(n-i0,Math.ceil((a+k.d*2.6)*rate));let ph=0,l1=0,b1=0;for(let i=0;i<len;i++){const t=i/rate,env=(t<a?t/a:Math.exp(-(t-a)/k.d*2.6))*Math.min(1,(len-i)/(rate*.004)),u=Math.min(1,t/(a+k.d));let y;
+if(k.z){const hz=k.z[0]*Math.pow(k.z[1]/k.z[0],u),c=2*Math.sin(Math.PI*Math.min(hz,rate/6.5)/rate);l1+=c*b1;const hi=rnd()-l1-.7*b1;b1+=c*hi;y=b1*.9}
+else{const f=k.f[0]?k.f[0]*Math.pow(k.f[1]/k.f[0],Math.sqrt(u)):k.f;ph+=2*Math.PI*f/rate;const m=k.m||0,w=Math.exp(-t/k.d*2);y=Math.sin(ph+m*w*Math.sin(ph*2.76))+.18*Math.sin(ph*2)}
+dry[i0+i]+=y*env*k.v}}
+return[[.0293,.0531,.0897,.1373],[.0337,.0593,.0811,.1511]].map(taps=>{const o=Float32Array.from(dry);taps.forEach((s,j)=>{const d=Math.round(s*rate),g=q.e*[.5,.36,.24,.15][j];let lp=0;for(let i=d;i<n;i++){lp+=(dry[i-d]-lp)*.45;o[i]+=lp*g}});for(let i=0;i<n;i++)o[i]=Math.tanh(o[i]*.8)*Math.min(1,(n-i)/(rate*.02));return o})}
+let sfxVol=70,sfxOut=null,sfxNext=null,sfxOn=null,sfxAt=0;const sfxBufs={};
+try{const v=localStorage.getItem('sfx');if(v!==null&&isFinite(+v))sfxVol=Math.max(0,Math.min(100,+v))}catch(e){}
+const sfxBuf=k=>{if(!sfxBufs[k]){const c=sfxMake(SFX[k],AC.sampleRate),b=AC.createBuffer(2,c[0].length,AC.sampleRate);c.forEach((d,i)=>b.getChannelData(i).set(d));sfxBufs[k]=b}return sfxBufs[k]};
+function sfxPlay(k,rate=1,gain=1){if(!AC||!sfxVol)return;if(AC.state!='running'){AC.resume();if(SFX[k].p<2)return}
+if(!sfxOut){sfxOut=AC.createGain();sfxOut.connect(AC.destination)}sfxOut.gain.value=(sfxVol/100)**1.5*1.15;
+const src=AC.createBufferSource(),g=AC.createGain();src.buffer=sfxBuf(k);src.playbackRate.value=rate;g.gain.value=gain;src.connect(g);g.connect(sfxOut);src.start();return g}
+// one action makes one sound: everything asked for in the same moment waits a blink and the most telling one plays
+function sfx(k,rate=1){if(!sfxNext){setTimeout(()=>{const[q,r]=sfxNext,now=performance.now();sfxNext=null;if(q=='move'&&now-sfxAt<40)return;sfxAt=now;
+if(sfxOn&&q!='move'&&sfxOn[1]>now-1500&&AC)try{sfxOn[0].gain.setTargetAtTime(0,AC.currentTime,.03)}catch(e){}
+const g=sfxPlay(q,r);if(q!='move')sfxOn=g?[g,now]:null})}if(!sfxNext||SFX[k].p>SFX[sfxNext[0]].p)sfxNext=[k,rate]}
+let wipeAt=0;const sfxWipe=()=>{const t=performance.now();if(t-wipeAt>300)sfxPlay('wipe',1,.5);wipeAt=t};
+// make the sounds a few at a time once sound is allowed, so the first press is not late
+{const prep=()=>{if(!AC)return;removeEventListener('pointerdown',prep);removeEventListener('keydown',prep);const l=Object.keys(SFX),go=()=>{const k=l.shift();if(!k)return;sfxBuf(k);setTimeout(go,8)};setTimeout(go)};addEventListener('pointerdown',prep);addEventListener('keydown',prep)}
+// which sound a button makes when it is pressed
+function sfxFor(b){const t=b.textContent.trim(),is=q=>b.matches(q);
+if(is('.vol button')){const v=b.closest('.sfxv')?sfxVol:vol;return['tick',.8+v/160]}
+if(is('.nkeys button')||t=='Space'&&is('#namer button'))return['type'];if(t=='Erase')return['erase'];
+if(is('#no')||/^(Back|Not now|Cancel|Main menu|Main Menu|Stop searching|Leave.*)$/.test(t)&&!b.dataset.m)return['back'];
+if(t=='Resume')return['close'];if(is('.stages .tile'))return['start'];if(is('#title button[data-m],#goonline,.ready,#quick'))return['big'];if(is('#exit'))return['open'];
+if(is('.htabs button'))return['tab'];if(is('.dyes button,[aria-pressed],.nbar,#train button,#keys :not(.bar)>button,#fs,.npages button')||/^(Human|CPU|Off)$/.test(t))return['tog'];return['ok']}
+const sfxQuiet=()=>playing&&!tm;
+addEventListener('click',v=>{const b=v.target.closest?.('button');if(b&&!b.disabled)sfx(...sfxFor(b))},true);
+// pressing a button that can't be used right now
+addEventListener('pointerdown',v=>{const b=document.elementFromPoint(v.clientX,v.clientY)?.closest('button');if(b?.disabled&&!sfxQuiet())sfx('no')},true);
+// moving onto a button. Screens are rebuilt after a press, so the new button that turns up under a resting cursor stays silent
+function sfxOver(o,b,moved){if(b&&moved&&b!=o.b&&!sfxQuiet()&&!(o.b&&!o.b.offsetParent))sfx('move');if(!b||moved)o.b=b}
+const mouseAt={x:null,y:null};addEventListener('mousemove',v=>{const moved=mouseAt.x!==null&&(v.clientX!=mouseAt.x||v.clientY!=mouseAt.y);mouseAt.x=v.clientX;mouseAt.y=v.clientY;if(!root().contains('pad'))sfxOver(mouseAt,v.target.closest?.('button')||null,moved)});
+addEventListener('keydown',v=>{if(v.key=='Tab'&&!sfxQuiet())setTimeout(()=>{if(document.activeElement?.matches('button'))sfx('move')})});
+addEventListener('input',v=>{const e=v.target;if(e.type=='range'){const t=performance.now();if(t-sfxAt>55)sfx('tick',.8+e.value/160)}else if(e.id&&v.isTrusted)sfx(/^delete/.test(v.inputType||'')?'erase':'type')},true);
+new MutationObserver(()=>sfx($('namer').hidden?'shut':'open')).observe($('namer'),{attributes:true,attributeFilter:['hidden']});
+function setSfx(v){sfxVol=Math.max(0,Math.min(100,Math.round(v)));if(sfxOut)sfxOut.gain.value=(sfxVol/100)**1.5*1.15;const q=document.querySelector('.sfxv');q.querySelector('input').value=sfxVol;q.querySelector('b').textContent=sfxVol+'%';try{localStorage.setItem('sfx',sfxVol)}catch(e){}}
+{const q=document.querySelector('.sfxv');q.querySelectorAll('button').forEach(b=>b.onclick=()=>{setSfx(sfxVol+ +b.dataset.v);b.blur()});const i=q.querySelector('input');i.oninput=()=>setSfx(+i.value);i.onchange=()=>i.blur();setSfx(sfxVol)}
 reset();menu();screen();requestAnimationFrame(loop);
 </script></body></html>
 
