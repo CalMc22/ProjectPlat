@@ -72,7 +72,7 @@ html.pad,html.pad *{cursor:none!important}
 #bg,#fxc{position:fixed;inset:0;width:100%;height:100%;border-radius:0;background:none;pointer-events:none}#bg{z-index:-1}#fxc{z-index:25}.play #bg{display:none}
 body:not(.play){background:var(--night);color-scheme:dark}
 #title,.css{background:none;border:0;box-shadow:none!important}
-@keyframes inL{from{opacity:0;transform:translateX(-90px) skewX(14deg)}}@keyframes inR{from{opacity:0;transform:translateX(90px) skewX(-14deg)}}@keyframes inUp{from{opacity:0;transform:translateY(46px)}}@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}}@keyframes slam{0%{opacity:0;transform:scale(2.6) rotate(-5deg)}60%{opacity:1;transform:scale(.94)}}@keyframes sheen{from{background-position:140% 0}to{background-position:-60% 0}}@keyframes run{to{background-position:56px 0}}@keyframes glow{50%{box-shadow:0 0 26px 2px var(--gold)}}@keyframes band{from{transform:translateX(-50%) scaleX(0)}}
+@keyframes inL{from{opacity:0;transform:translateX(-90px) skewX(14deg)}}@keyframes inR{from{opacity:0;transform:translateX(90px) skewX(-14deg)}}@keyframes inUp{from{opacity:0;transform:translateY(46px)}}@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}}@keyframes slam{0%{opacity:0;transform:scale(2.6) rotate(-5deg)}60%{opacity:1;transform:scale(.94)}}@keyframes sheen{from{background-position:140% 0}to{background-position:-60% 0}}@keyframes run{to{background-position:56px 0,0 0}}@keyframes glow{50%{box-shadow:0 0 26px 2px var(--gold)}}@keyframes band{from{transform:translateX(-50%) scaleX(0)}}
 /* title */
 #title{align-items:flex-start;gap:0;padding:clamp(12px,3vh,40px) clamp(20px,6vw,110px) 64px;position:relative;overflow:hidden}
 #title h2{font:italic 900 clamp(56px,min(13vw,21vh),190px)/.86 var(--disp);letter-spacing:-.035em;margin:0 0 clamp(14px,3.4vh,40px);padding:.06em .14em .06em 0;color:#fff;text-shadow:none;background:linear-gradient(105deg,#fff 42%,var(--gold) 49%,#fff 56%) 140% 0/260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 5px 0 var(--ac)) drop-shadow(0 12px 18px #000a);animation:sheen 5.5s 1s infinite}
@@ -281,7 +281,7 @@ move('up',92,[...[20,22,24,26,28,30,32].map((f,i)=>H(f,f+1,2,70,40,40,spin,{grou
 [K(0,FI),K(8,fb),K(18,P(fb,{lean:36,drop:5})),K(28,P(fb,{lean:24})),K(38,P(fb,{lean:38,drop:5})),K(43,fb),K(92,FALL)],{rise:[0,0],fire:18,ll:6});
 // down special: the reflector. 5%, hits on frame 1, set knockback, straight out to the sides
 const rf=P(FI,{lean:6,a1:82,e1:22,a2:-55,e2:70,l1:38,k1:-60,l2:-40,k2:-35,drop:6});
-move('shine',26,[H(1,3,5,0,0,65,[['body',[0,0],33]],{set:80})],[K(0,rf),K(26,rf)],{jc:1,ref:1,notech:1,out:1});
+move('shine',26,[H(1,3,5,0,0,61.75,[['body',[0,0],33]],{set:80})],[K(0,rf),K(26,rf)],{jc:1,ref:1,notech:1,out:1});
 // throws: no hitbox, the grabbed fighter is released on the throw's own frame
 const th0=P(FI,{lean:16,a1:88,e1:12,a2:70,e2:30,l1:38,l2:-35});
 const thr=(n,total,release,hit,keys,lasers)=>{move(n,total,[],keys,{throw:{release,hit,lasers}})};
@@ -2338,7 +2338,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='10',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='11',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
