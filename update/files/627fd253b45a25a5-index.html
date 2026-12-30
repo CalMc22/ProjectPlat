@@ -162,7 +162,7 @@ html.pad .css .tile:hover:not(.hov){box-shadow:none}html.pad .css .tile:hover:no
 <div class="vol side"><span aria-hidden="true">♪</span><button data-v="10" aria-label="Music louder">+</button><input type="range" min="0" max="100" aria-label="Menu music volume" orient="vertical"><button data-v="-10" aria-label="Music quieter">−</button><b></b></div>
 <p><b>Player 1:</b> A/D move (hold Shift to walk), W up, S crouch and fast fall. Space jump, F short hop, J attack, I strong, K special, L shield and dodge, U grab.<br>
 <b>Player 2:</b> arrows move. Numpad 0 jump, . short hop, 1 attack, 4 strong, 2 special, 3 shield, 5 grab. Gamepads work too.</p>
-<p><b>Tech:</b> wavedash by holding a down-diagonal and pressing shield with jump (or during a jump). Landing lag cancels automatically. Reverse aerial rush: run, flick back and jump during the skid to jump backwards while still moving forward, then press forward and attack for a back air. Press shield just before landing to tech. Hold a direction when hit to DI. Down special can be jump-cancelled. B-reverse: use a special, then right away tap the stick the other way to turn around and reverse your momentum. Wave bounce: flick back, let go and use a special, then right away tap forward to keep facing forward but fly backwards.</p>
+<p><b>Tech:</b> wavedash by pressing jump and shield together with left, right, down or a down-diagonal. The direction can also come just after. Landing lag cancels automatically. Reverse aerial rush: run, flick back and jump during the skid to jump backwards while still moving forward, then press forward and attack for a back air. Press shield just before landing to tech. Hold a direction when hit to DI. Down special can be jump-cancelled. B-reverse: use a special, then right away tap the stick the other way to turn around and reverse your momentum. Wave bounce: flick back, let go and use a special, then right away tap forward to keep facing forward but fly backwards.</p>
 <script src="three.min.js"></script><script src="peerjs.min.js"></script>
 <script>
 const C=document.getElementById('c'),X2=0;let X=C.getContext('2d');
@@ -925,7 +925,11 @@ const dirx=c=>(c.r?1:0)-(c.l?1:0),diry=c=>(c.d?1:0)-(c.u?1:0);
 function attack(p,m){if(m=='fthrow'&&p.t==TYPES[4])m='carry';set(p,'attack');p.m=m;p.aerial=p.air;
  // a side special started on the ground stays over that platform
  p.home=m=='side'&&!p.air?[[L,FY,R-L],...PL].find(([x,y,w])=>Math.abs(p.y-y)<3&&p.x>=x&&p.x<=x+w):null}
-function airdodge(p){let x=dirx(p.in),y=diry(p.in),d=Math.hypot(x,y)||1;p.vx=x/d*11;p.vy=y/d*11;p.kx=p.ky=0;p.air=true;set(p,'dodge')}
+const DROP=11*Math.SQRT1_2,WAVE=DROP*.88,TKO=5,WLATE=10;// slide speed; frames after leaving the ground an airdodge still wavedashes; frames the direction may come late
+// is there still floor under a fighter who has just jumped, going this way?
+const waveFloor=(p,x)=>[[L,FY,R-L],...PL].some(([a,y,w])=>{const at=p.x+x*(p.hopY-p.y<3?0:20);return Math.abs(y-p.hopY)<3&&at>=a&&at<=a+w});
+function wave(p,x){if(p.hopY-p.y<3){const f=[[L,FY,R-L],...PL].find(([a,y,w])=>Math.abs(y-p.hopY)<3&&p.x>=a&&p.x<=a+w);if(x)p.x=x>0?Math.min(p.x,f[0]+f[2]-9):Math.max(p.x,f[0]+9)}p.vx=x*WAVE;p.vy=Math.max(DROP,(p.hopY-p.y)/3)}
+function airdodge(p){let x=dirx(p.in),y=diry(p.in),d=Math.hypot(x,y)||1;const low=p.tko>0&&y>=0;p.vx=x/d*11;p.vy=y/d*11;p.kx=p.ky=0;p.air=true;p.late=low&&!x?WLATE:0;p.auto=low&&!x;p.tko=0;const go=x||(y?p.f:0);if(low&&waveFloor(p,go))wave(p,go);set(p,'dodge')}
 const BREV=4,FLICK=10;// frames after a special for the B-reverse; frames a backward flick counts before one
 function reversing(p,x){const tap=x&&x!=p.lx;p.lx=x;if(p.bh)p.bh--;if(!x)p.bh=0;if(tap){if(p.air&&(!p.tn||Math.abs(p.vx)>Math.abs(p.tm)))p.tm=p.vx;p.tx=x;p.tn=FLICK}else if(p.tn)p.tn--;
 if(p.brev){p.brev--;if(p.st!='attack')p.brev=0;else if(tap&&x==-p.f){p.f=x;p.vx=-p.vx;p.bh=12;p.brev=p.tn=0;fx(p.x,p.y-30,'#ffffff',6,3)}}}
@@ -936,7 +940,7 @@ if(use(p,'s')){p.brev=BREV;if(BREV&&!x&&p.tn&&p.tx==-p.f){p.f=p.tx;if(p.air)p.vx
 else{if(x)p.f=x;if(!c.d&&x&&p.air)p.sideUsed=true;attack(p,c.d?'shine':x?p.t==TYPES[8]&&!c.w?'sideS':'side':'neutral');return true}}
 if(p.air){
  if(use(p,'b')){airdodge(p);return true}
- if((use(p,'j')||use(p,'h'))&&p.jumps){p.jumps--;p.rar=0;p.vy=-(p.t.dj||p.t.jv*.92)*DJ;p.vx=x*p.t.air;return true}
+ if((use(p,'j')||use(p,'h'))&&p.jumps){p.jumps--;p.tko=0;p.rar=0;p.vy=-(p.t.dj||p.t.jv*.92)*DJ;p.vx=x*p.t.air;return true}
  const strong=use(p,'t');if(use(p,'a')||strong){const k=strong&&p.aim||c,ax=dirx(k);attack(p,k.u?'uair':k.d?'dair':ax?(ax==p.f?'fair':'bair'):'nair');return true}
 }else{
  if(c.j&&p.buf.j>0||p.buf.h>0){p.short=p.buf.h>0;p.buf.j=p.buf.h=0;set(p,'squat');return true}
@@ -946,7 +950,7 @@ if(p.air){
  if(use(p,'a')){const d=p.st=='run';if(x)p.f=x;attack(p,c.u?'utilt':c.d?'dtilt':d&&x?'dash':x?'ftilt':'jab');return true}
  if(c.b){set(p,'shield');return true}
 }return false}
-function think(p){const c=p.in,x=dirx(c),t=p.t;p.n++;if(!p.air&&p.st=='idle')p.by=null;if(p.inv)p.inv--;if(p.tech)p.tech--;if(p.cool)p.cool--;if(p.drop)p.drop--;
+function think(p){const c=p.in,x=dirx(c),t=p.t;p.n++;if(!p.air&&p.st=='idle')p.by=null;if(p.inv)p.inv--;if(p.tech)p.tech--;if(p.cool)p.cool--;if(p.drop)p.drop--;if(p.tko)p.tko--;if(p.late)p.late--;if(p.auto&&!(p.st=='dodge'||p.st=='land'||['idle','crouch'].includes(p.st)&&p.vx))p.auto=false;p.bAge=c.b?p.prev.b?Math.min(99,(p.bAge||0)+1):0:99;
 if(c.b&&!p.prev.b&&!p.cool){p.tech=20;p.cool=40}
 if(p.st!='shield')p.sh=Math.min(60,p.sh+.12);
 const grip=t.tr?t.tr/.5:1,friction=(v,u=v*grip)=>p.vx=Math.abs(p.vx)<u?0:p.vx-Math.sign(p.vx)*u;if(p.dashT)p.dashT--;
@@ -972,12 +976,12 @@ case'turn':{const age=p.n;p.vx=p.rv*Math.max(0,1-age/14);
  if(x==-p.f&&age>4){p.f=x;p.st='run';p.vx=x*t.run;break}
  if(age>=16){if(x==p.f){p.st='run';p.vx=x*t.run}else set(p,'idle')}}break;
 case'squat':if(!p.rar)friction(.2);if(use(p,'b'))p.wd=true;
- if(p.n>=(t.squat||4)){p.air=true;p.low=p.short||!c.j;p.vy=-(p.short||!(c.j)?t.sj||t.jv*.66:t.jv);p.vx=p.rar?p.rar*Math.max(t.air,p.rarV*.92):x?x*Math.max(t.air,Math.abs(p.vx)*.9):p.vx*.8;p.rarHold=8;set(p,'fall');if(p.wd||c.b&&c.d){p.wd=false;p.y-=1;airdodge(p)}}break;
+ if(p.n>=(t.squat||4)){p.air=true;p.low=p.short||!c.j;p.vy=-(p.short||!(c.j)?t.sj||t.jv*.66:t.jv);p.vx=p.rar?p.rar*Math.max(t.air,p.rarV*.92):x?x*Math.max(t.air,Math.abs(p.vx)*.9):p.vx*.8;p.rarHold=8;p.tko=TKO;p.hopY=p.y;set(p,'fall');if(p.wd||c.b&&(c.d||p.bAge<8)){p.wd=false;p.y-=1;airdodge(p)}}break;
 case'fall':
  if(actions(p))break;
 case'helpless':
  if(!(p.rar&&(!x||x==-p.rar&&p.rarHold||x==p.rar&&p.vx*x>t.air))){p.rar=0;const a=t.acc||.5;p.vx+=Math.max(-a,Math.min(a,x*t.air-p.vx))}if(c.d&&p.vy>0&&!p.dheld)p.vy=t.ff;break;
-case'dodge':p.vx*=.9;p.vy*=.9;if(p.n>3&&p.n<(t.dg?30:28))p.inv=1;if(p.n>=(t.dg?49:35))set(p,'helpless');break;
+case'dodge':if(p.late&&x&&!c.u&&waveFloor(p,x)){p.late=0;p.auto=false;wave(p,x)}p.vx*=.9;p.vy*=.9;if(p.n>3&&p.n<(t.dg?30:28))p.inv=1;if(p.n>=(t.dg?49:35))set(p,'helpless');break;
 case'attack':{const m=mv(p,p.m);
  if(p.air){if(p.m!='up')if(x&&!(p.bh&&x*p.vx<0)){if(x*p.vx<0)p.vx+=x*(t.acc||.5);else if(x*p.vx<t.air)p.vx=x*Math.min(t.air,x*p.vx+.15)}if(c.d&&p.vy>0&&p.m!='shine')p.vy=t.ff}else friction(p.m=='dash'?.25:.5);
  // Zippy and Eago: jab, jab, rapid kicks; separate hits reconnect; small lunges
@@ -1005,7 +1009,7 @@ case'attack':{const m=mv(p,p.m);
  if(o.shot&&p.n==(o.at||m[0])){const q=o.shot;shots.push({vy:0,g:0,life:70,...q,x:p.x+p.f*(q.trap?-10:26),y:p.y-32,v:p.f*q.v,o:p,age:0,hitn:[]})}
  if(o.jc&&p.n>3&&(use(p,'j')||use(p,'h'))){p.float=0;if(!p.air){p.short=false;set(p,'squat')}else if(p.jumps){p.jumps--;p.vy=-(t.dj||t.jv*.9)*DJ;set(p,'fall')}break}}
  if(p.n>=m[2]&&!(t==TYPES[5]&&p.m=='jabr')&&!(t.smash&&m[10].loop))set(p,(p.m=='up'||t==TYPES[5]&&/^side/.test(p.m)||t.smash&&m[10].help)&&p.air?'helpless':p.air?'fall':'idle',(t==TYPES[5]||t.smash)&&p.air&&m[10].ll||0);break}
-case'land':friction(p.slide?.32:.6);if(p.n>=p.lag){p.slide=false;set(p,'idle')}break;
+case'land':if(p.slide&&p.late&&x){p.late=0;p.auto=false;if(x*p.vx<=0)p.vx=x*WAVE*(p.vx?1.2:1)}friction(p.slide?.32:.6);if(p.n>=p.lag){p.slide=false;set(p,'idle')}break;
 case'shield':friction(.6);if(p.ss){p.ss--;break}p.sh-=.22;
  if(p.sh<=0){set(p,'stun',180);p.sh=30;break}
  if(p.buf.j>0||p.buf.h>0){p.short=p.buf.h>0;p.buf.j=p.buf.h=0;set(p,'squat')}
@@ -1071,7 +1075,7 @@ if(p.air){if(p.vy+p.ky>=0)for(const[x,y,w]of floors)if(oy<=y&&p.y>=y&&p.x>=x&&p.
  // a grounded move never sinks through the floor (Blaze's diving down special aimed downward)
  if(p.y>oy&&p.st=='attack'){p.y=oy;p.vy=0}
  // like Smash, your own moves, grabs, throws, dodges and landing lag stop at an edge (wavedashes can still leave)
- if(p.st=='attack'||['grab','hold','roll','spot'].includes(p.st)||p.st=='land'&&!p.slide){const x=onFloor(ox,p.y,p.x);if(x!=p.x){p.x=x;p.vx=0}}
+ if(p.st=='attack'||['grab','hold','roll','spot'].includes(p.st)||p.st=='land'&&!p.slide||p.auto&&!p.air){const x=onFloor(ox,p.y,p.x);if(x!=p.x){p.x=x;p.vx=0}}
  // whatever carries a fighter off a floor, a dash's speed never comes with them
  if(!floors.concat(PL).some(([x,y,w])=>Math.abs(p.y-y)<3&&p.x>=x&&p.x<=x+w)){p.air=true;if(Math.abs(p.vx)>12)p.vx=Math.sign(p.vx)*t.air;if(p.st!='hurt'){p.off=!(p.st=='land'&&p.slide&&p.f==(p.x<480?1:-1));set(p,'fall')}}}// (a wavedash off backwards still grabs)
  // (this also holds for side specials that hop, like Scar's)
@@ -1085,7 +1089,7 @@ if(p.st=='hurt'){const tumble=p.lag>25;
  else if(tumble&&Math.hypot(p.kx,p.ky)>6){p.ky*=-.8;p.air=true;p.y-=2;p.vy=0}
  else{p.ky=p.vy=0}return}
 p.vy=0;p.ky=0;
-if(p.st=='dodge'){p.slide=true;set(p,'land',10)}
+if(p.st=='dodge'){p.slide=true;set(p,'land',8)}
 else if(p.st=='helpless'||p.m=='up'&&p.st=='attack')set(p,'land',p.st=='attack'&&mv(p,'up')[10].ll||p.st=='helpless'&&p.lag||18);
 else if(p.st=='attack'&&p.m=='neutral'&&(p.t.name=='Eago'||p.t.name=='Scar'))set(p,'idle');
 else if(p.st=='attack'&&p.m=='neutral'&&(p.t.name=='Zippy'))set(p,'land',4);
@@ -2017,7 +2021,7 @@ el('button','','Back',top).onclick=closeKeys;el('h2','',kFor?'Controls: '+kFor.n
 el('button','','Reset to default',top).onclick=()=>{if(kFor){kFor.kb={};kFor.pads={};saveNames()}else{DEF.forEach((k,i)=>Object.assign(K[i],k));save()}wait=null;keys()};whose(m);if(kFor)el('p','','These belong to '+kFor.name+' and are used whenever a player picks that name. Keyboard keys are saved for each player spot, because players share one keyboard.',m);
 const g=el('div','binds','',m);['Action','P1','P2','P3','P4'].forEach(t=>el('strong','',t,g));
 for(const a in NAMES){el('span','',NAMES[a],g);[0,1,2,3].forEach(i=>{const on=wait&&wait[0]==i&&wait[1]==a;el('button','',on?'Press a key':label(kbOf(i)[a]),g).onclick=()=>{wait=[i,a];keys()}})}
-el('p','','Click a binding, then press the new key. Esc cancels. A key already in use swaps places. Wavedash: hold a down-diagonal and press jump with shield. Press shield just before landing to tech. Hold a direction when hit to DI. Reverse aerial rush: run, flick back and jump, then press forward and attack. Controller changes apply to that controller type.',m);padUI(m)}
+el('p','','Click a binding, then press the new key. Esc cancels. A key already in use swaps places. Wavedash: press jump and shield together with left, right, down or a down-diagonal. Press shield just before landing to tech. Hold a direction when hit to DI. Reverse aerial rush: run, flick back and jump, then press forward and attack. Controller changes apply to that controller type.',m);padUI(m)}
 const PN={...NAMES,cl:'C-stick left',cr:'C-stick right',cu:'C-stick up',cd:'C-stick down'};delete PN.w;
 const savePads=()=>{try{localStorage.setItem('pads2',JSON.stringify(padMap))}catch(e){}};
 function padUI(m){const list=pads();if(!list.length){el('p','','No controller detected. Plug one in and press any button on it.',m);return}
@@ -2102,7 +2106,7 @@ Defense:[['Shield','Hold it to block. It shrinks as you use it, and if it breaks
 ['Shield grab','Press attack or grab while shielding.'],
 ['Tech','Press shield just before you hit the ground to get up at once. Hold left or right to roll away.'],
 ['Steer when hit (DI)','Hold a direction as you are launched to change your path. This saves lives.']],
-Advanced:[['Wavedash','Hold down and to the side, then press jump and shield together to slide along the ground.'],
+Advanced:[['Wavedash','Press jump and shield together with left, right, down or a down-diagonal to slide along the ground. The direction can come just after. Down alone slides the way you face, and no direction lands in place.'],
 ['Reverse aerial rush','Run, flick back and jump during the skid. You fly forward facing backward, ready for a back air.'],
 ['B-reverse','Use a special, then right away tap the other way. You turn around and fly back.'],
 ['Turnaround special','Flick back, let go, then use a special. You face the other way but keep drifting.'],
@@ -2271,7 +2275,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='8',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='10',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
