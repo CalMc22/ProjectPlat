@@ -60,6 +60,7 @@ html .fnote{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-ind
 *{scrollbar-width:none}::-webkit-scrollbar{display:none}/* pause menu */.play header{display:none}.play #train:not([hidden]){top:50%;left:auto;right:0;transform:translateY(-50%);width:min(max(330px,24vw),80%);max-height:calc(100% - 24px);box-sizing:border-box;padding:0 22px 18px 34px;gap:7px;clip-path:polygon(26px 0,100% 0,100% 100%,0 100%);border-right:0;animation:pausein .2s cubic-bezier(.2,.9,.3,1)}.play #train:not([hidden]) button{font-size:clamp(19px,1.35vw,34px);padding:clamp(6px,1.1vh,14px) 20px}@media(max-height:620px){.play #train:not([hidden]){gap:4px;padding-bottom:10px}.play #train h2{display:none}.play #train .pwho{padding-block:7px;margin-bottom:4px;font-size:18px}.play #train:not([hidden]) button{font-size:14px;line-height:1.2;padding:5px 20px}}
 @keyframes pausein{from{transform:translate(100%,-50%)}}#train .pwho{max-width:none;align-self:stretch;width:auto}.pwho{--pc:#ff4a5c;display:flex;align-items:center;gap:10px;margin:0 -22px 8px -34px;padding:12px 18px 12px 40px;background:linear-gradient(90deg,var(--pc),#0b0e2c 130%);border-bottom:3px solid #fff;color:#fff;font:italic 900 clamp(22px,1.6vw,40px)/1.15 var(--disp)}.pwho.p1{--pc:#2f6fe0}.pwho.p2{--pc:#c98a00}.pwho.p3{--pc:#1c9a4c}.pwho b{flex:none;padding:3px 9px;background:#fff;color:#11143a;transform:skewX(-10deg)}.pwho i{min-width:0;overflow-wrap:anywhere}.pnote{color:#cfd6ff;font:600 14px/1.35 system-ui;text-align:center}
 #ver{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9;pointer-events:none;padding:2px 9px;border-radius:10px;background:#141233cc;color:#fff;font:700 13px/1.5 system-ui}.play #ver{display:none}
+/* CPU level */.css .lvbox{display:flex;flex-direction:row;align-items:stretch;flex:none;width:100%;box-sizing:border-box;background:#0b0d22;border:2px solid #fff;border-radius:3px;overflow:hidden;transform:skewX(-6deg)}.css .lvbox .lvb{flex:none;width:34px;padding:0;border:0;background:#fff2;color:#fff;font:italic 900 28px/1 var(--disp)}.css .lvbox .lvb:is(:hover,.hov){background:var(--gold);color:#11143a;outline:0}.lvm{flex:1;padding:3px 4px 4px;align-items:center;gap:3px}.lvm b{font:italic 900 16px/1 var(--disp);white-space:nowrap}.pips{display:flex;flex-direction:row!important;gap:2px;width:100%;max-width:120px}.pips i{flex:1;height:5px;background:#fff3}.pips .on{background:hsl(var(--h) 95% 58%);background:hsl(calc(130 - var(--h)) 95% 55%)}
 /* names */.nwrap{position:relative;flex:none}.css .nbar{display:flex;align-items:stretch;width:100%;padding:0;background:#0b0d22;border:2px solid #fff;border-radius:3px;overflow:hidden;font:italic 800 15px/1 system-ui;transform:skewX(-6deg)}.nbar i{padding:7px 8px;border-right:2px solid #fff;font-style:normal}.nbar b{flex:1;align-self:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nbar span{align-self:center;padding:0 8px;font-style:normal}
 .nlist{position:absolute;left:0;right:0;bottom:calc(100% + 5px);z-index:6;display:flex;flex-direction:column;gap:3px;padding:6px;background:#0b0d22f5;border:2px solid #fff;border-radius:4px;box-shadow:0 6px 18px #000c}.css .nlist button{position:relative;flex:1;min-width:0;padding:5px 8px;border:0;border-radius:2px;background:#262c5c;font:700 14px/1.25 system-ui;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.css .nlist button:hover,.css .nlist button.hov{background:#4753a8}.css .nlist button[aria-pressed=true]{background:#ffe36e;color:#141233}.css .nlist .nnew{background:#b0252f;text-align:center}.css .panel .nrow{flex-direction:row;gap:3px}.css .nlist .nedit{flex:none;background:#3a4178;font-size:12px}.css .npages button{text-align:center}.nlist i{position:absolute;right:4px;top:4px;font:800 11px system-ui;padding:2px 5px;border-radius:8px}
 #namer{z-index:12}#namer>div{width:min(620px,94vw);max-width:none;max-height:94vh;overflow:auto;box-sizing:border-box}#namer h2{margin:0 0 8px;font:italic 900 28px system-ui;overflow-wrap:anywhere}#namer .ofield{display:block;margin:0}#namer .ofield input{width:100%;box-sizing:border-box;font:800 30px system-ui;letter-spacing:.06em;text-align:center;background:#0b0d22;color:#fff;border:3px solid #fff;border-radius:4px;padding:8px}.ncount{margin:4px 0 10px}.nkeys{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}#namer button{margin:0;padding:9px 4px;border:2px solid #c9d2f5;font-size:18px}.nbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.nbtns button{flex:1 1 90px}#namer .ndone{background:#d9a414;color:#141233}#namer button:hover,#namer button.hov{background:#4753a8;color:#fff}.nstats{grid-template-columns:2fr 1fr;text-align:left}#namer .nstats>*{padding:5px 14px}@media(max-width:1180px) and (max-height:767px) and (min-width:700px){#menu{padding-bottom:34px}#menu .tile .face{max-width:min(120px,11vh)}#menu .who .face{height:10vh}#menu .who{min-height:0}#menu .grid{margin-block:4px}#menu .dyes button{width:16px;height:16px}}.kwho{margin-bottom:8px}.css .kwho button[aria-pressed=true]{background:#ffe36e;color:#141233}
@@ -1022,7 +1023,7 @@ rank.forEach((p,n)=>{const c=el('div','rank p'+p.i,'',row);el('em','',['1st','2n
 el('span','','KOs: '+(p.kos||0),c);el('span','','Falls: '+(p.falls||0),c);el('span','','Self-destructs: '+(p.sds||0),c)});
 const b=el('div','row','',m),add=(id,t,f)=>{const e=el('button','',t,b);e.id=id;e.onclick=f;return e};
 if(N)return netButtons(add);add('rematch','Rematch',()=>{playing=true;reset();screen()});add('tocss','Character select',()=>{reset();screen();step2=false;menu()});add('tomain','Main menu',()=>$('back').click())}
-function reset(){PL=STAGES[stage].pl;P=[0,1,2,3].filter(i=>mode=='train'?i<=T.dums:types[i]!='off').map(fighter);shots=[];parts=[];over='';freeze=combo=comboD=endT=0;paused=false;puffs=[];booms=[];count=mode=='train'?0:160;score=0;if(mode!='train')P.forEach(q=>Object.assign(q,{st:'spawn',n:20,y:SPY,first:true}));roster=P.slice();tm=false;best=0;$('train').hidden=true;if(mode=='train')P.slice(1).forEach(q=>q.pct=T.pct)}
+function reset(){brain=[];PL=STAGES[stage].pl;P=[0,1,2,3].filter(i=>mode=='train'?i<=T.dums:types[i]!='off').map(fighter);shots=[];parts=[];over='';freeze=combo=comboD=endT=0;paused=false;puffs=[];booms=[];count=mode=='train'?0:160;score=0;if(mode!='train')P.forEach(q=>Object.assign(q,{st:'spawn',n:20,y:SPY,first:true}));roster=P.slice();if(playing&&!N&&(mode=='vs'?P.some(q=>types[q.i]=='cpu'&&cpuLv[q.i]):dummy=='cpu'))P.forEach(q=>reach(q.t));tm=false;best=0;$('train').hidden=true;if(mode=='train')P.slice(1).forEach(q=>q.pct=T.pct)}
 function read(p){const own=nick(p.i),k=own?.kb[p.i]||K[p.i],g=pads()[p.i],c={};for(const a in k)c[a]=keyDown(k[a]);
 if(g){const m=mapOf(g,own),v=a=>Math.max(0,...(m[a]||[]).map(id=>amount(g,id)));
 for(const a in m)if(v(a)>(a[0]=='c'?.6:a=='u'||a=='d'?.55:.3))c[a]=true;
@@ -1033,14 +1034,162 @@ if(mute[p.i])for(const a in mute[p.i])if(c[a])c[a]=false;else delete mute[p.i][a
 // the C-stick only picks an attack direction; movement stays on the left stick and movement keys
 if(c.cl||c.cr||c.cu||c.cd){c.t=true;c.aim={l:c.cl,r:c.cr,u:c.cu,d:c.cd}}
 return c}
-function ai(p){const d=q=>Math.hypot(q.x-p.x,q.y-p.y),o=P.filter(q=>q!=p&&q.st!='dead').sort((a,b)=>d(a)-d(b))[0]||p,c={},dx=o.x-p.x,dy=o.y-p.y,r=Math.random();
-if(p.x<L-10||p.x>R+10||p.off&&(p.x<L||p.x>R)){c[p.x<L?'r':'l']=true;if(p.vy>0){if(p.jumps)c.j=r<.1;else{c.u=true;c.s=r<.3}}return c}
-if(p.st=='ledge'){c.u=r<.06;return c}
-if(Math.abs(dx)>60)c[dx>0?'r':'l']=true;
-// the ledge no longer catches a run off the stage, so computer players stop short of the edge
-if((p.air?p.off:p.y>FY-3)&&(dx>0?R-p.x:p.x-L)<30+Math.abs(p.vx)*5)c.l=c.r=false;
-else if(r>.985){c.s=true;c.d=r>.995}else if(r<.07){c[dx>0?'r':'l']=r<.03;c[p.air?'a':r<.02?'t':r<.03?'g':'a']=true}
-if(dy<-60&&r<.05)c.j=true;if(o.st=='attack'&&Math.abs(dx)<90&&r<.15)c.b=true;return c}
+// ---- computer players: levels 1 to 9, and 0 ("Dummy"), which stands still like the Training dummy ----
+let cpuLv=[3,3,3,3];try{const v=JSON.parse(localStorage.getItem('cpuLv'));if(Array.isArray(v))cpuLv=cpuLv.map((d,i)=>v[i]>=0&&v[i]<=9?v[i]|0:d)}catch(e){}
+const lvName=v=>v?'Level '+v:'Dummy',setLv=(i,v)=>{cpuLv[i]=(v+10)%10;try{localStorage.setItem('cpuLv',JSON.stringify(cpuLv))}catch(e){}};
+let brain=[],HITMAP=new Map;
+const within=(v,a,b)=>Math.max(a,Math.min(b,v)),chance=k=>Math.random()<k;
+// runs f on a copy of the fight with nothing drawn, heard or changed, so a computer player can think ahead
+function imagine(f){const keep=[P,roster,shots,parts,puffs,booms,over,freeze,shake,combo,comboD,count,PL],F=fx,G=gPlay;P=[];shots=[];parts=[];puffs=[];booms=[];fx=()=>{};gPlay=()=>null;
+try{return f()}finally{[P,roster,shots,parts,puffs,booms,over,freeze,shake,combo,comboD,count,PL]=keep;fx=F;gPlay=G}}
+function feed(p,c){p.prev=p.in;p.in=c;if(c.t&&!p.prev.t)p.aim=c.aim;for(const a of['j','h','a','s','t','b','g','d','u','l','r']){if(p.buf[a]>0)p.buf[a]--;if(c[a]&&!p.prev[a])p.buf[a]=8}}
+const lone=p=>{const q=dup({...p,by:null,foe:null,carry:null,hit:false,q:null,thrown:null},new Map);P=[q];return q};
+// ---- getting back to the stage ----
+const homeX=p=>p.x<480?L:R,offStage=p=>p.x<L||p.x>R||p.y>FY+4;
+// the way to hold: toward the stage, or back out from under it
+function steer(p,c){const e=homeX(p),s=p.x<480?1:-1,d=(p.x-e)*s;if(p.y>FY+4&&d>-3){c[s>0?'l':'r']=true}else if(d<-13||p.y<=FY+4)c[s>0?'r':'l']=true;return c}
+// a plan is a list of [frame, what]; it is played the same way in the copy and in the fight
+const AIMS=[[1,-1],[0,-1],[1,0]];
+function follow(b,p){const c={},g=b.go,k=g.k++;steer(p,c);const s=p.x<480?1:-1;
+if(g.do=='jump'){if(k==0)c.j=true;else if(k>2)b.go=null}
+else if(g.do=='side'){c.l=c.r=false;c[s>0?'r':'l']=true;if(k==0)c.s=true;else if(p.st!='attack'||p.m!='side')b.go=null}
+else if(g.do=='up'){const dirs=()=>{c.l=c.r=false;if(g.aim[0])c[g.aim[0]*s>0?'r':'l']=true;if(g.aim[1])c.u=true};
+ if(k==0||k<=g.hold){c.s=true;c.ks=k>0;dirs();c.u=true}else if(p.st=='attack'&&p.m=='up'){if(p.t.o.up?.[10]?.fire){if(p.n<=p.t.o.up[0]+1)dirs()}}
+ if(k>2&&!(p.st=='attack'&&/^up/.test(p.m)))b.go=null}
+return c}
+// does this get back? 0 = no, otherwise a score (sooner and with more left over is better)
+function tryPlan(p,first,then,wait=0){return imagine(()=>{const q=lone(p),b={go:null};let left=[first,then],hold=wait;for(let f=0;f<170;f++){let c;
+if(!b.go&&hold--<=0&&left[0]&&!['hurt','attack'].includes(q.st)&&(f==wait||q.vy>-1)){b.go={...left.shift(),k:0}}
+c=b.go?follow(b,q):steer(q,{});feed(q,c);think(q);move(q);
+if(q.st=='ledge')return 400-f-(first?.do=='up'?0:0);if(!q.air)return q.x>=L&&q.x<=R?380-f:0;
+if(q.y>880||q.x<-370||q.x>1330)return 0;if(q.st=='helpless'&&q.y>FY+140&&q.vy>0)return 0}return 0})}
+function planBack(p,lv){const can=p.st=='fall'||p.st=='idle',up=can&&!p.upUsed,side=can&&!(p.sideUsed&&tabled(p.t)&&!p.t.smash),fire=p.t.o.up?.[10]?.fire,h=p.t.o.up?.[10]?.hold;
+if(tryPlan(p))return null;
+const ups=[];if(up)for(const aim of fire?AIMS:[[1,0]])for(const hold of h?[0,Math.round(h[1]*.5),h[1]+2]:[0])ups.push({do:'up',aim,hold});
+const best=(a,w)=>{let m=0,r=null;for(const u of a){const v=tryPlan(p,u,null,w);if(v>m){m=v;r=u}}return r};
+// skilled players keep their jump and special until they are needed, so there is a way back after another hit
+if(lv>=5&&p.vy<8){if(p.jumps&&tryPlan(p,{do:'jump'},null,9))return{do:'wait'};if(!p.jumps&&best(ups,9))return{do:'wait'}}
+if(can&&p.jumps&&(p.vy>-2||lv<3)&&tryPlan(p,{do:'jump'}))return{do:'jump'};
+const s=side&&{do:'side'};
+if(s&&(lv<7||chance(.5))&&tryPlan(p,s))return s;
+const u=best(ups);
+if(can&&p.jumps&&p.vy>-2)for(const x of[...(s?[s]:[]),...ups])if(tryPlan(p,{do:'jump'},x))return{do:'jump'};
+if(u)return u;if(s&&tryPlan(p,s))return s;
+if(s)for(const x of ups)if(tryPlan(p,s,x))return s;
+// nothing reaches: still fight for it
+if(can&&p.jumps&&p.vy>-2)return{do:'jump'};if(up&&p.vy>2&&(p.y>FY-30))return ups[0];return{do:'wait'}}
+// ---- where each fighter's attacks reach, measured once by playing them ----
+const GMOVES=['jab','ftilt','utilt','dtilt','fs','us','ds','dash','neutral','side','up','shine'],AMOVES=['nair','fair','bair','uair','dair','neutral','side','shine'];
+function reach(t){let r=HITMAP.get(t);if(r)return r;const i=P.find(p=>p.t==t)?.i??0;r={};HITMAP.set(t,r);
+imagine(()=>{PL=[];for(const air of[0,1])for(const m of air?AMOVES:GMOVES)try{const q=fighter(i);q.t=t;q.x=480;q.f=1;q.y=air?FY-190:FY;q.air=!!air;q.st=air?'fall':'idle';P=[q];shots=[];attack(q,m);if(m=='up'){q.upUsed=true;const z=mv(q,'up')[10].rise||[0,0];q.air=t!=TYPES[5];q.vy=z[1];q.vx=z[0]}
+const e={m,air:!!air,at:[],len:0,shot:0,dmg:0};let y0=q.y,k=1;for(;k<110;k++){feed(q,{});think(q);move(q);if(q.st!='attack'||air&&!q.air)break;const h=hb(q);if(h){e.dmg=Math.max(e.dmg,(h.m||circles(h)[0].m)?.[3]||0);e.at.push([k,circles(h).map(c=>[c.x-480,c.y-y0,c.r])])}if(shots.length&&!e.shot)e.shot=k}
+e.len=k+(q.st=='land'?q.lag:0);if(e.at.length||e.shot)r[(air?'a':'g')+m]=e}catch(x){}});return r}
+const REC=new Set(['side','up']);// moves that travel: only with floor ahead
+const untouch=o=>o.st=='dead'||o.st=='spawn'||o.inv>8;
+// where o will be n frames from now
+function willBe(o,n){let x=o.x+(o.vx*(o.air?1:.75)+o.kx*.8)*n,y=o.y;if(o.air){let v=o.vy+o.ky*.8;for(let i=0;i<n;i++){y+=v;v=Math.min(v+o.t.g,o.t.fall)}if(o.x>L&&o.x<R&&o.y<=FY)y=Math.min(y,FY)}return[x,y]}
+// the best attack that would connect, or null
+function pickHit(p,o,lv){const b0=brain[p.i]?.did;const R0=reach(p.t),s=(lv-1)/8,a=p.air,out=[];const hurt=o.st=='hurt'?o.lag-o.n:0,busy=o.st=='attack'?(mv(o,o.m)?.[2]||30)-o.n:o.st=='land'||o.st=='stun'?o.lag-o.n:hurt,miss=(1-s)*34,ex=(Math.random()-.5)*miss,ey=(Math.random()-.5)*miss*.7,k=o.t.sc||1,sh=o.st=='shield';
+for(const key in R0){const e=R0[key];if(e.air!=a||e.m=='neutral'&&(p.t==TYPES[4]||p.t==TYPES[8])||!e.at.length)continue;if(e.m=='dash'?p.st!='run'||Math.sign(p.vx)!=p.f:p.st=='run'&&/tilt|jab/.test(e.m)&&lv<4)continue;
+if(e.m=='up'&&(p.t.o.up?.[10]?.fire||lv<4||busy<14)||e.m=='side'&&(a&&(p.sideUsed||p.x<L+150||p.x>R-150)||lv<2))continue;if(a&&/side|shine/.test(e.m)&&(p.x<L||p.x>R))continue;
+const turn=/^(ftilt|fs|side|neutral)$/.test(e.m),f=turn?Math.sign(o.x-p.x)||p.f:p.f;if(e.m=='side'&&!a&&(f>0?R-p.x:p.x-L)<130)continue;
+for(const[n,cs]of e.at){if(n>30&&n>busy)break;if(a&&p.y+p.vy*n>FY&&p.x>L&&p.x<R)break;const[x,y]=willBe(o,n),mx=p.x+(a?p.vx*n*.95:0),my=p.y+(a?p.vy*n:0);
+if(cs.some(([dx,dy,r])=>{const X=mx+dx*f+ex,Y=my+dy+ey;return Math.hypot(X-within(X,x-16*k,x+16*k),Y-within(Y,y-56*k,y))<r*.92})){const late=Math.max(0,n-Math.max(3,busy)),kill=o.pct>85&&/^(fs|us|ds|bair|fair|uair|up)$/.test(e.m)||o.pct>85&&e.dmg>13,w=(e.dmg||4)*(1+s*.3)-late*(.35+s*.5)-Math.max(0,e.len-n-20)*(.05+s*.09)+(kill?6+s*9:0)-(sh?8+s*8:0)+(Math.random()-.5)*(22-s*16)-(b0==e.m?5:0)-(/^(fs|us|ds)$/.test(e.m)&&!kill&&busy<n?5+s*3:e.m=='side'?4:0);out.push([w,e,f,n]);break}}}
+if(!a&&!o.air&&o.st!='held'){const[gx,gr]=p.t.reachG||[38,34],d=Math.abs(o.x-p.x);if(d<gx+gr-10&&Math.abs(o.y-p.y)<24&&(sh||chance(.12+s*.25)))out.push([(sh?18:7)+Math.random()*5,{m:'grab',at:[],len:31},Math.sign(o.x-p.x)||p.f,7])}
+out.sort((x,y)=>y[0]-x[0]);if(!out.length)return null;const pickn=lv<4?Math.random()*Math.min(3,out.length)|0:0;return out[pickn][0]>-6||chance((1-s)*.4)?out[pickn]:null}
+// turn a move into buttons
+function press(c,m,f,p){const dir=f>0?'r':'l',aim=k=>{c.t=true;c.aim=k};c.l=c.r=c.u=c.d=false;if(p.air&&/air$/.test(m)){aim({[m=='uair'?'u':m=='dair'?'d':m=='nair'?'':(m=='fair')==(p.f>0)?'r':'l']:true});if(m=='nair'){c.t=false;c.a=true}return}
+switch(m){case'jab':c.a=true;break;case'ftilt':c.a=c.w=c[dir]=true;break;case'utilt':c.a=c.u=true;break;case'dtilt':c.a=c.d=true;break;case'dash':c.a=c[dir]=true;break;
+case'fs':aim({[dir]:true});break;case'us':aim({u:true});break;case'ds':aim({d:true});break;case'grab':if(p.f!=f)c[dir]=c.w=true;c.g=true;break;
+case'neutral':c.s=true;break;case'side':c.s=c[dir]=true;break;case'up':c.s=c.u=true;break;case'shine':c.s=c.d=true}}
+// how soon the foe's attack or shot reaches p (99: it doesn't)
+function danger(p,o,seen){if(o.st=='attack'&&o.n>=seen){const e=reach(o.t)[(o.aerial?'a':'g')+o.m];if(e)for(const[n,cs]of e.at){if(n<o.n)continue;if(n>o.n+14)break;const k=n-o.n,X=o.x+(o.air?o.vx*k:0),Y=o.y+(o.air?o.vy*k:0);
+if(cs.some(([dx,dy,r])=>{const gx=o.air||!REC.has(o.m)&&o.m!='dash'?dx:dx-0;const x=X+gx*o.f,y=Y+dy;return Math.hypot(x-within(x,p.x-26,p.x+26),y-within(y,p.y-62,p.y))<r+6}))return k}}
+return 99}
+const shotNear=(p,seen)=>{let m=99;for(const s of shots)if(s.o!=p&&!s.trap&&s.age>=Math.min(seen,12)&&Math.sign(p.x-s.x)==Math.sign(s.v)&&s.v){const k=(Math.abs(p.x-s.x)-22)/Math.abs(s.v),y=s.y+s.vy*k+s.g*k*k/2;if(k<16&&y>p.y-75&&y<p.y+10)m=Math.min(m,Math.max(0,k))}return m};
+const floorAt=p=>[[L,FY,R-L],...PL].find(([x,y,w])=>Math.abs(p.y-y)<3&&p.x>=x-1&&p.x<=x+w+1);
+function ai(p,lv=mode=='train'?T.lv:cpuLv[p.i]){let b=brain[p.i];if(!b||b.who!=p.t)b=brain[p.i]={who:p.t,wait:20,hist:[],go:null,mood:'in',mt:0,last:{},t:0};
+const c=lv?decide(p,b,lv,(lv-1)/8):p.st=='ledge'&&p.n>40?{u:p.n%20<3}:{};
+// a button counts when it goes down, so it is never kept down from one decision into the next
+for(const k of['j','h','a','s','t','b','g'])if(c[k]&&b.last[k]&&!c['k'+k])c[k]=false;b.last={...c};return c}
+function decide(p,b,lv,s){const c={},o=foeOf(p,b);b.t++;if(b.wait>0)b.wait--;if(b.hush>0)b.hush--;
+if(['dead','spawn','held','sun','stun'].includes(p.st)){b.go=null;return c}
+// what it sees is a little old: slow reactions at low levels
+b.hist.push(o==p?null:{x:o.x,y:o.y,vx:o.vx,vy:o.vy,kx:o.kx,ky:o.ky,st:o.st,m:o.m,n:o.n,lag:o.lag,air:o.air,aerial:o.aerial,f:o.f,t:o.t,pct:o.pct,inv:o.inv,sh:o.sh,i:o.i});const late=Math.round(26-22*s);if(b.hist.length>late+1)b.hist.splice(0,b.hist.length-late-1);const v=b.hist[0]?.i==o.i?b.hist[0]:null;
+const seen=Math.round(17-13*s);
+if(p.st=='hurt'){b.go=null;b.off=0;// tech the landing, and lean toward the stage
+ if(b.hn!=p.lag+'/'+Math.round(p.pct)){b.hn=p.lag+'/'+Math.round(p.pct);b.tech=chance(lv<3?0:.12+s*.8)}
+ if(b.tech&&p.lag>25&&!p.cool&&!p.tech&&p.ky+p.vy>0&&p.y<=FY&&p.x>L-10&&p.x<R+10&&p.y+(p.ky+p.vy)*9>=FY){c.b=true;const z=Math.random();if(z<.3)c.l=true;else if(z<.6)c.r=true;return c}
+ if(chance(.3+s*.6))c[p.x<480?'r':'l']=true;return c}
+if(p.st=='ledge')return ledgeWay(p,b,o,lv,s,c);b.lt=0;
+if(p.st=='hold')return holding(p,b,o,lv,s,c);
+if(p.st=='attack'&&p.m=='carry'){const w=p.x<480?'l':'r';c[w]=true;if(p.n>24&&((w=='l'?p.x-L:R-p.x)<60||p.n>90))c.a=!b.last.a;return c}
+// offstage comes first
+if(p.air&&offStage(p)||b.go){const r=comeBack(p,b,o,v,lv,s,c);if(r)return r}
+b.off=0;
+if(p.st=='attack'){// follow the jab string, let charged shots go, drift with the foe
+ const dx=o.x-p.x;if(/^jab/.test(p.m)&&!(p.m=='jabr'&&p.n>36)&&Math.abs(dx)<85&&lv>1&&b.t%4==0&&(o.st=='hurt'||lv<5))c.a=true;
+ if(p.m=='neutral'&&mv(p,'neutral')[10]?.loop){if(Math.abs(dx)<(p.t==TYPES[4]?85:240)&&Math.sign(dx)==p.f&&p.n>9)c.s=true;return c}
+ if(mv(p,p.m)?.[10]?.hold&&p.m=='neutral'&&Math.abs(dx)>200){c.s=c.ks=true}
+ if(p.air&&p.x>L+40&&p.x<R-40&&Math.abs(dx)>20)c[dx>0?'r':'l']=true;if(p.air&&p.y<FY&&p.vy>0&&lv>6&&/air$/.test(p.m)&&p.x>L+20&&p.x<R-20&&p.y>FY-70)c.d=true;return c}
+if(o==p||!v){return p.air?steer(p,c):c}
+const dx=v.x-p.x,dy=v.y-p.y,D=Math.abs(dx),to=dx>0?'r':'l',fro=dx>0?'l':'r',fl=floorAt(p),off=v.air&&(v.x<L-10||v.x>R+10||v.y>FY+10),down=untouch(o);
+const safe=()=>{if(p.air){const x=p.x+p.vx*12;if(x<L+16)c.l=false;if(x>R-16)c.r=false}else if(fl&&fl[1]>FY-3){const m=34+Math.abs(p.vx)*5;if(p.x-L<m)c.l=false;if(R-p.x<m)c.r=false}return c};
+// ---- defend ----
+if(!p.air){const k=Math.min(danger(p,o,seen),shotNear(p,seen)),shot=shotNear(p,seen)<16;
+ if(p.st=='shield'){if(k<99){b.guard=b.t+3+(8*(1-s)|0)}if(p.sh<12||b.t>(b.guard||0)){// punish out of shield
+  if(D<62&&Math.abs(dy)<24&&!v.air&&lv>2&&chance(.3+s*.7)){c.g=true;return c}return c}
+  if(p.sh<22&&lv>4&&!b.last.l&&!b.last.r&&chance(.2)){c[chance(.5)?'l':'r']=c.b=c.kb=true;return c}c.b=c.kb=true;return c}
+ if(k<=(lv>6?7:12)&&b.t>(b.think||0)){b.think=b.t+14;if(chance(.06+s*.84)){b.wait=0;const z=Math.random();
+  if(shot&&lv>6&&mv(p,'shine')?.[10]?.ref&&z<.35){press(c,'shine',p.f,p);return c}
+  if(z<.16&&lv>3&&k>3){c.j=true;return c}b.guard=b.t+k+6;b.dodge=lv>2&&z>.8?(z>.9?'d':fro):0;c.b=c.kb=true;return c}}
+}else if(lv>4&&danger(p,o,seen)<=4&&b.t>(b.think||0)&&p.x>L+60&&p.x<R-60&&p.tko==0){b.think=b.t+20;if(chance(s*.3)){c.b=true;return c}}
+if(b.dodge&&p.st=='shield'){c[b.dodge]=c.b=c.kb=true;b.dodge=0;return c}
+// ---- hit back ----
+if(!down&&b.wait<=0&&(!p.air||p.st=='fall')){const h=pickHit(p,{...v,x:v.x+v.vx*late*.6*s,y:v.y},lv);if(h){b.did=h[1].m;press(c,h[1].m,h[2],p);b.wait=Math.round((1-s)*(26+Math.random()*74)*(lv<4?2.8-lv*.55:1)+(lv<9?Math.random()*6:0));return c}
+ // from far away: shots and charging
+ if(D>190&&!off&&!p.air&&Math.abs(dy)<60&&lv>1&&chance(.006+s*.022)){const q=reach(p.t),st=[4,8].includes(TYPES.indexOf(p.t));if(st&&!(p.t==TYPES[4]&&p.gp>=10)||q.gneutral?.shot||q.gside?.shot){if(p.f!=(dx>0?1:-1)){c[to]=c.w=true;return safe()}
+  if(q.gside?.shot&&chance(.45)){c.s=c.w=c[to]=true}else c.s=true;b.wait=Math.round(20+(1-s)*50);return c}}}
+// ---- move ----
+if(b.mt--<=0){const z=Math.random();b.mt=Math.round(12+Math.random()*(46-26*s));b.mood=off?(lv>3?'edge':'mid'):down?'mid':lv<4&&chance(.6-lv*.16)?'rest':z<.52+s*.24?'in':z<.62+s*.24?'hop':z<.74+s*.2?'dance':z<.8+s*.17?'back':'rest'}
+let mood=b.mood;if(off&&mood!='edge'&&mood!='mid')mood=lv>3?'edge':'mid';if(!off&&mood=='edge')mood='in';
+if(p.air){// over the stage: drift in, use the second jump to follow, drop quickly when it is safe
+ if(mood=='mid'||mood=='edge')c[p.x<480?'r':'l']=true;else if(D>(mood=='dance'?60:18))c[mood=='back'?fro:to]=true;
+ if(p.st=='fall'&&dy<-70&&D<110&&p.vy>1&&p.jumps&&lv>2&&chance(.05+s*.12))c.j=true;if(lv>5&&p.vy>0&&dy>30&&fl==null&&D>50&&p.x>L+30&&p.x<R-30)c.d=true;
+ if(b.hj>0){b.hj--;c.j=c.kj=true}return safe()}
+if(b.hj>0){b.hj--;c.j=c.kj=true;c[to]=true;return safe()}
+if(mood=='edge'){// wait by the edge, and jump out after them when there is time to get back
+ const e=v.x<480?L:R,w=e==L?1:-1,x=e+w*46;if(Math.abs(p.x-x)>14){c[x>p.x?'r':'l']=true;if(Math.abs(p.x-x)<70)c.w=true}else if(p.f!=-w){c[w>0?'l':'r']=c.w=true}
+ else if(lv>6&&D<190&&dy>-110&&dy<50&&chance((s-.6)*.08)){c.j=true;b.hunt=70}return safe()}
+if(mood=='mid'){if(Math.abs(p.x-480)>70){c[p.x<480?'r':'l']=true;c.w=true}return c}
+if(mood=='rest')return c;
+if(dy>60&&fl&&fl[1]<FY-3&&!v.air){if(chance(.08+s*.2))c.d=true;return c}
+if(dy<-64&&D<150&&chance(.03+s*.12)){b.hj=9;c.j=true;return c}
+if(mood=='hop'&&D<200&&D>50&&chance(.08+s*.1)){if(chance(.5))c.h=true;else{c.j=true;b.hj=chance(.5)?8:0}c[to]=true;return safe()}
+const near=46+(1-s)*18;if(mood=='back'){c[fro]=true}else if(mood=='dance'){if(D>150)c[to]=true;else c[(b.t/(11+lv%3)|0)%2?to:fro]=true}else if(D>near)c[to]=true;else if((dx>0?1:-1)!=p.f)c[to]=c.w=true;
+if(lv<4&&(b.t+p.i*30)%140<90-lv*20)c.w=true;return safe()}
+const foeOf=(p,b)=>{const l=P.filter(q=>q!=p&&q.st!='dead');if(!l.length)return p;const d=q=>Math.hypot(q.x-p.x,q.y-p.y)+(q.i==b.foe?-90:0)+(untouch(q)?300:0),o=l.sort((x,y)=>d(x)-d(y))[0];if(o.i!=b.foe){b.foe=o.i;b.hist=[]}return o};
+// off the stage. Works out what still reaches the ledge and does it, again and again until it is back
+function comeBack(p,b,o,v,lv,s,c){if(!p.air){b.go=null;return null}
+if(b.go){if(b.go.do=='jump'&&b.go.k>2)b.go=null;else return follow(b,p)}
+steer(p,c);if(p.st=='attack'||p.st=='helpless'||p.st=='dodge')return c;
+if(p.y<FY&&p.x>=L&&p.x<=R)return null;
+if(b.hunt>0)b.hunt--;
+// skilled players hit back out there as long as they keep a way home
+if(v&&lv>6&&b.wait<=0&&p.jumps&&!p.upUsed&&p.y<FY+50&&!untouch(o)&&Math.hypot(v.x-p.x,v.y-p.y)<120){const h=pickHit(p,v,lv);if(h&&/air$/.test(h[1].m)&&h[1].len<48){press(c,h[1].m,h[2],p);b.wait=8;return c}}
+if(!b.off){b.off=1;b.nx=b.t+Math.round((1-s)*14*Math.random());b.slip=chance((1-s)*.16)?14+Math.random()*16|0:0}
+if(b.t<b.nx)return c;b.nx=b.t+Math.round(4+(1-s)*5);const g=planBack(p,lv);if(!g||g.do=='wait')return c;
+// now and then a weaker player is late
+if(b.slip&&g.do=='up'){b.nx=b.t+b.slip;b.slip=0;return c}
+b.go={...g,k:0};return follow(b,p)}
+// on the ledge: pick a way up and take it
+function ledgeWay(p,b,o,lv,s,c){b.go=null;if(!b.lt){b.lt=1;b.lw=9+Math.round((1-s)*(14+Math.random()*26)+Math.random()*(lv>6?14:8));const e=homeX(p),d=o==p?999:Math.abs(o.x-e),near=d<120&&!o.air,z=Math.random();
+b.way=lv<3?(z<.7?'u':z<.85?'j':'a'):near?(d<70&&z<.3?'a':z<.55?'b':z<.8?'j':z<.9?'u':lv>6?'d':'j'):z<.62?'u':z<.85?'j':'b'}
+if(p.n<b.lw)return c;if(b.lt<30&&p.n>b.lw+30)b.way='u';if((p.n-b.lw)%4==0){c[b.way]=true;if(b.way=='d')b.dropped=1}return c}
+// someone is in its hands
+function holding(p,b,o,lv,s,c){b.go=null;const f=p.foe;if(p.n<10)return c;if(!b.held||p.n<12){b.held=1;b.pum=lv>2?Math.min(3,1+(f?.pct||0)/50|0):chance(.5)?1:0;b.rel=12+(1-s)*30*Math.random()}
+if(b.pum>0&&!p.knee){if(b.t%3==0){c.a=true;b.pum--}return c}if(p.n<b.rel||p.knee>4)return c;b.held=0;
+const edge=p.x<480?'l':'r',m=Math.random(),k=lv<4?['l','r','u','d'][m*4|0]:(f?.pct||0)>70?(m<.75?edge:'u'):m<.4?'d':m<.75?'u':edge;c[k]=true;return c}
 function input(p){const c=N?fromBits(N.now[p.i]):(mode=='train'?!p.i:types[p.i]=='hmn')?read(p):mode=='vs'?ai(p):dummyInput(p);p.prev=p.in;p.in=c;
 if(c.t&&!p.prev.t)p.aim=c.aim;
 for(const a of'j h a s t b g d u l r'.split(' ')){if(p.buf[a]>0)p.buf[a]--;if(c[a]&&!p.prev[a])p.buf[a]=8}}
@@ -1176,6 +1325,7 @@ if(p.m=='side'&&p.n>=m[0]&&p.n<=33&&p.n%2)fx(p.x-p.f*14,p.y-20,'#ff8a1f',3,2);
 if(p.m=='shine'&&p.aerial&&p.n==m[0])p.jumps=1;
 if(p.m=='shine'&&p.aerial&&p.n<15)p.vx*=.85;if(p.m=='up'){if(p.n<13){p.vx*=.8;p.vy=0}else if(p.n==13){p.air=true;p.y-=2;if(x)p.f=x;p.vy=-16;p.vx=x?x*5.5:p.f*1.8}else if(x)p.vx=Math.max(-5.5,Math.min(5.5,p.vx+x*.35))}
 if(p.m=='upH'){if(p.n<17){p.vx=p.vy=0}else if(p.n==17){p.vy=-10;p.vx=-p.f*3;p.upUsed=false;p.jumps=1;fx(p.x+p.f*20,p.y-34,'#ff8a1f',30,8)}}}
+const sideGrab=p=>p.air&&p.st=='attack'&&p.m=='side'&&[0,1,6].includes(TYPES.indexOf(p.t))&&p.n>=mv(p,'side')[0];
 function move(p){if(p.st=='spawn'||p.st=='dead'||p.st=='ledge'||p.st=='held'||p.st=='sun')return;const t=p.t;
 // shines hang in place for 8 frames, then gravity eases back to normal like in Melee
 let grav=1;{let stall=false;if(p.air&&p.st=='attack'&&p.m=='shine'){const q=mv(p,'shine');if((t==TYPES[0]||q[10]?.jc)&&p.n>=q[0]){if(p.n<q[0]+8){p.vx=p.vy=0;stall=true;grav=0;p.float=14;p.dheld=true}}}
@@ -1194,8 +1344,8 @@ if(p.air){if(p.vy+p.ky>=0)for(const[x,y,w]of floors)if(oy<=y&&p.y>=y&&p.x>=x&&p.
  // ledges only snap on the way down, never while rising (up special or air dodge from below)
  // like Smash, running or walking off never snaps to the ledge: only once you steer back to the stage, jump or recover
  if(p.off&&(p.vy<0||p.st=='helpless'||p.st=='hurt'||(p.x<480?p.in.r&&!p.in.l:p.in.l&&!p.in.r)))p.off=false;
- if(p.vy+p.ky>0&&(!p.lcd&&!p.off&&p.air&&p.vy>0&&['fall','helpless'].includes(p.st)||p.air&&p.st=='dodge'&&p.n>10||p.air&&p.st=='attack'&&p.m=='up'&&p.n>(p.t.o.up?.[10].fire?p.t.o.up[0]:14)))for(const[ex,f]of[[L,1],[R,-1]]){
-  if(!p.in.d&&(p.x-ex)*f<8&&Math.abs(p.x-ex)<40&&p.y>FY-4&&p.y<FY+88&&!P.some(q=>q!=p&&!q.out&&q.st=='ledge'&&q.f==f)){p.x=ex-f*14;p.y=FY+52;p.f=f;p.vx=p.vy=p.kx=p.ky=0;p.jumps=1;p.upUsed=p.sideUsed=false;p.wall=false;p.buf={};p.inv=30;set(p,'ledge')}}
+ if((p.vy+p.ky>0||sideGrab(p))&&(!p.lcd&&!p.off&&p.air&&p.vy>0&&['fall','helpless'].includes(p.st)||p.air&&p.st=='dodge'&&p.n>10||p.air&&p.st=='attack'&&p.m=='up'&&p.n>(p.t.o.up?.[10].fire?p.t.o.up[0]:14))||sideGrab(p))for(const[ex,f]of[[L,1],[R,-1]]){
+  if((!sideGrab(p)||p.f==f)&&!p.in.d&&(p.x-ex)*f<8&&Math.abs(p.x-ex)<40&&p.y>FY-4&&p.y<FY+88&&!P.some(q=>q!=p&&!q.out&&q.st=='ledge'&&q.f==f)){p.x=ex-f*14;p.y=FY+52;p.f=f;p.vx=p.vy=p.kx=p.ky=0;p.jumps=1;p.upUsed=p.sideUsed=false;p.wall=false;p.buf={};p.inv=30;set(p,'ledge')}}
 }else{
  // a grounded move never sinks through the floor (Blaze's diving down special aimed downward)
  if(p.y>oy&&p.st=='attack'){p.y=oy;p.vy=0}
@@ -2467,7 +2617,7 @@ const b=el('button','who','',box);b.setAttribute('aria-pressed',pick==n&&on(n));
 if(on(n)){portrait(sel[n],n,b);el('small','',tag(n),b);el('strong','',TYPES[sel[n]].name,b);
 const k=palOf(n),sw=el('div','dyes','',box);PALS.forEach((q,j)=>{const taken=slots.some(o=>o!=n&&on(o)&&sel[o]==sel[n]&&palOf(o)==j),d=el('button','','',sw);d.title=q.name;d.setAttribute('aria-label',tag(n)+' colour: '+q.name+(taken?' (taken)':''));d.setAttribute('aria-pressed',j==k);d.disabled=taken;
 const[a,c]=j?[q.m,/\+/.test(q.name)?q.a:q.m]:[TYPES[sel[n]].col,TYPES[sel[n]].dark];d.style.background=q.shine?'linear-gradient(135deg,'+q.d+','+q.l+' 45%,'+q.m+' 60%,'+q.d+')':'linear-gradient(135deg,'+a+' 50%,'+c+' 50%)';
-d.onclick=()=>{slots.forEach(o=>pals[o]=palOf(o));pals[n]=j;pick=n;reset();menu()}});el('small','dye',PALS[k].name,box);if(manned(n))nameBox(box,n)}else el('small','','No fighter',b)});
+d.onclick=()=>{slots.forEach(o=>pals[o]=palOf(o));pals[n]=j;pick=n;reset();menu()}});el('small','dye',PALS[k].name,box);if(manned(n))nameBox(box,n);else if(mode=='vs')lvBox(box,n)}else el('small','','No fighter',b)});
 if(pads().length)el('small','dye','Change colour: LB / RB on Xbox, L / R triggers on GameCube',m)}
 // step right (1) or left (-1) to a palette nobody else on the same fighter is using
 function nextDye(n,by){if(n==null)return;for(let j=0;j<4;j++)pals[j]=palOf(j);const busy=k=>[0,1,2,3].some(o=>o!=n&&inUse(o)&&sel[o]==sel[n]&&pals[o]==k);do pals[n]=(pals[n]+by+PALS.length)%PALS.length;while(busy(pals[n]));reset();menu()}
@@ -2701,7 +2851,7 @@ addEventListener('keydown',e=>{if(!playing)return;if(e.code=='Enter'&&over&&!N&&
 function screen(){$('results').hidden=true;document.body.classList.toggle('play',playing);$('title').hidden=!title;C.hidden=!playing;$('menu').hidden=playing||title||onl;$('online').hidden=playing||!onl;$('train').hidden=!(playing&&tm)}
 $('back').onclick=()=>{if(onl)return closeOnline();playing=false;title=true;reset();screen();menu()};
 const O={dummy:['stand','walk','jump','crouch','shield','attack','cpu','human'],dums:[1,2,3],di:['none','away','random'],speed:[1,.5,.25]};
-const T={dums:1,di:'none',speed:1,pct:0,lock:false};let tm=false,best=0,padHeld={};
+const T={lv:5,dums:1,di:'none',speed:1,pct:0,lock:false};let tm=false,best=0,padHeld={};
 // who opened the menu, and buttons still held from closing it (they do nothing in the fight until let go)
 let pauser=0;const mute=[];
 function matchMenu(m){const b=(t,f)=>{const q=el('button','',t,m);q.onclick=()=>f(q);return q};b('Resume',()=>tmenu(false));b('Hitboxes: '+(show?'on':'off'),()=>{show=!show;tmenu(true)});
@@ -2715,6 +2865,7 @@ if(at>=0)setTimeout(()=>$('train').querySelectorAll('button')[at]?.focus());if(p
 const b=(t,f,again=true)=>{el('button','',t,m).onclick=()=>{f();if(again)tmenu(true)}},next=(l,v)=>l[(l.indexOf(v)+1)%l.length];
 b('Resume',()=>tmenu(false),false);
 b('Dummy action: '+dummy,()=>dummy=next(O.dummy,dummy));
+if(dummy=='cpu')b('CPU level: '+T.lv,()=>T.lv=T.lv%9+1);
 b('Number of dummies: '+T.dums,()=>{T.dums=next(O.dums,T.dums);reset()});
 b('Dummy damage +10% ('+T.pct+'%)',()=>{T.pct=(T.pct+10)%310;P.slice(1).forEach(q=>q.pct=T.pct)});
 b('Dummy damage 0%',()=>{T.pct=0;P.slice(1).forEach(q=>q.pct=0)});
@@ -2725,7 +2876,7 @@ b('Hitboxes: '+(show?'on':'off'),()=>show=!show);
 b('Reset positions',()=>{reset();tmenu(false)},false);
 b('Quit training',toPick,false)}
 function dummyInput(p){if(dummy=='human')return read(p);if(dummy=='cpu')return ai(p);const t=tick%120;
-return{j:dummy=='jump'&&!p.air&&p.st=='idle',b:dummy=='shield',d:dummy=='crouch',l:dummy=='walk'&&t<60,r:dummy=='walk'&&t>=60,w:dummy=='walk',a:dummy=='attack'&&tick%45<3}}
+return{j:dummy=='jump'&&!p.air&&p.st=='idle',b:dummy=='shield',d:dummy=='crouch',l:dummy=='walk'&&t<60,r:dummy=='walk'&&t>=60,w:dummy=='walk',a:dummy=='attack'&&tick%45<3,...p.st=='ledge'&&p.n>40&&p.n%20<3?{u:true}:{}}}
 function trainStep(){best=Math.max(best,combo);for(const q of P.slice(1)){if(T.lock&&q.st!='hurt')q.pct=T.pct}}
 // Start (or Enter, P or Escape) opens and closes the menu for whoever pressed it; a press that began before the battle doesn't count
 let wasIn=false;const openMenu=i=>{if(over&&!tm&&mode!='train')return;tmenu(!tm,i);const h=hands[i],b=$('train').querySelector('button');if(tm&&h&&b){const m=$('train');h.x=innerWidth-m.offsetWidth*.25;h.y=(innerHeight-m.offsetHeight)/2+b.offsetTop+b.offsetHeight*.6;h.on=true}};
@@ -2774,7 +2925,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='24',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='25',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
@@ -2920,6 +3071,7 @@ function nameStats(w){if(N||mode!='vs')return;let any=false;for(const p of roste
 const nopen=[false,false,false,false],npage=[0,0,0,0],NROWS=4;
 function pickName(n,id){for(let i=0;i<4;i++)if(id&&NM.use[i]===id)NM.use[i]=null;NM.use[n]=id;nopen[n]=false;saveNames();menu()}
 // the name box at the foot of a panel, and the list that opens above it
+function lvBox(box,n){const w=el('div','lvbox'+(cpuLv[n]?'':' zero'),'',box),b=(t,by,l)=>{const q=el('button','lvb',t,w);q.setAttribute('aria-label',l+' CPU level');q.onclick=()=>{setLv(n,cpuLv[n]+by);menu()}};b('\u2212',-1,'Lower');const m=el('div','lvm','',w);el('b','',lvName(cpuLv[n]),m);const p=el('div','pips','',m);for(let i=1;i<10;i++)el('i',i<=cpuLv[n]?'on':'','',p).style.setProperty('--h',i*40/3|0);b('+',1,'Raise')}
 function nameBox(box,n){const a=nick(n),wrap=el('div','nwrap','',box),bar=el('button','nbar','',wrap);el('i','p'+n,'P'+(n+1),bar);el('b','',a?a.name:'Player '+(n+1),bar);el('span','','\u25be',bar);bar.setAttribute('aria-expanded',nopen[n]);bar.setAttribute('aria-label','Name for player '+(n+1)+': '+(a?a.name:'none'));
 bar.onclick=()=>{nopen[n]=!nopen[n];const at=NM.list.findIndex(q=>q.id===NM.use[n]);npage[n]=Math.max(0,Math.floor(at/NROWS));menu()};if(!nopen[n])return;
 const L=el('div','nlist','',wrap),pages=Math.max(1,Math.ceil(NM.list.length/NROWS));npage[n]=Math.min(npage[n],pages-1);
@@ -2997,7 +3149,7 @@ if(is('.vol button')){const x=b.closest('.xv'),v=x?+x.querySelector('input').val
 if(is('.nkeys button')||t=='Space'&&is('#namer button'))return['type'];if(t=='Erase')return['erase'];
 if(is('#no')||/^(Back|Not now|Cancel|Main menu|Main Menu|Stop searching|Quit.*|Press again to quit|Leave.*)$/.test(t)&&!b.dataset.m)return['back'];
 if(t=='Resume')return['close'];if(t=='Restart match')return['big'];if(is('.stages .tile'))return['start'];if(is('#title button[data-m],#goonline,.ready,#quick'))return['big'];if(is('#exit'))return['open'];
-if(is('.htabs button'))return['tab'];if(is('.dyes button,[aria-pressed],.nbar,#train button,#keys :not(.bar)>button,#fs,.npages button')||/^(Human|CPU|Off)$/.test(t))return['tog'];return['ok']}
+if(is('.htabs button'))return['tab'];if(is('.dyes button,[aria-pressed],.nbar,.lvb,#train button,#keys :not(.bar)>button,#fs,.npages button')||/^(Human|CPU|Off)$/.test(t))return['tog'];return['ok']}
 const sfxQuiet=()=>playing&&!tm;
 addEventListener('click',v=>{const b=v.target.closest?.('button');if(b&&!b.disabled)sfx(...sfxFor(b))},true);
 // pressing a button that can't be used right now
