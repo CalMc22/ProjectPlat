@@ -96,6 +96,7 @@ body:not(.play){background:var(--night);color-scheme:dark}
 .spin{width:64px;height:64px;border-radius:50%;border:8px solid #fff3;border-top-color:var(--ac);animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 .css .panel .who .rdy{position:absolute;right:8px;top:8px;padding:5px 14px;font:italic 900 20px/1 var(--disp);color:#11143a;background:#5dff9b;clip-path:var(--cut)}
 #online .panels{grid-template-columns:repeat(2,minmax(0,25%));justify-content:center}
+#online .panel.off .nwrap{opacity:1}
 /* discs */#discs{position:fixed;inset:0;z-index:5;pointer-events:none}.disc{--s:36px;position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2);width:var(--s);height:var(--s);border-radius:50%;cursor:grab;pointer-events:auto;touch-action:none;will-change:transform}
 .disc i{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font:italic 900 calc(var(--s)*.4)/1 var(--disp);color:#fff;text-shadow:0 1px 2px #000a;background:radial-gradient(circle at 34% 26%,#ffffffb0,#fff0 38%),radial-gradient(circle,var(--pc) 56%,#fff 58% 66%,var(--pc) 68%,color-mix(in srgb,var(--pc) 55%,#000) 100%);box-shadow:0 3px 0 color-mix(in srgb,var(--pc) 40%,#000),0 5px 8px #000a;transition:transform .12s,box-shadow .12s;animation:pop .25s}
 .disc.cpu i{font-size:calc(var(--s)*.31)}.disc:hover i{transform:scale(1.12)}.disc.held{pointer-events:none;z-index:2}.disc.held i{transform:scale(1.22);box-shadow:0 3px 0 color-mix(in srgb,var(--pc) 40%,#000),0 14px 14px #0009}
@@ -206,7 +207,8 @@ const STAGES=[{name:'Skyledge',set:'castle',pl:[[260,300,130],[570,300,130],[415
 let PL=STAGES[0].pl;
 // the solid shape of each stage, right half: how far out from the middle, how far under the floor. Follows the drawn stage, without overhangs that would catch a rising fighter
 const HALF={0:[[[280,0],[274,37],[246,62],[190,133],[112,200],[40,243]],[[280,0],[274,37],[246,62],[226,105],[178,150],[100,210],[60,243]]],1:[[[280,0],[279,17],[243,62]]],2:[[[280,0],[277,30],[224,74],[196,122],[92,180],[14,220]]],practice:[[[280,0],[274,31],[0,150]]]};
-const HULLS={},hullOf=(st,k)=>{const id=st+'|'+k;if(HULLS[id])return HULLS[id];const[a,b=a]=HALF[st]||HALF.practice,raw=[...a.map(([x,y])=>[480+x,FY+y]),...b.slice().reverse().map(([x,y])=>[480-x,FY+y])],pts=[];
+const // a second solid shape below the first: Sunflat's stakes, straight down past the bottom of the screen
+PILLAR={1:[[[243,20],[243,3000]]]},HULLS={},hullsOf=(st,k)=>PILLAR[st]?[hullOf(st,k,PILLAR),hullOf(st,k)]:[hullOf(st,k)],hullOf=(st,k,T=HALF)=>{const id=st+'|'+k+(T==HALF?'':'|p');if(HULLS[id])return HULLS[id];const[a,b=a]=T[st]||T.practice,raw=[...a.map(([x,y])=>[480+x,FY+y]),...b.slice().reverse().map(([x,y])=>[480-x,FY+y])],pts=[];
 // a fighter is a tall diamond standing on its feet: the shape is grown by it once, then only the feet need checking
 for(const[x,y]of raw)for(const[dx,dy]of k?[[0,0],[13*k,27*k],[-13*k,27*k],[0,54*k]]:[[0,0]])pts.push([x+dx,y+dy]);
 pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const turn=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),half=v=>{const h=[];for(const p of v){while(h.length>1&&turn(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}h.pop();return h},hull=half(pts).concat(half(pts.slice().reverse()));
@@ -1068,10 +1070,14 @@ el('span','','KOs: '+(p.kos||0),c);el('span','','Falls: '+(p.falls||0),c);el('sp
 const b=el('div','row','',m),add=(id,t,f)=>{const e=el('button','',t,b);e.id=id;e.onclick=f;return e};
 if(N)return netButtons(add);add('rematch','Rematch',()=>{playing=true;reset();screen()});add('tocss','Character select',()=>{reset();screen();step2=false;menu()});add('tomain','Main menu',()=>$('back').click())}
 function reset(){brain=[];PL=STAGES[stage].pl;P=[0,1,2,3].filter(i=>mode=='train'?i<=T.dums:types[i]!='off').map(fighter);shots=[];parts=[];over='';freeze=combo=comboD=endT=0;paused=false;puffs=[];booms=[];count=mode=='train'?0:160;score=0;if(mode!='train')P.forEach(q=>Object.assign(q,{st:'spawn',n:20,y:SPY,first:true}));roster=P.slice();if(playing&&!N&&(mode=='vs'?P.some(q=>types[q.i]=='cpu'&&cpuLv[q.i]):dummy=='cpu'))P.forEach(q=>reach(q.t));tm=false;best=mode=='train'&&P[0]?BEST[P[0].t.name]||0:0;$('train').hidden=true;if(mode=='train')P.slice(1).forEach(q=>q.pct=T.pct)}
-function read(p){const own=nick(p.i),k=own?.kb[p.i]||K[p.i],g=padAt(p.i),c={};for(const a in k)c[a]=keyDown(k[a]);
+const FLK=[];
+function read(p){const own=nick(p.i),k=own?.kb[p.i]||K[p.i],g=padAt(p.i),c={};for(const a in k)c[a]=keyDown(k[a]);const typed=c.l||c.r;
 if(g){const m=mapOf(g,own),v=a=>Math.max(0,...(m[a]||[]).map(id=>amount(g,id)));
 for(const a in m)if(v(a)>(a[0]=='c'?.6:a=='u'||a=='d'?.55:.3))c[a]=true;
-const x=Math.max(v('l'),v('r'));if(x>.3&&x<.7)c.w=true;
+const X=v('r')-v('l'),n=Math.abs(X),d=Math.sign(X),F=FLK[p.i]??={h:[0,0,0],on:0,q:1};
+if(n<.5||d!=F.on)F.on=0;if(n>=.65&&!F.on&&F.h.some(q=>q*d<=.3))F.on=d;F.h.push(X);F.h.shift();
+// how far it is tilted, in 8 steps; it has to move clearly past a step, so a resting thumb doesn't flicker between two
+if(n>.3&&!F.on&&!typed){const u=1+7*Math.min(1,(n-.3)/.5);if(Math.abs(u-F.q)>.65)F.q=Math.round(u);c.w=true;c.q=F.q}
 }
 if(mute[p.i]===1){mute[p.i]={};for(const a of['j','h','a','s','t','b','g'])if(c[a]&&!p.in?.[a])mute[p.i][a]=1}
 if(mute[p.i])for(const a in mute[p.i])if(c[a])c[a]=false;else delete mute[p.i][a];
@@ -1270,6 +1276,8 @@ if(p.air){
 }return false}
 const WALLJUMP=false;
 const TROLL=[6,.315];
+// walking speed: a quarter of the top at the slightest tilt, all of it with the stick right over. The top is 70% of running, or the fighter's own walk if that is faster
+const walkAt2=(t,q)=>{const w=t.walk||3;return q?Math.max(w,t.run*.7)*(.25+.75*(q-1)/7):w};
 function think(p){if(p.trl&&p.st!='land')p.trl=false;const c=p.in,x=dirx(c),t=p.t;p.n++;if(!p.air&&p.st=='idle')p.by=null;if(p.inv)p.inv--;if(p.tech)p.tech--;if(p.cool)p.cool--;if(p.drop)p.drop--;if(p.tko)p.tko--;if(p.late)p.late--;if(p.auto&&!(p.st=='dodge'||p.st=='land'||['idle','crouch'].includes(p.st)&&p.vx))p.auto=false;p.bAge=c.b?p.prev.b?Math.min(99,(p.bAge||0)+1):0:99;
 if(c.b&&!p.prev.b&&!p.cool){p.tech=20;p.cool=40}
 if(p.st!='shield')p.sh=Math.min(60,p.sh+.12);
@@ -1289,7 +1297,7 @@ reversing(p,x);switch(p.st){case'sun':p.vx=p.vy=p.kx=p.ky=0;if(p.n>=p.lag){const
 case'idle':case'walk':case'run':case'crouch':
  if(actions(p))break;
  if(c.d){p.st='crouch';friction(.5);if(use(p,'d')&&p.y<FY){p.drop=12;p.air=true;p.y+=2;set(p,'fall')}}
- else if(x){if(!c.w&&(p.st!='run'||p.f!=x))p.dashT=11;p.f=x;p.st=c.w?'walk':'run';p.vx=x*(c.w?t.walk||3:p.dashT&&t.dash||t.run)}else{p.st='idle';friction(.5)}break;
+ else if(x){if(!c.w&&(p.st!='run'||p.f!=x))p.dashT=11;p.f=x;p.st=c.w?'walk':'run';const go=x*(c.w?walkAt2(t,c.q):p.dashT&&t.dash||t.run);p.vx=c.w&&c.q?p.vx+Math.max(-.7,Math.min(.7,go-p.vx)):go}else{p.st='idle';friction(.5)}break;
 case'turn':{const age=p.n;p.vx=p.rv*Math.max(0,1-age/14);
  if(actions(p)){if(p.st=='squat'&&age<=12){p.rar=Math.sign(p.rv);p.rarV=Math.abs(p.rv)}break}
  if(c.d){p.st='crouch';break}
@@ -1388,7 +1396,7 @@ const floors=[[L,FY,R-L]].concat(p.drop||(p.in.d&&p.air&&p.st!='hurt'&&p.st!='do
 if(p.air){if(p.vy+p.ky>=0)for(const[x,y,w]of floors)if(oy<=y&&p.y>=y&&p.x>=x&&p.x<=x+w){land(p,y);break}
  if(p.air&&p.vy+p.ky>=0&&p.y>FY&&p.y<=FY+4&&p.x>=L&&p.x<=R)land(p,FY);
  // against the stage: only the part of the step that goes into it is lost, so fighters slide along its sides and underside
- if(p.air&&!(t==TYPES[9]&&p.st=='attack'&&p.m=='upR')){const e=meets(hullOf(stage,t.sc||1),ox,oy,p.x,p.y);if(e){const[a,b,c]=e,d=a*p.x+b*p.y-c,steep=a>.8||a<-.8,sx=p.x-ox,sy=p.y-oy;
+ if(p.air&&!(t==TYPES[9]&&p.st=='attack'&&p.m=='upR'))for(const H of hullsOf(stage,t.sc||1)){const e=meets(H,ox,oy,p.x,p.y);if(e){const[a,b,c]=e,d=a*p.x+b*p.y-c,steep=a>.8||a<-.8,sx=p.x-ox,sy=p.y-oy;
   // beside a wall only sideways movement is lost, so jumps keep their height; under a slope the step follows it
   if(steep)p.x-=d/a;else{p.x-=a*d;p.y-=b*d;const keep=p.st=='dodge'||p.st=='attack'&&/^(up|side|shine)/.test(p.m),v=a*p.vx+b*p.vy,k=a*p.kx+b*p.ky;if(v<0&&!keep){p.vx-=a*v;p.vy-=b*v}if(k<0){p.kx-=a*k;p.ky-=b*k}}
   // an up special that is still rising rides the slope upward (or a flat underside out to the nearer edge) with most of its speed, whichever way it was aimed
@@ -1563,7 +1571,7 @@ if(y!=FY)continue;
 if(h&&s.y<oy&&(oy-s.r>=y+h-.01&&s.y-s.r<=y+h&&cx>=a&&cx<=b||oy>=y+h&&s.y<=y+h&&s.x>=a&&s.x<=b)){if(!soft){s.y=y+h;return poof()}s.y=y+h+s.r;if(s.frag)return 2;s.vy=s.g?Math.abs(s.vy)*.3:0;return 0}
 // into the side, or fired from inside it
 if(s.y>y+(s.g&&y==FY?20:1)&&s.y<y+h&&s.x>a&&s.x<b){const out=ox<=a?-1:ox>=b?1:0;if(out)s.x=out<0?a:b;if(s.frag||!out)return poof();if(s.trap){s.x+=out*s.r;s.v=0;return 0}if(s.k=='rang'&&s.age<=24){s.x+=out*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
-if(s.y>FY+(s.g?20:1)){const e=meets(hullOf(stage,0),ox,oy,s.x,s.y);if(e){const[a,b,c]=e,d=a*s.x+b*s.y-c;s.x-=a*d;s.y-=b*d;if(s.frag)return poof();if(s.trap){s.x+=a*s.r;s.y+=b*s.r;s.v=0;if(b>0)s.vy=Math.max(s.vy,0);return 0}if(s.k=='rang'&&s.age<=24){s.x+=a*s.r;s.y+=b*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
+if(s.y>FY+(s.g?20:1))for(const H of hullsOf(stage,0)){const e=meets(H,ox,oy,s.x,s.y);if(e){const[a,b,c]=e,d=a*s.x+b*s.y-c;s.x-=a*d;s.y-=b*d;if(s.frag)return poof();if(s.trap){s.x+=a*s.r;s.y+=b*s.r;s.v=0;if(b>0)s.vy=Math.max(s.vy,0);return 0}if(s.k=='rang'&&s.age<=24){s.x+=a*s.r;s.y+=b*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
 return 0}
 function step(){if(over)return;if(count&&--count>=40)return;if(score)score--;P.forEach(input);if(freeze){freeze--;return}
 const act=P.filter(p=>!(p.hl&&p.hl--));act.forEach(think);act.forEach(move);
@@ -3036,7 +3044,7 @@ addEventListener('fullscreenchange',()=>{owed=false;asking=0;document.querySelec
 const HOWTO={
 Basics:[['Goal','Knock the others off the screen. Everyone has 4 lives, and the last fighter left wins.'],
 ['Damage','Hits raise your percent. The higher it is, the farther you fly.'],
-['Move','Tilt the stick or press left and right to run. A light tilt or the walk key walks.'],
+['Move','Smash the stick to the side to dash and run. Tilt it gently to walk, and further to walk faster. Left and right keys run, or walk with the walk key.'],
 ['Jump','Jump again in the air for a double jump. The short hop button, or a quick tap of jump, gives a low hop.'],
 ['Platforms','Jump up through them. Tap down to drop through.'],
 ['Fast fall','Press down while falling to drop faster.'],
@@ -3169,7 +3177,7 @@ const t=v.target.closest?.('.tile');if(t){v.stopImmediatePropagation();v.prevent
 addEventListener('keydown',v=>{const d=heldBy('m');if(d&&v.code=='Escape'){v.stopImmediatePropagation();discHome(d);sfx('back')}},true);
 // while a disc is carried over a fighter, the player's panel already shows them
 function discPeek(d,w,i){const b=w=='menu'?document.querySelectorAll('#menu .panels .panel .who')[d.n]:document.querySelector('#online .panels .panel .who'),c=b?.querySelector('.face');if(!c||c.type===i)return;c.type=i;const k=[i,c.who%2,'idle',c.pal].join();if(!faces[k])portrait(i,c.who,document.createElement('div'),'idle',c.pal);plain(c);const s=b.querySelector('strong');if(s)s.textContent=TYPES[i].name}
-function drawDiscs(){const w=discScreen(),show=w&&!(w=='menu'&&nopen.some(Boolean));discRoot.hidden=!show;document.documentElement.classList.toggle('carry',!!(w&&heldBy('m')));if(!w){for(const d of DISCS){d.by=null;d.on=false}return}
+function drawDiscs(){const w=discScreen(),show=w&&!nopen.some(Boolean);discRoot.hidden=!show;document.documentElement.classList.toggle('carry',!!(w&&heldBy('m')));if(!w){for(const d of DISCS){d.by=null;d.on=false}return}
 const T=discTiles();if(!T.length)return;for(const d of DISCS){const n=d.n;if(!discUsed(n,w)){d.on=false;d.by=null;if(d.e)d.e.hidden=true;continue}
 if(!d.e){d.e=el('div','disc','',discRoot);d.e.dataset.n=n;d.e.style.setProperty('--pc',PCOL[n]);d.l=el('i','','',d.e)}
 const label=w=='online'?'You':mode=='train'?(n?'CPU':'P1'):types[n]=='cpu'?'CPU':'P'+(n+1);if(d.l.textContent!=label){d.l.textContent=label;d.e.classList.toggle('cpu',label.length>2)}
@@ -3344,9 +3352,9 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='38',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
-const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
-const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
+const NV='40',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0)|(c.q||0)<<16;
+const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>16)c.q=n>>16;if(n>>12&15){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
 function dup(v,m){if(v===null||typeof v!='object'||TSET.has(v))return v;let c=m.get(v);if(c)return c;if(Array.isArray(v)){c=[];m.set(v,c);for(const q of v)c.push(dup(q,m));return c}c={};m.set(v,c);for(const k in v)if(!COS.has(k))c[k]=dup(v[k],m);return c}
 const saveSim=()=>{const m=new Map;return{roster:roster.map(q=>dup(q,m)),P:P.map(q=>dup(q,m)),shots:dup(shots,m),scored:scored.slice(),v:[over,freeze,count,score,combo,comboD]}};
@@ -3385,14 +3393,14 @@ if(!timer)timer=setTimeout(()=>{timer=0;send()},'n'in o?0:30)},
 peers:()=>[{peer:self,sameTab:true,kind:'viewer',presence:me},...(them?[{peer:conn?.peer||'them',sameTab:false,kind:'viewer',presence:!N&&performance.now()-heard>12000?{v:NV,s:'off'}:them}]:[])]}}
 (async()=>{let r=null;try{r=WIRE?wire():await window.claude?.use?.('room')}catch(e){}room=r||null;roomWhy=r?'':'none';if(room){try{room.onPeers?.(()=>{},()=>{room=null;roomWhy='lost'})}catch(e){}if(onl)enterLobby()}})();
 function netNote(t,ms=4000){document.querySelector('.nnote')?.remove();const n=el('div','fnote nnote',t,document.body);if(ms)setTimeout(()=>n.remove(),ms);return n}
-function enterLobby(){say({v:NV,name:acct()?.name||'Player',s:'idle',to:null,tk:null,code:null,cc:null,lock:null,n:null,no:null,rd:null,ch:chosen||null,sel:osel,pal:opal});online$='';MATE=null;if(omode=='make'&&onl&&room)makeCode()}
+function enterLobby(){say({v:NV,name:myName(),s:'idle',to:null,tk:null,code:null,cc:null,lock:null,n:null,no:null,rd:null,ch:chosen||null,sel:osel,pal:opal});online$='';MATE=null;if(omode=='make'&&onl&&room)makeCode()}
 const lob=()=>omode!='quick',makeCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',q=crypto.getRandomValues(new Uint32Array(5));codeOpen=false;seek('code',{code:[...q].map(n=>A[n%A.length]).join('')})};
 // your fighter can still be changed
 const canPick=()=>!N&&!mine.rd&&(lob()?['code','room'].includes(mine.s):mine.s=='idle');
 function enterRoom(q){MATE={id:q.peer,name:nameOf(q)};say({s:'room',to:q.peer});online$='';netNote(omode=='make'?MATE.name+' joined your lobby.':'You joined '+MATE.name+'\u2019s lobby.',4000);sfx('ok')}
 // after a fight: back to the shared lobby, or to the start of quickplay
 function afterNet(){if(!MATE)return enterLobby();say({s:'room',to:MATE.id,tk:token(),lock:null,n:null,no:null,rd:null,ch:true,sel:osel,pal:opal});online$=''}
-function roomGone(){const who=MATE.name;MATE=null;online$='';if(omode=='make'){seek('code',{code:mine.code});netNote(who+' left the lobby. The same code still works.',5000)}else{unready();backOnline();netNote(who+' closed the lobby.',5000)}}
+function roomGone(){const who=MATE.name;MATE=null;online$='';if(NE)closeNamer();if(!$('keys').hidden){stopKeys();pwait=kFor=null;$('keys').hidden=true;screen()}if(omode=='make'){seek('code',{code:mine.code});netNote(who+' left the lobby. The same code still works.',5000)}else{unready();backOnline();netNote(who+' closed the lobby.',5000)}}
 function unready(){say({rd:null});endPrac();online$=''}
 function readyUp(){if(!chosen||!canPick())return;say({rd:true,ch:true,sel:osel,pal:opal});lobby();if(onl&&!N&&mine.rd)startPrac()}
 // the lobby code, top right on every lobby screen
@@ -3416,15 +3424,15 @@ put(m,'sack',c,[0,0],0,17,54,17);put(m,'knot',c,[0,-51],0,17,9,17);const band=(y
 const patch=(r,z,col)=>{const q=put(m,'disc',col,[0,-28],z,r,1.2,r);q.rotation.x=1.5708};patch(10,15.2,'#c8402f');patch(6.8,15.8,'#f7efe0');patch(3.4,16.4,'#c8402f');
 const sq=p.st=='land'?.88:1;m.o.position.set(p.x-480,390-p.y,0);m.o.scale.set(p.f*(2-sq),sq,1);m.r.rotation.set(0,0,p.rot*Math.PI/180);m.o.visible=!(p.inv&&tick%6<3)}
 function openOnline(){if(!acct()){openAcct(openOnline);return}goFull();title=onl=false;omen=true;playing=false;screen()}
-function openMode(k){omode=k;chosen=false;codeOpen=false;lastCode='';title=omen=false;onl=true;playing=false;online$='';screen();enterLobby();lobby()}
+function openMode(k){nopen.fill(false);omode=k;chosen=false;codeOpen=false;lastCode='';title=omen=false;onl=true;playing=false;online$='';screen();enterLobby();lobby()}
 document.querySelectorAll('.oms button').forEach(b=>b.onclick=()=>openMode(b.dataset.o));
 $('omback').onclick=()=>{omen=false;title=true;screen()};addEventListener('keydown',e=>{if(e.code!='Escape')return;if(!$('omenu').hidden){sfx('back');$('omback').click()}else if(!$('online').hidden&&!N){sfx('back');backOnline()}});
 // Back on the online character select: to the three choices. While looking for a match it only stops looking
 function backOnline(){if(prac)return stopSearch();closeOnline();title=false;omen=true;screen()}
-function closeOnline(){if(prac)return stopSearch();if(N&&playing&&!over&&N.fr>160)record('l');netEnd();onl=false;title=true;say({s:'off',to:null,tk:null,code:null,cc:null,lock:null,n:null,rd:null,ch:null});MATE=null;reset();screen();menu();drawCode()}
+function closeOnline(){nopen.fill(false);if(prac)return stopSearch();if(N&&playing&&!over&&N.fr>160)record('l');netEnd();onl=false;title=true;say({s:'off',to:null,tk:null,code:null,cc:null,lock:null,n:null,rd:null,ch:null});MATE=null;reset();screen();menu();drawCode()}
 const seek=(s,extra={})=>say({s,tk:token(),to:null,code:null,cc:null,lock:null,n:null,no:null,...extra}),free=q=>['seek','ask','code'].includes(q.presence.s)&&!q.presence.lock;
 let badCode=0;
-function lobby(){drawCode();if(!onl)return;if(mine.rd&&mine.s=='idle')say({rd:null});if(prac&&(!room||mine.s!='seek'&&!mine.rd))endPrac();const me=myPeer(),all=others();
+function lobby(){drawCode();if(!onl)return;if(mine.rd&&mine.s=='idle')say({rd:null});if(!N&&mine.name!==myName())say({name:myName()});if(prac&&(!room||mine.s!='seek'&&!mine.rd))endPrac();const me=myPeer(),all=others();
 if(N){if(!playing)waitNext();return}
 if(me){const x=mine,at=all.filter(q=>q.presence.to===me);
 if(x.s=='seek'){const s=all.filter(q=>q.presence.s=='seek'),want=s.find(q=>q.presence.to===me),ids=[me,...s.map(q=>q.peer)].sort(),to=want?.peer||at.find(q=>q.presence.lock?.w===x.tk)?.peer||ids[ids.indexOf(me)^1]||null;if(to!=(x.to||null))say({to})}
@@ -3450,13 +3458,13 @@ function netEnd(){if(!N)return;({sel,pals,types,stage,mode}=N.old);N=null;playin
 const once=k=>{if(!N||!playing)return true;const q=N.played.get(N.at)||new Set;N.played.set(N.at,q);if(q.has(k))return false;q.add(k);return true};
 function simFrame(f){N.at=f;const L0=N.local[f],r=f<N.remote.length?N.remote[f]:N.remote.at(-1)||0;N.used[f]=r;N.now=N.me?[r,L0]:[L0,r];N.st.set(f,saveSim());const t=tick;tick=f+1;step();tick=Math.max(t,f+1);for(const p of roster)grid(p);for(const s of shots)grid(s);if(over){if(!N.endF)N.endF=f+1}else N.endF=0}
 function hear(){const q=peerOf(N.id),n=q?.presence.n;if(!n||n===N.last||n.w!==N.tk||n.r!==N.round)return;N.last=n;
-if(!Number.isInteger(n.s)||n.s<0||typeof n.i!='string'||n.i.length>1200||!/^([0-9a-f]{4})*$/.test(n.i))return;
-for(let i=Math.max(0,N.remote.length-n.s);i<n.i.length/4;i++){if(n.s+i!=N.remote.length)break;const b=parseInt(n.i.substr(i*4,4),16),f=N.remote.length;N.remote.push(b);if(f<N.fr&&N.used[f]!==b)N.bad=Math.min(N.bad,f)}
+if(!Number.isInteger(n.s)||n.s<0||typeof n.i!='string'||n.i.length>1200||!/^([0-9a-f]{5})*$/.test(n.i))return;
+for(let i=Math.max(0,N.remote.length-n.s);i<n.i.length/5;i++){if(n.s+i!=N.remote.length)break;const b=parseInt(n.i.substr(i*5,5),16),f=N.remote.length;N.remote.push(b);if(f<N.fr&&N.used[f]!==b)N.bad=Math.min(N.bad,f)}
 if(Number.isInteger(n.a)&&n.a<N.local.length)N.ack=Math.max(N.ack,n.a);
 if(Number.isFinite(n.f)){N.theirs=n.f;N.lead=N.lead*.8+(N.fr-n.f)*.2}if(Number.isFinite(n.d))N.theirAdv=n.d;
 if(Number.isFinite(n.t))N.stamp=[n.t,performance.now()];if(Number.isFinite(n.e)){const v=performance.now()-n.e;if(v>=0&&v<5000)N.rtt=N.rtt?N.rtt*.85+v*.15:v}
 if(Array.isArray(n.h)&&N.hs.has(n.h[0])&&N.hs.get(n.h[0])!==n.h[1])N.sync=false}
-function tell(){const s=N.ack+1,i=N.local.slice(s,s+240).map(b=>b.toString(16).padStart(4,'0')).join('');
+function tell(){const s=N.ack+1,i=N.local.slice(s,s+240).map(b=>b.toString(16).padStart(5,'0')).join('');
 say({n:{w:N.w,r:N.round,s,i,a:N.remote.length-1,f:N.fr,d:Math.round(N.lead*10)/10,t:Math.round(performance.now()),...(N.stamp?{e:Math.round(N.stamp[0]+performance.now()-N.stamp[1])}:{}),...(N.h?{h:N.h}:{})}})}
 function netTick(){hear();
 if(N.bad<N.fr){const from=N.bad,to=N.fr,keep=[puffs.slice(),shake];loadSim(N.st.get(from));N.re=true;for(let f=from;f<to;f++)simFrame(f);N.re=false;puffs=keep[0];shake=Math.max(keep[1],0)}N.bad=Infinity;
@@ -3478,7 +3486,7 @@ if(N.endF&&N.fr>N.endF+130&&conf>=N.endF)results()}
 function leaveNet(){if(playing&&!over&&N.fr>160)record('l');netEnd();afterNet();screen()}
 function netButtons(add){const b=add('rematch','Rematch',()=>{if(N&&!N.wait){lockIn();b.textContent='Waiting for '+N.name+'...';b.disabled=true}});add('tocss',MATE?'Back to the lobby':'Change fighter or leave',leaveNet);add('tomain','Main menu',closeOnline)}
 // laid out like the offline character select: fighters on top, then the big button, then a row of panels
-function drawLobby(me,all){if(prac)return;const m=$('online'),x=mine,mate=MATE&&!N?peerOf(MATE.id)?.presence:null,a=acct(),ready=room&&me,key=JSON.stringify([omode,ready,roomWhy,x.s,x.to,x.code,x.cc,osel,opal,chosen,!!N,x.rd,MATE?.name,mate&&[mate.sel,mate.pal,mate.ch,mate.rd,mate.s],a?.name,a?.on,!!pads().length]);if(key==online$)return;online$=key;
+function drawLobby(me,all){if(prac)return;const m=$('online'),x=mine,mate=MATE&&!N?peerOf(MATE.id)?.presence:null,a=acct(),ready=room&&me,key=JSON.stringify([omode,ready,roomWhy,x.s,x.to,x.code,x.cc,osel,opal,chosen,!!N,x.rd,x.name,nopen[0],MATE?.name,mate&&[mate.sel,mate.pal,mate.ch,mate.rd,mate.s],a?.name,a?.on,!!pads().length]);if(key==online$)return;online$=key;
 const typing=document.activeElement?.closest?.('#online input'),keep=typing&&[typing.id,typing.value,typing.selectionStart],codeText=$('codein')?.value||'';m.innerHTML='';
 const idle=canPick(),top=el('div','bar','',m);if(!N)el('button','','Back',top).onclick=backOnline;el('h2','',N?'Match found':{quick:'Quickplay',make:'Lobby',join:MATE?'Lobby':'Join lobby'}[omode],top);if(!lob())el('span','',a?a.name+': '+a.on.w+' W, '+a.on.l+' L':'',top);
 if(!ready){el('p','olead',roomWhy=='none'?'Online play isn\u2019t available in this window. Use the Skyledge Windows app, or open the game from its claude.ai page while signed in.':roomWhy=='lost'?'The connection to online play was closed. Reload the page to try again.':'Connecting...',m);return}
@@ -3491,8 +3499,8 @@ const pick=()=>{try{localStorage.setItem('onlinePick',JSON.stringify([osel,opal]
 const g=el('div','grid','',m);TYPES.forEach((t,i)=>{const b=el('button','tile','',g);b.style.background='linear-gradient(#fff6,'+t.dark+')';portrait(i,0,b,'idle',0);el('strong','',t.name,b);b.setAttribute('aria-pressed',chosen&&i==osel);b.disabled=!idle;b.onclick=()=>{if(i!=osel)opal=0;osel=i;chosen=true;pick()}});
 const lost=omode=='make'&&x.s=='idle'&&!N,go=el('button','ready',N?'Starting the fight...':lost?'Make a new code':x.s=='seek'?'Looking for an opponent...':!chosen?'Choose your fighter':lob()?'Ready up':'Quickplay',m);go.id='quick';go.disabled=!lost&&(!idle||!chosen);go.onclick=()=>{if(lost){makeCode();lobby()}else if(lob())readyUp();else{seek('seek');startPrac();lobby()}};
 const row=el('div','panels','',m),panel=c=>el('div','panel '+c,'',row);
-{const box=panel(chosen?'p0':'off'),b=el('div','who','',box);if(chosen){portrait(osel,0,b,'idle',opal);el('small','',nick(0)?'You, with '+nick(0).name+'’s controls':'You',b);el('strong','',TYPES[osel].name,b);const sw=el('div','dyes','',box);PALS.forEach((q,j)=>{const d=el('button','','',sw);d.title=q.name;d.setAttribute('aria-label','Colour: '+q.name);d.setAttribute('aria-pressed',j==opal);d.disabled=!idle;
-const[c,e]=j?[q.m,/\+/.test(q.name)?q.a:q.m]:[TYPES[osel].col,TYPES[osel].dark];d.style.background=q.shine?'linear-gradient(135deg,'+q.d+','+q.l+' 45%,'+q.m+' 60%,'+q.d+')':'linear-gradient(135deg,'+c+' 50%,'+e+' 50%)';d.onclick=()=>{opal=j;pick()}});el('small','dye',PALS[opal].name,box)}else el('small','','No fighter',b)}
+{const box=panel(chosen?'p0':'off'),b=el('div','who','',box);if(chosen){portrait(osel,0,b,'idle',opal);el('small','','You',b);el('strong','',TYPES[osel].name,b);const sw=el('div','dyes','',box);PALS.forEach((q,j)=>{const d=el('button','','',sw);d.title=q.name;d.setAttribute('aria-label','Colour: '+q.name);d.setAttribute('aria-pressed',j==opal);d.disabled=!idle;
+const[c,e]=j?[q.m,/\+/.test(q.name)?q.a:q.m]:[TYPES[osel].col,TYPES[osel].dark];d.style.background=q.shine?'linear-gradient(135deg,'+q.d+','+q.l+' 45%,'+q.m+' 60%,'+q.d+')':'linear-gradient(135deg,'+c+' 50%,'+e+' 50%)';d.onclick=()=>{opal=j;pick()}});el('small','dye',PALS[opal].name,box)}else el('small','','No fighter',b);if(!N)nameBox(box,0)}
 {const has=mate?.ch&&okInt(mate.sel,TYPES.length)&&okInt(mate.pal,PALS.length),b=el('div','who','',panel(N||MATE?'p1':'off'));if(has)portrait(mate.sel,1,b,'idle',mate.pal);else el('span','oask','?',b);el('small','',MATE?MATE.name:'Opponent',b);el('strong','',N?N.name:MATE?has?TYPES[mate.sel].name:'Choosing...':x.s=='idle'?'':'Waiting...',b);if(mate?.rd)el('i','rdy','Ready!',b)}
 if(pads().length)el('small','dye','Change colour: LB / RB on Xbox, L / R triggers on GameCube',m);
 if(!WIRE){const f=el('div','ofoot','',m);el('small','','On this page, both players need to be signed in to Claude. The Windows app needs no sign-in.',f);const sh=document.createElement('claude-share');sh.textContent='Invite';f.append(sh)}
@@ -3507,22 +3515,24 @@ NM.list=v.list.filter(a=>a&&typeof a.id=='string'&&typeof a.name=='string').map(
 NM.use=[0,1,2,3].map(i=>NM.list.some(a=>a.id===v.use?.[i])?v.use[i]:null)}}catch(e){}
 const saveNames=()=>{try{localStorage.setItem('names',JSON.stringify(NM));return true}catch(e){return false}};
 // which spots are played by a person. Online and while searching, you always use player 1's name and controls
-const manned=i=>onl||mode=='train'?i==0:types[i]=='hmn',nick=i=>manned(i)&&NM.list.find(a=>a.id===NM.use[i])||null,tagOf=i=>N?null:nick(i)?.name;
+const manned=i=>onl||mode=='train'?i==0:types[i]=='hmn',nick=i=>manned(i)&&NM.list.find(a=>a.id===NM.use[i])||null,tagOf=i=>N?i==N.me?mine.name:N.name:nick(i)?.name;
 function nameStats(w){if(N||mode!='vs')return;let any=false;for(const p of roster){const a=nick(p.i);if(!a)continue;any=true;const s=a.st,how=w.out?'d':p==w?'w':'l';s[how]++;s.kos+=p.kos||0;s.falls+=p.falls||0;s.sds+=p.sds||0;if(how=='w')s.best=Math.max(s.best,++s.run);else if(how=='l')s.run=0;a.used[p.t.name]=(a.used[p.t.name]||0)+1}if(any)saveNames()}
 const nopen=[false,false,false,false],npage=[0,0,0,0],NROWS=4;
-function pickName(n,id){for(let i=0;i<4;i++)if(id&&NM.use[i]===id)NM.use[i]=null;NM.use[n]=id;nopen[n]=false;saveNames();menu()}
+// draws whichever character screen is open
+const redraw=()=>{if(onl){online$='';lobby()}else menu()},myName=()=>nick(0)?.name||acct()?.name||'Player';
+function pickName(n,id){for(let i=0;i<4;i++)if(id&&NM.use[i]===id)NM.use[i]=null;NM.use[n]=id;nopen[n]=false;saveNames();redraw()}
 // the name box at the foot of a panel, and the list that opens above it
 function lvBox(box,n){const w=el('div','lvbox'+(cpuLv[n]?'':' zero'),'',box),b=(t,by,l)=>{const q=el('button','lvb',t,w);q.setAttribute('aria-label',l+' CPU level');q.onclick=()=>{setLv(n,cpuLv[n]+by);menu()}};b('\u2212',-1,'Lower');const m=el('div','lvm','',w);el('b','',lvName(cpuLv[n]),m);const p=el('div','pips','',m);for(let i=1;i<10;i++)el('i',i<=cpuLv[n]?'on':'','',p).style.setProperty('--h',i*40/3|0);b('+',1,'Raise')}
-function nameBox(box,n){const a=nick(n),wrap=el('div','nwrap','',box),bar=el('button','nbar','',wrap);el('i','p'+n,'P'+(n+1),bar);el('b','',a?a.name:'Player '+(n+1),bar);el('span','','\u25be',bar);bar.setAttribute('aria-expanded',nopen[n]);bar.setAttribute('aria-label','Name for player '+(n+1)+': '+(a?a.name:'none'));
-bar.onclick=()=>{nopen[n]=!nopen[n];const at=NM.list.findIndex(q=>q.id===NM.use[n]);npage[n]=Math.max(0,Math.floor(at/NROWS));menu()};if(!nopen[n])return;
+function nameBox(box,n){const a=nick(n),base=onl?acct()?.name||'Player':'Player '+(n+1),wrap=el('div','nwrap','',box),bar=el('button','nbar','',wrap);el('i','p'+n,onl?'You':'P'+(n+1),bar);el('b','',a?a.name:base,bar);el('span','','\u25be',bar);bar.setAttribute('aria-expanded',nopen[n]);bar.setAttribute('aria-label','Name for player '+(n+1)+': '+(a?a.name:'none'));
+bar.onclick=()=>{nopen[n]=!nopen[n];const at=NM.list.findIndex(q=>q.id===NM.use[n]);npage[n]=Math.max(0,Math.floor(at/NROWS));redraw()};if(!nopen[n])return;
 const L=el('div','nlist','',wrap),pages=Math.max(1,Math.ceil(NM.list.length/NROWS));npage[n]=Math.min(npage[n],pages-1);
-el('button','nnew','+ New name',L).onclick=()=>openNamer({n});const none=el('button','','Player '+(n+1),L);none.setAttribute('aria-pressed',!a);none.onclick=()=>pickName(n,null);
+el('button','nnew','+ New name',L).onclick=()=>openNamer({n});const none=el('button','',base,L);none.setAttribute('aria-pressed',!a);none.onclick=()=>pickName(n,null);
 for(const q of NM.list.slice(npage[n]*NROWS,npage[n]*NROWS+NROWS)){const by=[0,1,2,3].find(i=>i!=n&&manned(i)&&NM.use[i]===q.id),r=el('div','nrow','',L),b=el('button','',q.name,r);b.setAttribute('aria-pressed',q==a);if(by!=null){b.disabled=true;el('i','p'+by,'P'+(by+1),b)}b.onclick=()=>pickName(n,q.id);const e=el('button','nedit','Edit',r);e.setAttribute('aria-label','Controls and stats for '+q.name);e.onclick=()=>openNamer({n,a:q})}
-if(pages>1){const r=el('div','nrow npages','',L);for(const[t,d,w]of[['\u25b2',-1,'Previous names'],['\u25bc',1,'More names']]){const b=el('button','',t,r);b.setAttribute('aria-label',w);b.onclick=()=>{npage[n]=(npage[n]+d+pages)%pages;menu()}}}}
+if(pages>1){const r=el('div','nrow npages','',L);for(const[t,d,w]of[['\u25b2',-1,'Previous names'],['\u25bc',1,'More names']]){const b=el('button','',t,r);b.setAttribute('aria-label',w);b.onclick=()=>{npage[n]=(npage[n]+d+pages)%pages;redraw()}}}}
 // ---- name entry (a = null) and a name's own card (its record, controls, rename, delete). Works with a controller, a mouse or by typing
 let NE=null,upper=true;const RANDOM='Biscuit,Waffles,Turbo,Pickles,Comet,Noodle,Ziggy,Captain,Sprocket,Bandit,Maverick,Pudding,Thunder,Gizmo,Rocket,Nacho,Pixel,Dynamo,Jellybean,Meatball,Shadow,Tofu,Blizzard,Pancake'.split(',');
 function openNamer(o){NE={...o,edit:!o.a,sure:false};upper=true;$('namer').hidden=false;drawNamer()}
-function closeNamer(){NE=null;$('namer').hidden=true;$('namer').innerHTML='';if(!$('menu').hidden)menu()}
+function closeNamer(){NE=null;$('namer').hidden=true;$('namer').innerHTML='';if(onl||!$('menu').hidden)redraw()}
 function drawNamer(){const m=$('namer');m.innerHTML='';const d=el('div','','',m),a=NE.a;d.setAttribute('role','dialog');
 if(!NE.edit){d.setAttribute('aria-label',a.name);el('h2','',a.name,d);const fav=Object.entries(a.used).sort((x,y)=>y[1]-x[1])[0],s=a.st,own=Object.keys(a.kb).length||Object.keys(a.pads).length;el('p','',(fav?.[1]?'Most played: '+fav[0]+' ('+fav[1]+'). ':'')+(own?'Uses its own controls.':'Uses the standard controls.'),d);
 const t=el('div','astats nstats','',d);for(const[k,v]of[['Wins',s.w],['Losses',s.l],['Win rate',s.w+s.l?Math.round(s.w*100/(s.w+s.l))+'%':'-'],['KOs',s.kos],['Falls',s.falls],['Self-destructs',s.sds],['Win streak now',s.run],['Best win streak',s.best]]){el('span','',k,t);el('span','',''+v,t)}
@@ -3537,11 +3547,11 @@ const kb=el('div','nkeys','',d);for(const row of['1234567890','QWERTYUIOP','ASDF
 const r=el('div','nbtns','',d);el('button','',upper?'abc':'ABC',r).onclick=()=>{upper=!upper;const v=i.value;drawNamer();$('newname').value=v;$('newname').dispatchEvent(new Event('input'))};el('button','','Space',r).onclick=()=>put(' ');el('button','','Random',r).onclick=()=>{const l=RANDOM.filter(q=>!NM.list.some(z=>z.name==q));i.value=l[Math.random()*l.length|0]||'';upd()};el('button','','Erase',r).onclick=back;el('button','','Cancel',r).onclick=cancel;el('button','ndone','OK',r).onclick=ok;
 if(pads().length)el('p','osmall','B erases, Start confirms.',d);i.focus()}
 // typing always goes into the name, even after a click somewhere else
-addEventListener('keydown',e=>{const i=$('newname');if(!NE)return;if(i&&e.target!=i&&(e.key.length==1&&!e.ctrlKey&&!e.metaKey||e.key=='Backspace')){e.stopImmediatePropagation();i.focus()}else if(!i&&e.key=='Escape')closeNamer()},true);
+addEventListener('keydown',e=>{const i=$('newname');if(!NE)return;if(i&&e.target!=i&&(e.key.length==1&&!e.ctrlKey&&!e.metaKey||e.key=='Backspace')){e.stopImmediatePropagation();i.focus()}else if(!i&&e.key=='Escape'){e.stopImmediatePropagation();closeNamer()}},true);
 // ---- the Controls screen edits either everyone's standard controls (kFor = null) or one name's own
 let kFor=null;const kbOf=i=>kFor?.kb[i]||K[i];
-function openKeys(a){kFor=a;wait=pwait=null;$('title').hidden=$('menu').hidden=true;$('keys').hidden=false;keys()}
-function closeKeys(){sfx('back');stopKeys();pwait=null;kFor=null;$('keys').hidden=true;if(backTo)goBack();else if(title)$('title').hidden=false;else{screen();menu()}}
+function openKeys(a){kFor=a;wait=pwait=null;$('title').hidden=$('menu').hidden=$('online').hidden=true;$('keys').hidden=false;keys()}
+function closeKeys(){sfx('back');stopKeys();pwait=null;kFor=null;$('keys').hidden=true;if(backTo)goBack();else if(title)$('title').hidden=false;else{screen();redraw()}}
 function setPad(g,map){if(kFor){kFor.pads[padKind(g)]=map;saveNames()}else{padMap[g.id]=map;savePads()}}
 function whose(m){if(!NM.list.length)return;const r=el('div','row kwho','',m);el('b','','Controls for',r);for(const a of[null,...NM.list]){const b=el('button','',a?a.name:'No name',r);b.setAttribute('aria-pressed',a==kFor);b.onclick=()=>{kFor=a;stopKeys();pwait=null;keys()}}}
 // ---------- menu and button sounds. All original, made from sine waves and noise when the page starts. They never touch the fight ----------
