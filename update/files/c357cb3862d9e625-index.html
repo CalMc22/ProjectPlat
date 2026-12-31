@@ -1325,6 +1325,7 @@ if(p.m=='side'&&p.n>=m[0]&&p.n<=33&&p.n%2)fx(p.x-p.f*14,p.y-20,'#ff8a1f',3,2);
 if(p.m=='shine'&&p.aerial&&p.n==m[0])p.jumps=1;
 if(p.m=='shine'&&p.aerial&&p.n<15)p.vx*=.85;if(p.m=='up'){if(p.n<13){p.vx*=.8;p.vy=0}else if(p.n==13){p.air=true;p.y-=2;if(x)p.f=x;p.vy=-16;p.vx=x?x*5.5:p.f*1.8}else if(x)p.vx=Math.max(-5.5,Math.min(5.5,p.vx+x*.35))}
 if(p.m=='upH'){if(p.n<17){p.vx=p.vy=0}else if(p.n==17){p.vy=-10;p.vx=-p.f*3;p.upUsed=false;p.jumps=1;fx(p.x+p.f*20,p.y-34,'#ff8a1f',30,8)}}}
+const sideGrab=p=>p.air&&p.st=='attack'&&p.m=='side'&&[0,1,6].includes(TYPES.indexOf(p.t))&&p.n>=mv(p,'side')[0];
 function move(p){if(p.st=='spawn'||p.st=='dead'||p.st=='ledge'||p.st=='held'||p.st=='sun')return;const t=p.t;
 // shines hang in place for 8 frames, then gravity eases back to normal like in Melee
 let grav=1;{let stall=false;if(p.air&&p.st=='attack'&&p.m=='shine'){const q=mv(p,'shine');if((t==TYPES[0]||q[10]?.jc)&&p.n>=q[0]){if(p.n<q[0]+8){p.vx=p.vy=0;stall=true;grav=0;p.float=14;p.dheld=true}}}
@@ -1343,8 +1344,8 @@ if(p.air){if(p.vy+p.ky>=0)for(const[x,y,w]of floors)if(oy<=y&&p.y>=y&&p.x>=x&&p.
  // ledges only snap on the way down, never while rising (up special or air dodge from below)
  // like Smash, running or walking off never snaps to the ledge: only once you steer back to the stage, jump or recover
  if(p.off&&(p.vy<0||p.st=='helpless'||p.st=='hurt'||(p.x<480?p.in.r&&!p.in.l:p.in.l&&!p.in.r)))p.off=false;
- if(p.vy+p.ky>0&&(!p.lcd&&!p.off&&p.air&&p.vy>0&&['fall','helpless'].includes(p.st)||p.air&&p.st=='dodge'&&p.n>10||p.air&&p.st=='attack'&&p.m=='up'&&p.n>(p.t.o.up?.[10].fire?p.t.o.up[0]:14)))for(const[ex,f]of[[L,1],[R,-1]]){
-  if(!p.in.d&&(p.x-ex)*f<8&&Math.abs(p.x-ex)<40&&p.y>FY-4&&p.y<FY+88&&!P.some(q=>q!=p&&!q.out&&q.st=='ledge'&&q.f==f)){p.x=ex-f*14;p.y=FY+52;p.f=f;p.vx=p.vy=p.kx=p.ky=0;p.jumps=1;p.upUsed=p.sideUsed=false;p.wall=false;p.buf={};p.inv=30;set(p,'ledge')}}
+ if((p.vy+p.ky>0||sideGrab(p))&&(!p.lcd&&!p.off&&p.air&&p.vy>0&&['fall','helpless'].includes(p.st)||p.air&&p.st=='dodge'&&p.n>10||p.air&&p.st=='attack'&&p.m=='up'&&p.n>(p.t.o.up?.[10].fire?p.t.o.up[0]:14))||sideGrab(p))for(const[ex,f]of[[L,1],[R,-1]]){
+  if((!sideGrab(p)||p.f==f)&&!p.in.d&&(p.x-ex)*f<8&&Math.abs(p.x-ex)<40&&p.y>FY-4&&p.y<FY+88&&!P.some(q=>q!=p&&!q.out&&q.st=='ledge'&&q.f==f)){p.x=ex-f*14;p.y=FY+52;p.f=f;p.vx=p.vy=p.kx=p.ky=0;p.jumps=1;p.upUsed=p.sideUsed=false;p.wall=false;p.buf={};p.inv=30;set(p,'ledge')}}
 }else{
  // a grounded move never sinks through the floor (Blaze's diving down special aimed downward)
  if(p.y>oy&&p.st=='attack'){p.y=oy;p.vy=0}
@@ -1495,6 +1496,16 @@ if(p.item){const life=p.item;p.item=0;shot(p,{...at,d:7,boom:1,frag:1,life,k:'bo
 function pickUp(p){if(p.item||p.peel||p.t==BAG)return false;const s=shots.find(s=>s.k=='peel'&&s.age>8&&Math.abs(s.x-p.x)<54&&Math.abs(s.y-(p.y-24))<50);if(!s)return false;shots=shots.filter(q=>q!=s);p.peel=s.life;p.buf.a=0;fx(s.x,s.y-6,'#ffe36e',6,3);if(!p.air){p.f=Math.sign(s.x-p.x)||p.f;p.vx=0;set(p,'land',6)}return true}
 // a blast that hits everyone near it. Nova's own bomb only pops her up
 function blast(s){burst(s.x,s.y,s.hop?30:46,s.hop?'#4fd8ff':'#ff9a2e');fx(s.x,s.y,'#ffd25a',24,8);for(const o of P)if(o.st!='dead'&&touch({x:s.x,y:s.y,r:s.hop?32:46},o)){if(s.hop&&o==s.o){if(o.st=='attack'&&o.m=='shine'&&o.n>10||o.st=='fall'){o.air=true;o.y-=2;o.vy=-8.5;if(o.st!='fall')set(o,'fall')}continue}strike(s.o,o,s.d,...(s.kb||[70,50,60]),o.x<s.x?-1:1);if(o==s.o)o.by=null}}
+// a shot against the floors and platforms it met this frame. Returns 1 when it is gone, 2 when it explodes, otherwise 0 (it may rest, bounce or slide)
+function solid(s,ox,oy){const poof=()=>{if(s.frag)return 2;fx(s.x,s.y,'#ffffff',6,3);if(s.k&&s.k!='rang'&&s.k!='peel')burst(s.x,s.y,Math.min(30,s.r*1.2),s.k=='charge'||s.home?'#4fd8ff':s.k=='ice'?'#8fe0ff':'#ffb84a');return 1},soft=s.g||s.k=='rang';
+for(const[a,y,w,h]of[[L,FY,R-L,130],...PL.map(q=>[...q,11])]){const b=a+w,t=s.y==oy?1:Math.max(0,Math.min(1,((s.y>oy?y-s.r:y+h+s.r)-oy)/(s.y-oy))),cx=ox+(s.x-ox)*t;
+// down onto the top
+if(s.y>oy&&(oy+s.r<=y+.01&&s.y+s.r>=y&&cx>=a&&cx<=b||oy<=y&&s.y>=y&&s.x>=a&&s.x<=b)){if(!soft){s.y=y;return poof()}s.y=y-s.r;if(s.frag)return 2;if(s.trap){s.v=s.vy=0;s.fly=0}else s.vy=s.bounce?-5:0;return 0}
+// up into the underside
+if(s.y<oy&&(oy-s.r>=y+h-.01&&s.y-s.r<=y+h&&cx>=a&&cx<=b||oy>=y+h&&s.y<=y+h&&s.x>=a&&s.x<=b)){if(!soft){s.y=y+h;return poof()}s.y=y+h+s.r;if(s.frag)return 2;s.vy=s.g?Math.abs(s.vy)*.3:0;return 0}
+// into the side, or fired from inside it
+if(s.y>y+(s.g&&y==FY?20:1)&&s.y<y+h&&s.x>a&&s.x<b){const out=ox<=a?-1:ox>=b?1:0;if(out)s.x=out<0?a:b;if(s.frag||!out)return poof();if(s.trap){s.x+=out*s.r;s.v=0;return 0}if(s.k=='rang'&&s.age<=24){s.x+=out*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
+return 0}
 function step(){if(over)return;if(count&&--count>=40)return;if(score)score--;P.forEach(input);if(freeze){freeze--;return}
 const act=P.filter(p=>!(p.hl&&p.hl--));act.forEach(think);act.forEach(move);
 for(const p of P)if(p.carry){if(p.st=='attack'&&p.m=='side'&&p.n<=20)for(const o of p.carry){if(o.st=='hurt'){o.x+=(p.x+p.f*32-o.x)*.7;o.y+=(p.y-o.y)*.7;o.vx=o.vy=0}}else p.carry=null}
@@ -1508,10 +1519,10 @@ if(m[10]?.drag&&!o.inv&&o.st!='shield'){if(o.st=='hold')set(o.foe,'idle');if(o.s
 // Fire Wolf's final kick launches the way Scar is flying
 if(m[10]?.fire&&m[10].multi&&p.m=='up'&&p.fv){strike(p,o,m[3]*p.t.pow,Math.atan2(-p.fv[1],p.fv[0])*180/Math.PI,m[5],m[6],1);continue}
 strike(p,o,m[3]*(m[10]?.melee?1:p.t.pow),m[4],m[5],m[6],m[10]?.out||p.m=='ds'||p.m=='nair'?(o.x<p.x?-1:1):p.m=='bair'?-p.f:p.f,m[10]?.set)}
-shots=shots.filter(s=>{s.age++;const foes=P.filter(o=>o!=s.o);
+shots=shots.filter(s=>{s.age++;const OX=s.x,OY=s.y,foes=P.filter(o=>o!=s.o);
 if(s.k=='super'&&s.age>14)s.v=Math.sign(s.v)*Math.min(17,Math.abs(s.v)+1.1);if(s.k=='rang'){if(s.cd)s.cd--;if(s.age>12&&s.d==8)s.d=5;if(s.age>24){s.d=3;s.vy*=.85}}if(s.home&&foes[0])s.y+=Math.max(-2,Math.min(2,foes[0].y-30-s.y));
 if(s.ret&&s.age>24){s.v+=Math.sign(s.o.x-s.x)*.8;s.y+=(s.o.y-30-s.y)*.1;if(Math.abs(s.o.x-s.x)<20)return false}
-s.vy+=s.g;s.x+=s.v;s.y+=s.vy;if((s.k=='peel'||s.k=='bomb')&&s.vy>0)for(const[a,y,w]of PL)if(s.x>=a&&s.x<=a+w&&s.y+s.r>=y&&s.y+s.r-s.vy<=y+.01){s.y=y-s.r;if(s.frag){blast(s);return false}s.v=s.vy=0;s.fly=0;break}if(s.g&&s.x>L&&s.x<R&&s.y>FY-s.r&&s.y<FY+20){s.y=FY-s.r;if(s.trap){s.v=s.vy=0;s.fly=0}else{if(s.frag){blast(s);return false}s.vy=s.bounce?-5:0}}
+s.vy+=s.g;s.x+=s.v;s.y+=s.vy;{const w=solid(s,OX,OY);if(w){if(w==2)blast(s);return false}}if(s.g&&s.x>L&&s.x<R&&s.y>FY-s.r&&s.y<FY+20){s.y=FY-s.r;if(s.trap){s.v=s.vy=0;s.fly=0}else{if(s.frag){blast(s);return false}s.vy=s.bounce?-5:0}}
 let hit=null;for(const o of foes){const r=o.st=='attack'&&mv(o,o.m)[10]?.ref;if(r&&(r===1||o.n>=r[0]&&o.n<=r[1])&&!s.trap&&s.o!=o&&touch({x:s.x,y:s.y,r:34},o)){s.v*=-1.2;if(o.t==TYPES[0])s.d*=1.5;s.o=o;return true}
 if(!o.inv&&!(s.trap&&!s.fly&&(o.air||s.age<20))&&touch({x:s.x,y:s.y,r:s.r},o))hit=o}
 const end=--s.life<=0;
@@ -2924,7 +2935,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='24',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='26',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
