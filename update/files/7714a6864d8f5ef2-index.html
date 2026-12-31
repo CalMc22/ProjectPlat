@@ -207,7 +207,8 @@ const STAGES=[{name:'Skyledge',set:'castle',pl:[[260,300,130],[570,300,130],[415
 let PL=STAGES[0].pl;
 // the solid shape of each stage, right half: how far out from the middle, how far under the floor. Follows the drawn stage, without overhangs that would catch a rising fighter
 const HALF={0:[[[280,0],[274,37],[246,62],[190,133],[112,200],[40,243]],[[280,0],[274,37],[246,62],[226,105],[178,150],[100,210],[60,243]]],1:[[[280,0],[279,17],[243,62]]],2:[[[280,0],[277,30],[224,74],[196,122],[92,180],[14,220]]],practice:[[[280,0],[274,31],[0,150]]]};
-const HULLS={},hullOf=(st,k)=>{const id=st+'|'+k;if(HULLS[id])return HULLS[id];const[a,b=a]=HALF[st]||HALF.practice,raw=[...a.map(([x,y])=>[480+x,FY+y]),...b.slice().reverse().map(([x,y])=>[480-x,FY+y])],pts=[];
+const // a second solid shape below the first: Sunflat's stakes, straight down past the bottom of the screen
+PILLAR={1:[[[243,20],[243,3000]]]},HULLS={},hullsOf=(st,k)=>PILLAR[st]?[hullOf(st,k,PILLAR),hullOf(st,k)]:[hullOf(st,k)],hullOf=(st,k,T=HALF)=>{const id=st+'|'+k+(T==HALF?'':'|p');if(HULLS[id])return HULLS[id];const[a,b=a]=T[st]||T.practice,raw=[...a.map(([x,y])=>[480+x,FY+y]),...b.slice().reverse().map(([x,y])=>[480-x,FY+y])],pts=[];
 // a fighter is a tall diamond standing on its feet: the shape is grown by it once, then only the feet need checking
 for(const[x,y]of raw)for(const[dx,dy]of k?[[0,0],[13*k,27*k],[-13*k,27*k],[0,54*k]]:[[0,0]])pts.push([x+dx,y+dy]);
 pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const turn=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),half=v=>{const h=[];for(const p of v){while(h.length>1&&turn(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}h.pop();return h},hull=half(pts).concat(half(pts.slice().reverse()));
@@ -1274,7 +1275,6 @@ if(p.air){
  if(c.b){set(p,'shield');return true}
 }return false}
 const WALLJUMP=false;
-const TROLL=[6,.315];
 // walking speed: a quarter of the top at the slightest tilt, all of it with the stick right over. The top is 70% of running, or the fighter's own walk if that is faster
 const walkAt2=(t,q)=>{const w=t.walk||3;return q?Math.max(w,t.run*.7)*(.25+.75*(q-1)/7):w};
 function think(p){if(p.trl&&p.st!='land')p.trl=false;const c=p.in,x=dirx(c),t=p.t;p.n++;if(!p.air&&p.st=='idle')p.by=null;if(p.inv)p.inv--;if(p.tech)p.tech--;if(p.cool)p.cool--;if(p.drop)p.drop--;if(p.tko)p.tko--;if(p.late)p.late--;if(p.auto&&!(p.st=='dodge'||p.st=='land'||['idle','crouch'].includes(p.st)&&p.vx))p.auto=false;p.bAge=c.b?p.prev.b?Math.min(99,(p.bAge||0)+1):0:99;
@@ -1336,7 +1336,7 @@ case'attack':{const m=mv(p,p.m);
  if(o.shot&&p.n==(o.at||m[0])){const q=o.shot;shots.push({vy:0,g:0,life:70,...q,x:p.x+p.f*(q.trap?-10:26),y:p.y-32,v:p.f*q.v,o:p,age:0,hitn:[]})}
  if(o.jc&&p.n>3&&(use(p,'j')||use(p,'h'))){p.float=0;if(!p.air){p.short=false;set(p,'squat')}else if(p.jumps){p.jumps--;p.vy=-(t.dj||t.jv*.9)*DJ;set(p,'fall')}break}}
  if(p.n>=m[2]&&!(t==TYPES[5]&&p.m=='jabr')&&!(t.smash&&m[10].loop))set(p,(p.m=='up'||t==TYPES[5]&&/^side/.test(p.m)||t.smash&&m[10].help)&&p.air?'helpless':p.air?'fall':'idle',(t==TYPES[5]||t.smash)&&p.air&&m[10].ll||0);break}
-case'land':if(p.slide&&p.late&&x){p.late=0;p.auto=false;if(x*p.vx<=0)p.vx=x*WAVE*(p.vx?1.2:1)}friction(p.slide?.32:p.trl?TROLL[1]:.6);if(p.n>=p.lag){p.slide=p.trl=false;set(p,'idle')}break;
+case'land':if(p.slide&&p.late&&x){p.late=0;p.auto=false;if(x*p.vx<=0)p.vx=x*WAVE*(p.vx?1.2:1)}if(p.trl)p.vx=p.n<22?p.trl*(10.3-.3*p.n):0;else friction(p.slide?.32:.6);if(p.n>=p.lag){p.slide=p.trl=false;set(p,'idle')}break;
 case'shield':friction(.6);if(p.ss){p.ss--;break}p.sh-=.22;
  if(p.sh<=0){set(p,'stun',180);p.sh=30;break}
  if(p.buf.j>0||p.buf.h>0){p.short=p.buf.h>0;p.buf.j=p.buf.h=0;set(p,'squat')}
@@ -1345,7 +1345,7 @@ case'shield':friction(.6);if(p.ss){p.ss--;break}p.sh-=.22;
  else if(use(p,'l')||use(p,'r')){p.rd=x||p.f;set(p,'roll')}
  else if(!c.b)set(p,'land',7);break;
 case'spot':if(t.dg?p.n>1&&p.n<16:p.n<18)p.inv=1;if(p.n>=(t.dg?22:27))set(p,'idle');break;
-case'roll':p.vx=p.n<22?p.rd*7:0;if(t.dg?p.n>3&&p.n<20:p.n<20)p.inv=1;if(p.n>30){p.f=-p.rd;set(p,'idle')}break;
+case'roll':p.vx=p.n<22?p.rd*(p.led==3?5.667:7):0;if(t.dg?p.n>3&&p.n<20:p.n<20)p.inv=1;if(p.n>30){p.f=-p.rd;set(p,'idle')}break;
 case'grab':p.vx=t0sol(p)&&p.gk?p.f*(p.gk==1?Math.max(0,7-p.n*.45):-Math.max(0,3-p.n*.3)):0;{const Q=t0sol(p)&&SOLGRAB[p.gk],G=Q||t.grab,[gx,gr]=(Q?Q.slice(3):t.reachG||[38,34]).map(v=>v*bigOf(p)),o=P.find(o=>o!=p&&!o.inv&&!o.air&&Math.abs(o.x-p.x-p.f*gx)<gr&&Math.abs(o.y-p.y)<30*bigOf(p));
  if((G?p.n>=G[0]&&p.n<=G[1]:p.n==(p.t==TYPES[6]?6:7))&&!p.air&&o){p.foe=o;set(o,'held');set(p,'hold')}
  else if(p.n>=(G?G[2]:p.t==TYPES[6]?36:31))set(p,'idle')}break;
@@ -1395,7 +1395,7 @@ const floors=[[L,FY,R-L]].concat(p.drop||(p.in.d&&p.air&&p.st!='hurt'&&p.st!='do
 if(p.air){if(p.vy+p.ky>=0)for(const[x,y,w]of floors)if(oy<=y&&p.y>=y&&p.x>=x&&p.x<=x+w){land(p,y);break}
  if(p.air&&p.vy+p.ky>=0&&p.y>FY&&p.y<=FY+4&&p.x>=L&&p.x<=R)land(p,FY);
  // against the stage: only the part of the step that goes into it is lost, so fighters slide along its sides and underside
- if(p.air&&!(t==TYPES[9]&&p.st=='attack'&&p.m=='upR')){const e=meets(hullOf(stage,t.sc||1),ox,oy,p.x,p.y);if(e){const[a,b,c]=e,d=a*p.x+b*p.y-c,steep=a>.8||a<-.8,sx=p.x-ox,sy=p.y-oy;
+ if(p.air&&!(t==TYPES[9]&&p.st=='attack'&&p.m=='upR'))for(const H of hullsOf(stage,t.sc||1)){const e=meets(H,ox,oy,p.x,p.y);if(e){const[a,b,c]=e,d=a*p.x+b*p.y-c,steep=a>.8||a<-.8,sx=p.x-ox,sy=p.y-oy;
   // beside a wall only sideways movement is lost, so jumps keep their height; under a slope the step follows it
   if(steep)p.x-=d/a;else{p.x-=a*d;p.y-=b*d;const keep=p.st=='dodge'||p.st=='attack'&&/^(up|side|shine)/.test(p.m),v=a*p.vx+b*p.vy,k=a*p.kx+b*p.ky;if(v<0&&!keep){p.vx-=a*v;p.vy-=b*v}if(k<0){p.kx-=a*k;p.ky-=b*k}}
   // an up special that is still rising rides the slope upward (or a flat underside out to the nearer edge) with most of its speed, whichever way it was aimed
@@ -1419,7 +1419,7 @@ const t0sol=p=>p.t==TYPES[9];const t0smash=p=>p.st=='attack'&&(!!p.t.smash||p.t=
 function onFloor(at,y,x){const f=[[L,FY,R-L],...PL].find(([a,h,w])=>Math.abs(y-h)<3&&at>=a&&at<=a+w);return f?Math.max(f[0],Math.min(f[0]+f[2],x)):x}
 function land(p,y){p.rar=0;p.low=false;p.off=false;if(firing(p)){p.y=y;p.air=false;p.vy=0;return}p.y=y;p.air=false;p.jumps=1;p.upUsed=p.sideUsed=false;p.ledges=0;p.wall=false;if(t0smash(p)){p.vy=0;p.ky=0;smashLand(p);return}
 if(p.st=='hurt'){const tumble=p.lag>25;
- if(tumble&&p.tech&&!p.notech){p.kx=p.ky=p.vy=0;p.vx=dirx(p.in)*TROLL[0];p.trl=!!p.vx;p.inv=22;set(p,'land',22)}
+ if(tumble&&p.tech&&!p.notech){p.kx=p.ky=p.vy=0;p.trl=dirx(p.in);p.vx=p.trl*10;p.inv=22;set(p,'land',22)}
  else if(tumble&&Math.hypot(p.kx,p.ky)>6){p.ky*=-.8;p.air=true;p.y-=2;p.vy=0}
  else{p.ky=p.vy=0}return}
 p.vy=0;p.ky=0;
@@ -1570,7 +1570,7 @@ if(y!=FY)continue;
 if(h&&s.y<oy&&(oy-s.r>=y+h-.01&&s.y-s.r<=y+h&&cx>=a&&cx<=b||oy>=y+h&&s.y<=y+h&&s.x>=a&&s.x<=b)){if(!soft){s.y=y+h;return poof()}s.y=y+h+s.r;if(s.frag)return 2;s.vy=s.g?Math.abs(s.vy)*.3:0;return 0}
 // into the side, or fired from inside it
 if(s.y>y+(s.g&&y==FY?20:1)&&s.y<y+h&&s.x>a&&s.x<b){const out=ox<=a?-1:ox>=b?1:0;if(out)s.x=out<0?a:b;if(s.frag||!out)return poof();if(s.trap){s.x+=out*s.r;s.v=0;return 0}if(s.k=='rang'&&s.age<=24){s.x+=out*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
-if(s.y>FY+(s.g?20:1)){const e=meets(hullOf(stage,0),ox,oy,s.x,s.y);if(e){const[a,b,c]=e,d=a*s.x+b*s.y-c;s.x-=a*d;s.y-=b*d;if(s.frag)return poof();if(s.trap){s.x+=a*s.r;s.y+=b*s.r;s.v=0;if(b>0)s.vy=Math.max(s.vy,0);return 0}if(s.k=='rang'&&s.age<=24){s.x+=a*s.r;s.y+=b*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
+if(s.y>FY+(s.g?20:1))for(const H of hullsOf(stage,0)){const e=meets(H,ox,oy,s.x,s.y);if(e){const[a,b,c]=e,d=a*s.x+b*s.y-c;s.x-=a*d;s.y-=b*d;if(s.frag)return poof();if(s.trap){s.x+=a*s.r;s.y+=b*s.r;s.v=0;if(b>0)s.vy=Math.max(s.vy,0);return 0}if(s.k=='rang'&&s.age<=24){s.x+=a*s.r;s.y+=b*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
 return 0}
 function step(){if(over)return;if(count&&--count>=40)return;if(score)score--;P.forEach(input);if(freeze){freeze--;return}
 const act=P.filter(p=>!(p.hl&&p.hl--));act.forEach(think);act.forEach(move);
@@ -3351,7 +3351,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='39',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='41',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0)|(c.q||0)<<16;
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>16)c.q=n>>16;if(n>>12&15){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
