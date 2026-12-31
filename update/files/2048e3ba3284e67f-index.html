@@ -995,13 +995,14 @@ const stick={l:['a0-','b14'],r:['a0+','b15'],u:['a1-','b12'],d:['a1+','b13']};
 const LAYOUT={xbox:{...stick,j:['b2','b3'],h:['b4'],a:['b0'],s:['b1'],t:[],b:['b6','b7'],g:['b5'],cl:['a2-'],cr:['a2+'],cu:['a3-'],cd:['a3+']},
 gc:{...stick,j:['b0','b3'],h:[],a:['b1'],s:['b2'],t:[],b:['b4','b5'],g:['b7'],cl:['a5-'],cr:['a5+'],cu:['a2-'],cd:['a2+']}};
 let padMap={},pwait=null,eat=false;try{padMap=JSON.parse(localStorage.getItem('pads2'))||{}}catch(e){}
+const keysIn=s=>s?s.split(' '):[],keyDown=s=>!!s&&s.split(' ').some(k=>held[k]),hasKey=(m,c)=>Object.values(m).some(s=>keysIn(s).includes(c));
 const pads=()=>{try{const l=[...navigator.getGamepads()].filter(Boolean);wake(l);return l}catch(e){return[]}};
 const mapOf=(g,a)=>a?.pads[padKind(g)]||padMap[g.id]||LAYOUT[g.mapping!='standard'&&/gamecube|mayflash|wii ?u|0337/i.test(g.id)?'gc':'xbox'];
 const amount=(g,id)=>id[0]=='b'?(g.buttons[id.slice(1)]?.pressed||g.buttons[id.slice(1)]?.value>.2?1:0):(g.axes[id.slice(1,-1)]||0)*(id.at(-1)=='+'?1:-1);
 for(let i=0;i<2;i++)K.push(Object.fromEntries(Object.keys(K[0]).map(a=>[a,''])));
 const held={};let show=false,P,shots,over,freeze,mode='vs',playing=false,sel=[0,1,2,3],pals=[0,0,0,0],types=['hmn','cpu','off','off'],stage=0,parts=[],shake=0,tick=0,combo=0,comboD=0,paused=false,adv=false,dummy='stand';
 function fx(x,y,col,n,v){if(N&&!once([x/24|0,y/24|0,n].join()))return;for(let i=0;i<n;i++){const a=Math.random()*7,q=v*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,col,life:14+Math.random()*12})}}
-onkeydown=e=>{if([0,1,2,3].some(i=>Object.values(nick(i)?.kb[i]||K[i]).includes(e.code)))e.preventDefault();held[e.code]=1};
+onkeydown=e=>{if([0,1,2,3].some(i=>hasKey(nick(i)?.kb[i]||K[i],e.code)))e.preventDefault();held[e.code]=1};
 onkeyup=e=>held[e.code]=0;onblur=()=>{for(const k in held)held[k]=0};
 function fighter(i){return{i,t:prac&&i?BAG:TYPES[sel[i]],pose:null,x:[340,620,430,530][i],y:FY,vx:0,vy:0,kx:0,ky:0,f:i%2?-1:1,st:'idle',n:0,pct:0,stock:4,sh:60,air:false,jumps:1,inv:0,lag:0,hit:false,tech:0,buf:{},in:{},prev:{},cool:0,upUsed:false,drop:0,ledges:0,gp:0,item:0,peel:0,chg:0,rx:0,ry:0,lx:0,tx:0,tn:0,tm:0,bh:0,brev:0,wall:false,lcd:0,gk:0,led:0}}
 let roster=[],endT=0,count=0,score=0,scored=[];const SPY=130;
@@ -1013,7 +1014,7 @@ el('span','','KOs: '+(p.kos||0),c);el('span','','Falls: '+(p.falls||0),c);el('sp
 const b=el('div','row','',m),add=(id,t,f)=>{const e=el('button','',t,b);e.id=id;e.onclick=f;return e};
 if(N)return netButtons(add);add('rematch','Rematch',()=>{playing=true;reset();screen()});add('tocss','Character select',()=>{reset();screen();step2=false;menu()});add('tomain','Main menu',()=>$('back').click())}
 function reset(){PL=STAGES[stage].pl;P=[0,1,2,3].filter(i=>mode=='train'?i<=T.dums:types[i]!='off').map(fighter);shots=[];parts=[];over='';freeze=combo=comboD=endT=0;paused=false;puffs=[];booms=[];count=mode=='train'?0:160;score=0;if(mode!='train')P.forEach(q=>Object.assign(q,{st:'spawn',n:20,y:SPY,first:true}));roster=P.slice();tm=false;best=0;$('train').hidden=true;if(mode=='train')P.slice(1).forEach(q=>q.pct=T.pct)}
-function read(p){const own=nick(p.i),k=own?.kb[p.i]||K[p.i],g=pads()[p.i],c={};for(const a in k)c[a]=!!held[k[a]];
+function read(p){const own=nick(p.i),k=own?.kb[p.i]||K[p.i],g=pads()[p.i],c={};for(const a in k)c[a]=keyDown(k[a]);
 if(g){const m=mapOf(g,own),v=a=>Math.max(0,...(m[a]||[]).map(id=>amount(g,id)));
 for(const a in m)if(v(a)>(a[0]=='c'?.6:a=='u'||a=='d'?.55:.3))c[a]=true;
 const x=Math.max(v('l'),v('r'));if(x>.3&&x<.7)c.w=true;
@@ -2303,25 +2304,35 @@ const NAMES={l:'Left',r:'Right',u:'Up',d:'Down / fast fall',j:'Jump',h:'Short ho
 const DEF=K.map(k=>({...k}));let wait=null;
 try{const v=JSON.parse(localStorage.getItem('keys'));if(v)v.forEach((k,i)=>Object.assign(K[i],k))}catch(e){}
 const save=()=>{try{localStorage.setItem('keys',JSON.stringify(K))}catch(e){}};
+const labels=s=>keysIn(s).map(label).join(', ')||'Not set',MORE=500;
 const label=c=>c?c.replace(/^Key|^Digit/,'').replace('Numpad','Num ').replace('Arrow','Arrow '):'Not set';
 function keys(){const m=$('keys');m.innerHTML='';const top=el('div','bar','',m);
 el('button','','Back',top).onclick=closeKeys;el('h2','',kFor?'Controls: '+kFor.name:'Controls',top);
-el('button','','Reset to default',top).onclick=()=>{if(kFor){kFor.kb={};kFor.pads={};saveNames()}else{DEF.forEach((k,i)=>Object.assign(K[i],k));save()}wait=null;keys()};whose(m);if(kFor)el('p','','These belong to '+kFor.name+' and are used whenever a player picks that name. Keyboard keys are saved for each player spot, because players share one keyboard.',m);
+el('button','','Reset to default',top).onclick=()=>{if(kFor){kFor.kb={};kFor.pads={};saveNames()}else{DEF.forEach((k,i)=>Object.assign(K[i],k));save()}stopKeys();pwait=null;keys()};whose(m);if(kFor)el('p','','These belong to '+kFor.name+' and are used whenever a player picks that name. Keyboard keys are saved for each player spot, because players share one keyboard.',m);
 const g=el('div','binds','',m);['Action','P1','P2','P3','P4'].forEach(t=>el('strong','',t,g));
-for(const a in NAMES){el('span','',NAMES[a],g);[0,1,2,3].forEach(i=>{const on=wait&&wait[0]==i&&wait[1]==a;el('button','',on?'Press a key':label(kbOf(i)[a]),g).onclick=()=>{wait=[i,a];keys()}})}
-el('p','','Click a binding, then press the new key. Esc cancels. A key already in use swaps places. Wavedash: press jump and shield together with left, right, down or a down-diagonal. Press shield just before landing to tech. Hold a direction when hit to DI. Reverse aerial rush: run, flick back and jump, then press forward and attack. Controller changes apply to that controller type.',m);padUI(m)}
+for(const a in NAMES){el('span','',NAMES[a],g);[0,1,2,3].forEach(i=>{const on=wait&&wait[0]==i&&wait[1]==a;el('button','',on?(wait.got.length?labels(kbOf(i)[a])+' + ...':'Press keys'):labels(kbOf(i)[a]),g).onclick=()=>{stopKeys();pwait=null;wait=Object.assign([i,a],{got:[],spare:keysIn(kbOf(i)[a])});keys()}})}
+el('p','','Click a binding, then press the new key or button. Press more right after it to give one action several, and wait a moment (or press the same one again) to finish. Esc cancels. A key or button already in use moves to its new action. Wavedash: press jump and shield together with left, right, down or a down-diagonal. Press shield just before landing to tech. Hold a direction when hit to DI. Reverse aerial rush: run, flick back and jump, then press forward and attack. Controller changes apply to that controller type.',m);padUI(m)}
 const PN={...NAMES,cl:'C-stick left',cr:'C-stick right',cu:'C-stick up',cd:'C-stick down'};delete PN.w;
 const savePads=()=>{try{localStorage.setItem('pads2',JSON.stringify(padMap))}catch(e){}};
 function padUI(m){const list=pads();if(!list.length){el('p','','No controller detected. Plug one in and press any button on it.',m);return}
 list.slice(0,4).forEach((g,i)=>{el('h2','','Player '+(i+1)+' controller',m);el('p','',g.id,m);const row=el('div','row','',m);
 [['xbox','Use Xbox layout'],['gc','Use GameCube layout']].forEach(([k,n])=>el('button','',n,row).onclick=()=>{setPad(g,LAYOUT[k]);keys()});
-const grid=el('div','binds pad','',m);for(const a in PN){el('span','',PN[a],grid);const on=pwait&&pwait.id==g.id&&pwait.a==a;
-el('button','',on?'Press or tilt':(mapOf(g,kFor)[a]||[]).map(x=>x[0]=='b'?'Button '+x.slice(1):'Axis '+x.slice(1)).join(', ')||'Not set',grid).onclick=()=>{wait=null;eat=true;pwait={id:g.id,a,base:g.axes.slice()};keys();listen()}}})}
-function listen(){if(!pwait||$('keys').hidden){pwait=null;return}const g=pads().find(q=>q.id==pwait.id);
-if(g&&!pwait.armed)pwait.armed=!g.buttons.some(b=>b.pressed);else if(g){let hit=g.buttons.findIndex(b=>b.pressed),id=hit<0?null:'b'+hit;
-if(!id){const n=g.axes.findIndex((v,i)=>Math.abs(v)>.6&&Math.abs(v-pwait.base[i])>.6);if(n>=0)id='a'+n+(g.axes[n]>0?'+':'-')}
-if(id){setPad(g,{...mapOf(g,kFor),[pwait.a]:[id]});pwait=null;sfx('ok');keys();return}}
-requestAnimationFrame(listen)}
+const grid=el('div','binds pad','',m);for(const a in PN){el('span','',PN[a],grid);const on=pwait&&pwait.ix==g.index&&pwait.a==a,has=(mapOf(g,kFor)[a]||[]).map(x=>x[0]=='b'?'Button '+x.slice(1):'Axis '+x.slice(1)).join(', ')||'Not set';
+el('button','',on?(pwait.got.length?has+' + ...':'Press or tilt'):has,grid).onclick=()=>{stopKeys();const run=pwait;eat=true;pwait={ix:g.index,a,base:g.axes.slice(),got:[],was:[],t:0};keys();if(!run)listen()}}})}
+// takes every button pressed, one stick direction at a time, until nothing new comes for a moment or one of them is pressed again
+function listen(){if(!pwait||$('keys').hidden){pwait=null;return}const p=pwait,g=pads().find(q=>q.index==p.ix),done=()=>{pwait=null;sfx('ok');keys()};
+if(!g)return done();const down=g.buttons.flatMap((b,i)=>b.pressed?['b'+i]:[]),off=g.axes.map((v,i)=>Math.abs(v-p.base[i])),now=performance.now();
+if(!p.armed)p.armed=!down.length;else{let add=down.filter(x=>!p.was.includes(x));
+if(p.tilt){add=[];if(off.every(v=>v<.35))p.tilt=0}else if(!down.length){const n=off.indexOf(Math.max(...off));if(off[n]>.6&&Math.abs(g.axes[n])>.6){add=['a'+n+(g.axes[n]>0?'+':'-')];p.tilt=1}}
+if(add.some(x=>p.got.includes(x)))return done();
+if(add.length){p.got.push(...add);const m={...mapOf(g,kFor)};p.spare=p.spare||(m[p.a]||[]).slice();for(const x in m)if(x!=p.a&&m[x].some(q=>add.includes(q))){m[x]=m[x].filter(q=>!add.includes(q));if(!m[x].length){const n=p.spare.findIndex(q=>!p.got.includes(q));if(n>=0)m[x].push(p.spare.splice(n,1)[0])}}m[p.a]=p.got.slice();setPad(g,m);sfx('move');keys()}
+if(down.length||p.tilt||!p.got.length)p.t=now;else if(now-p.t>MORE)return done()}
+p.was=down;requestAnimationFrame(listen)}
+// the same for keyboard keys. A key taken from an action that has no other gets one of the keys this action had
+let keyT=0;function stopKeys(){clearTimeout(keyT);wait=null}
+function takeKey(c){const[i,a]=wait,old=wait.spare,maps=kFor?[{...kbOf(i)}]:K,mine=kFor?maps[0]:K[i],end=()=>{stopKeys();sfx('ok');keys()};if(wait.got.includes(c))return end();wait.got.push(c);
+for(const m of maps)for(const x in m)if((m!=mine||x!=a)&&keysIn(m[x]).includes(c)){const left=keysIn(m[x]).filter(k=>k!=c);if(!left.length){const n=old.findIndex(k=>!wait.got.includes(k));if(n>=0)left.push(old.splice(n,1)[0])}m[x]=left.join(' ')}
+mine[a]=wait.got.join(' ');if(kFor){kFor.kb[i]=mine;saveNames()}else save();sfx('move');keys();clearTimeout(keyT);keyT=setTimeout(()=>{if(wait)end()},MORE)}
 let tx=0,ty=0;
 function tilt(){let x=0,y=0;if(!playing&&!pwait)for(const g of pads()){const m=mapOf(g),v=a=>Math.max(0,...(m[a]||[]).map(id=>amount(g,id)));const h=v('cr')-v('cl'),w=v('cd')-v('cu');if(Math.abs(h)>.25)x=h;if(Math.abs(w)>.25)y=w}
 tx+=(x-tx)*.12;ty+=(y-ty)*.12;const moving=Math.abs(tx)+Math.abs(ty)>.005;
@@ -2346,8 +2357,8 @@ let curT=0,padDown=false;function cursors(now0){const list=pads(),down=list.some
 // a hand leaves with its controller
 for(let i=list.length;i<hands.length;i++)if(i>=n||hands[i].pad){hands[i].on=hands[i].pad=hands[i].moved=false;hands[i].hold=null;hands[i].e.hidden=true}
 for(let i=0;i<Math.min(4,n);i++){let h=hands[i];if(!h){const e=el('div','hand','',document.body);e.innerHTML='<svg viewBox="0 0 40 48"><path d="M14 2c2.500 0 4 1.800 4 4v13l1-.5c2-.9 4 .2 4.500 2 1.800-1 4 0 4.500 2 2-.7 4 .7 4 3v9c0 7-4 11.500-11 11.500h-3c-4 0-6.500-1.500-8.500-5L4.500 32c-1.200-2 .8-4.800 3.300-3.600L10 30V6c0-2.200 1.500-4 4-4z" fill="#fff" stroke="#141233" stroke-width="2.500" stroke-linejoin="round"/></svg>';e.hidden=true;el('b','p'+i,'P'+(i+1),e);h=hands[i]={e,x:innerWidth*(.3+i*.13),y:innerHeight*.6,on:false,prev:{},hold:null}}
-const g=list[i],m=g&&mapOf(g),v=a=>Math.max(g?Math.max(0,...(m[a]||[]).map(id=>push(g,id))):0,!i&&held[K[0][a]]?1:0);
-let dx=v('r')-v('l'),dy=v('d')-v('u');const mag=Math.hypot(dx,dy),gain=mag>.2?Math.pow(Math.min(1,(mag-.2)/.75),1.4)/mag:0;dx*=gain;dy*=gain;const raw=n=>!!g&&(g.buttons[n]?.pressed||g.buttons[n]?.value>.5),std=g?.mapping=='standard',tl=std&&GCPAD.test(g.id)?6:4,key=a=>!i&&!!held[K[0][a]],now={a:key('a')||(std?raw(0):v('a')>.5),s:key('s')||(std?raw(1)||raw(2):v('s')>.5),go:raw(9),dyeL:raw(tl),dyeR:raw(tl+1)},prev=h.prev,hit=k=>now[k]&&!prev[k];h.prev=now;
+const g=list[i],m=g&&mapOf(g),v=a=>Math.max(g?Math.max(0,...(m[a]||[]).map(id=>push(g,id))):0,!i&&keyDown(K[0][a])?1:0);
+let dx=v('r')-v('l'),dy=v('d')-v('u');const mag=Math.hypot(dx,dy),gain=mag>.2?Math.pow(Math.min(1,(mag-.2)/.75),1.4)/mag:0;dx*=gain;dy*=gain;const raw=n=>!!g&&(g.buttons[n]?.pressed||g.buttons[n]?.value>.5),std=g?.mapping=='standard',tl=std&&GCPAD.test(g.id)?6:4,key=a=>!i&&keyDown(K[0][a]),now={a:key('a')||(std?raw(0):v('a')>.5),s:key('s')||(std?raw(1)||raw(2):v('s')>.5),go:raw(9),dyeL:raw(tl),dyeR:raw(tl+1)},prev=h.prev,hit=k=>now[k]&&!prev[k];h.prev=now;
 if(dx||dy)h.moved=true;if(dx||dy||now.a||now.s||now.go||now.dyeL||now.dyeR){h.on=true;if(g)h.pad=true;if(!playing||tm)usePad()}const show=(!playing||tm)&&!pwait&&!wait&&h.on;h.e.hidden=!show;if(!show)continue;
 // same speed at any refresh rate, and across the screen in the same time at any size
 const fast=Math.max(620,Math.min(1500,innerWidth*.6))*dt;h.x=Math.max(0,Math.min(innerWidth-4,h.x+dx*fast));h.y=Math.max(0,Math.min(innerHeight-4,h.y+dy*fast));if(dy&&(h.y<20||h.y>innerHeight-24))scrollBy(0,dy*600*dt);
@@ -2367,7 +2378,7 @@ requestAnimationFrame(cursors);
 addEventListener('gamepadconnected',()=>{if(!$('keys').hidden)keys()});
 addEventListener('keydown',e=>{if($('keys').hidden)return;e.preventDefault();e.stopImmediatePropagation();
 if(!wait){if(pwait){pwait=null;keys();return}if(e.code=='Escape')closeKeys();return}
-if(e.code!='Escape'){const[i,a]=wait,old=kbOf(i)[a];if(kFor){const m={...kbOf(i)};for(const x in m)if(m[x]==e.code)m[x]=old;m[a]=e.code;kFor.kb[i]=m;saveNames();wait=null;keys();return}K.forEach(k=>{for(const x in k)if(k[x]==e.code)k[x]=old});K[i][a]=e.code;save()}wait=null;sfx('ok');keys()},true);
+if(e.repeat)return;if(e.code=='Escape'){const n=wait.got.length;stopKeys();sfx(n?'ok':'back');keys()}else takeKey(e.code)},true);
 const fsLabel=()=>$('fs').textContent=document.fullscreenEnabled||document.fullscreenElement?'Full screen: '+(document.fullscreenElement?'on':'off'):'Full screen is blocked in this window. Open the game in a browser tab.';
 $('fs').onclick=()=>{wantFull=!document.fullscreenElement;if(wantFull)goFull();else document.exitFullscreen()};
 addEventListener('fullscreenchange',()=>{owed=false;asking=0;document.querySelector('.fnote')?.remove();fsLabel()});fsLabel();
@@ -2409,7 +2420,7 @@ const top=el('div','bar','',m);el('button','','Back',top).onclick=closeHow;el('h
 const row=el('div','htabs','',m);[...Object.keys(HOWTO),'Controls'].forEach(t=>{const b=el('button','',t,row);b.setAttribute('aria-pressed',t==howTab);b.onclick=()=>howto(t)});
 if(howTab!='Controls'){const g=el('div','hlist','',m);HOWTO[howTab].forEach(([a,b])=>{const c=el('div','','',g);el('strong','',a,c);el('span','',b,c)});return}
 const kind=(map,k)=>a=>a=='w'?'Light tilt':'lrud'.includes(a)?'Left stick':[...(map[a]||[]).map(x=>x[0]=='b'?k&&BTN[k][x.slice(1)]||'Button '+x.slice(1):'Stick'),...(a=='t'?[k=='xbox'?'Right stick':'C-stick']:[])].join(', ')||'Not set';
-const g0=pads()[0],std=g0?.mapping=='standard',k0=g0&&(std?GCPAD.test(g0.id)?'':'xbox':GCPAD.test(g0.id)?'gc':''),key=n=>a=>label(K[n][a]).replace(/^(Shift|Control|Alt)(Left|Right)$/,'$2 $1').replace('Decimal','.'),cols=[['Player 1 keys',key(0)],['Player 2 keys',key(1)],...(g0?[['Your controller',kind(mapOf(g0),k0)]]:[['Xbox',kind(LAYOUT.xbox,'xbox')],['GameCube',kind(LAYOUT.gc,'gc')]])];
+const g0=pads()[0],std=g0?.mapping=='standard',k0=g0&&(std?GCPAD.test(g0.id)?'':'xbox':GCPAD.test(g0.id)?'gc':''),key=n=>a=>keysIn(K[n][a]).map(k=>label(k).replace(/^(Shift|Control|Alt)(Left|Right)$/,'$2 $1').replace('Decimal','.')).join(' or ')||'Not set',cols=[['Player 1 keys',key(0)],['Player 2 keys',key(1)],...(g0?[['Your controller',kind(mapOf(g0),k0)]]:[['Xbox',kind(LAYOUT.xbox,'xbox')],['GameCube',kind(LAYOUT.gc,'gc')]])];
 const g=el('div','hkeys','',m);g.style.gridTemplateColumns='1.3fr'+' 1fr'.repeat(cols.length);['Action',...cols.map(c=>c[0])].forEach(t=>el('strong','',t,g));
 for(const a in NAMES){el('b','',NAMES[a],g);cols.forEach(c=>el('span','',c[1](a),g))}
 el('p','','A name picked on character select can have its own buttons.',m);el('button','hgo','Change controls',m).onclick=()=>{m.hidden=true;backTo='howto';openKeys(null)}}
@@ -2539,7 +2550,7 @@ function trainStep(){best=Math.max(best,combo);for(const q of P.slice(1)){if(T.l
 let wasIn=false;const openMenu=i=>{if(over&&!tm&&mode!='train')return;tmenu(!tm,i);const h=hands[i],b=$('train').querySelector('button');if(tm&&h&&b){const m=$('train');h.x=innerWidth-m.offsetWidth*.25;h.y=(innerHeight-m.offsetHeight)/2+b.offsetTop+b.offsetHeight*.6;h.on=true}};
 function padTrain(){const now={};pads().forEach((g,i)=>{for(const n of[8,9])if(g.buttons[n]?.pressed)now[i+'/'+n]=1});const was=padHeld,inside=wasIn;padHeld=now;wasIn=playing;if(!playing||!inside)return;
 for(let i=0;i<4;i++){if(now[i+'/9']&&!was[i+'/9']){openMenu(i);return}if(mode=='train'&&now[i+'/8']&&!was[i+'/8']){reset();tmenu(false);return}}}
-const keyTaken=c=>[0,1,2,3].some(i=>(mode=='train'?!i:types[i]=='hmn')&&Object.values(nick(i)?.kb[i]||K[i]).includes(c));
+const keyTaken=c=>[0,1,2,3].some(i=>(mode=='train'?!i:types[i]=='hmn')&&hasKey(nick(i)?.kb[i]||K[i],c));
 addEventListener('keydown',e=>{if(!playing||e.repeat&&e.code!='ArrowDown'&&e.code!='ArrowUp')return;const list=[...$('train').querySelectorAll('button')],on=list.indexOf(document.activeElement);
 if(tm&&(e.code=='ArrowDown'||e.code=='ArrowUp')){e.preventDefault();list[(on+(e.code=='ArrowDown'?1:on<0?0:-1)+list.length)%list.length].focus();sfx('move');return}
 if(tm&&e.code=='Enter'&&on>=0)return;
@@ -2756,9 +2767,9 @@ addEventListener('keydown',e=>{const i=$('newname');if(!NE)return;if(i&&e.target
 // ---- the Controls screen edits either everyone's standard controls (kFor = null) or one name's own
 let kFor=null;const kbOf=i=>kFor?.kb[i]||K[i];
 function openKeys(a){kFor=a;wait=pwait=null;$('title').hidden=$('menu').hidden=true;$('keys').hidden=false;keys()}
-function closeKeys(){sfx('back');wait=pwait=null;kFor=null;$('keys').hidden=true;if(backTo)goBack();else if(title)$('title').hidden=false;else{screen();menu()}}
+function closeKeys(){sfx('back');stopKeys();pwait=null;kFor=null;$('keys').hidden=true;if(backTo)goBack();else if(title)$('title').hidden=false;else{screen();menu()}}
 function setPad(g,map){if(kFor){kFor.pads[padKind(g)]=map;saveNames()}else{padMap[g.id]=map;savePads()}}
-function whose(m){if(!NM.list.length)return;const r=el('div','row kwho','',m);el('b','','Controls for',r);for(const a of[null,...NM.list]){const b=el('button','',a?a.name:'No name',r);b.setAttribute('aria-pressed',a==kFor);b.onclick=()=>{kFor=a;wait=pwait=null;keys()}}}
+function whose(m){if(!NM.list.length)return;const r=el('div','row kwho','',m);el('b','','Controls for',r);for(const a of[null,...NM.list]){const b=el('button','',a?a.name:'No name',r);b.setAttribute('aria-pressed',a==kFor);b.onclick=()=>{kFor=a;stopKeys();pwait=null;keys()}}}
 // ---------- menu and button sounds. All original, made from sine waves and noise when the page starts. They never touch the fight ----------
 // each part: s start (s), f pitch or [from,to], d fade length, v loudness, a attack, m metal amount, z = filtered noise [from Hz, to Hz]
 const SFX={
