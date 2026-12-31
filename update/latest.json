@@ -1,11 +1,11 @@
 {
- "build": 64,
+ "build": 65,
  "version": "1.0.0",
  "shell": 1,
  "files": {
   "index.html": {
-   "sha256": "733180112099262b5fc6917f37c621fc7e859b118e045112e0cce5de93e08f99",
-   "size": 10654541
+   "sha256": "8bfebaf7cc39fa6960974692382326e76f8e9c06220c4694f11b42f714b5e45c",
+   "size": 10701590
   },
   "three.min.js": {
    "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
