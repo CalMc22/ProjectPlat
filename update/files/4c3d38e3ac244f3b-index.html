@@ -1226,6 +1226,7 @@ if(p.air){
  if(use(p,'a')){const d=p.st=='run';if(x)p.f=x;attack(p,c.u?'utilt':c.d?'dtilt':d&&x?'dash':x?'ftilt':'jab');return true}
  if(c.b){set(p,'shield');return true}
 }return false}
+const WALLJUMP=false;
 function think(p){const c=p.in,x=dirx(c),t=p.t;p.n++;if(!p.air&&p.st=='idle')p.by=null;if(p.inv)p.inv--;if(p.tech)p.tech--;if(p.cool)p.cool--;if(p.drop)p.drop--;if(p.tko)p.tko--;if(p.late)p.late--;if(p.auto&&!(p.st=='dodge'||p.st=='land'||['idle','crouch'].includes(p.st)&&p.vx))p.auto=false;p.bAge=c.b?p.prev.b?Math.min(99,(p.bAge||0)+1):0:99;
 if(c.b&&!p.prev.b&&!p.cool){p.tech=20;p.cool=40}
 if(p.st!='shield')p.sh=Math.min(60,p.sh+.12);
@@ -1234,7 +1235,7 @@ if(p.st=='dead'){p.inv=2;if(p.n>=60)set(p,'spawn');return}
 if(p.st=='spawn'){p.inv=2;const human=mode=='train'?!p.i:types[p.i]=='hmn';
  if(p.n>15&&Object.values(c).some(Boolean)||p.n>=(human?300:60)){p.air=true;set(p,'fall');p.inv=p.first?0:90;if(c.j||c.h){p.vy=-t.jv;p.buf.j=p.buf.h=0}}return}
 if(p.sunCd)p.sunCd--;if(p.lcd)p.lcd--;if(p.peel)p.peel--;if(p.item&&!--p.item)blast({x:p.x+p.f*10,y:p.y-56,o:p,d:7,kb:[70,40,80]});
-if(p.air&&!p.wall&&p.st=='fall'&&p.y>FY+4&&p.y<FY+130){const d=p.x<=L+1&&p.x>L-20?1:p.x>=R-1&&p.x<R+20?-1:0;if(d&&(use(p,'j')||use(p,'h'))){p.wall=true;p.vy=-(t.lj||t.jv);p.vx=-d*t.air;p.f=-d;fx(p.x,p.y-30,'#ffffff',10,4)}}
+if(WALLJUMP&&p.air&&!p.wall&&p.st=='fall'&&p.y>FY+4&&p.y<FY+130){const d=p.x<=L+1&&p.x>L-20?1:p.x>=R-1&&p.x<R+20?-1:0;if(d&&(use(p,'j')||use(p,'h'))){p.wall=true;p.vy=-(t.lj||t.jv);p.vx=-d*t.air;p.f=-d;fx(p.x,p.y-30,'#ffffff',10,4)}}
 // Turnaround run (all fighters): flick back out of a run to skid around; jump during the skid for a reverse aerial rush.
 // A run is remembered for a few frames, so a stick or key passing through neutral still counts.
 if(p.rar&&!['squat','fall','attack'].includes(p.st))p.rar=0;
@@ -2837,7 +2838,7 @@ const vx=Math.max(hw-280,Math.min(1240-hw,cam.x)),vy=Math.max(hh-200,Math.min(76
 hideAll();stageModel(stage).visible=true;for(const p of P)if(p.st!='dead')p.t==BAG?bagModel(p):build(p);cam.vx=vx;cam.vy=vy;view(vx-480,390-vy,cam.z,130);if(S.beach)BEACH.render(performance.now()/1000);else if(S.set)SETS.render(S.set,performance.now()/1000);else R3.render(scene,eye);X.drawImage(R3.domElement,0,0,960,540);
 X.translate(480,270);X.scale(cam.z,cam.z);X.translate(-vx,-vy);
 for(const p of P)if(p.st!='dead')watch(p);drawPuffs();
-for(const p of P){if(p.st=='dead')continue;swing(p);if(p.t==TYPES[9])sunGlow(p);if(p.sunk)buried(p);if(p.st=='spawn'){X.save();X.shadowColor=PC[p.i];X.shadowBlur=18;X.fillStyle=PC[p.i];X.beginPath();X.ellipse(p.x,p.y+8,38,9,0,0,7);X.fill();X.fillStyle='#ffffffdd';X.beginPath();X.ellipse(p.x,p.y+5,32,5,0,0,7);X.fill();X.restore()}if(p.st=='sun'){X.strokeStyle='#ffe13d';X.lineWidth=3;for(let j=0;j<4;j++){X.beginPath();for(let i=0;i<5;i++)X.lineTo(p.x+Math.cos(j*1.57+i)*(14+i*5)+Math.random()*8-4,p.y-32+Math.sin(j*1.57+i*.6)*(14+i*5));X.stroke()}}if(p.st=='shield'){const g=X.createRadialGradient(p.x-8,p.y-42,2,p.x,p.y-30,14+p.sh*.5);g.addColorStop(0,'#ffffffcc');g.addColorStop(1,hue(p)+'77');X.fillStyle=g;X.beginPath();X.arc(p.x,p.y-30,14+p.sh*.5,0,7);X.fill()}
+for(const p of P){if(p.st=='dead')continue;swing(p);if(p.t==TYPES[9])sunGlow(p);if(p.sunk)buried(p);if(p.st=='spawn'){X.save();X.shadowColor=PC[p.i];X.shadowBlur=18;X.fillStyle=PC[p.i];X.beginPath();X.ellipse(p.x,p.y+8,38,9,0,0,7);X.fill();X.fillStyle='#ffffffdd';X.beginPath();X.ellipse(p.x,p.y+5,32,5,0,0,7);X.fill();X.restore()}if(p.st=='sun'){X.strokeStyle='#ffe13d';X.lineWidth=3;for(let j=0;j<4;j++){X.beginPath();for(let i=0;i<5;i++)X.lineTo(p.x+Math.cos(j*1.57+i)*(14+i*5)+Math.random()*8-4,p.y-32+Math.sin(j*1.57+i*.6)*(14+i*5));X.stroke()}}if(p.st=='shield'){const k=p.t.sc||1,cy=p.y-31*k,R0=(14+p.sh*.5)*k,g=X.createRadialGradient(p.x-8*k,cy-12*k,2*k,p.x,cy,R0);g.addColorStop(0,'#ffffffcc');g.addColorStop(1,hue(p)+'77');X.fillStyle=g;X.beginPath();X.arc(p.x,cy,R0,0,7);X.fill()}
 
 if(p.st=='attack'&&p.m=='shine'&&p.n<8&&p.t!=TYPES[9]&&p.t.o.shine?.[10].ref){X.strokeStyle='#8ff';X.lineWidth=4;X.beginPath();for(let i=0;i<7;i++)X.lineTo(p.x+36*Math.cos(i*1.047),p.y-30+36*Math.sin(i*1.047));X.stroke()}}
 if(show)showBoxes();
@@ -2997,7 +2998,7 @@ Advanced:[['Wavedash','Press jump and shield together with left, right, down or 
 ['B-reverse','Use a special, then right away tap the other way. You turn around and fly back.'],
 ['Turnaround special','Flick back, let go, then use a special. You face the other way but keep drifting.'],
 ['Wave bounce','Do a turnaround special, then right away tap forward. You face forward but fly back.'],
-['Wall jump','Below the ledge, press jump while falling against the side of the stage.'],
+
 ['Jump out of a down special','Press jump during Zippy, Eago, Scar or Soltice’s down special.']]};
 const BTN={xbox:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Left stick','Right stick','D-pad up','D-pad down','D-pad left','D-pad right'],gc:['X','A','B','Y','L','R','','Z']};
 let howTab='Basics';
@@ -3181,7 +3182,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='31',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='32',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
