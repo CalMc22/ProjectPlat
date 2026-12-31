@@ -84,6 +84,16 @@ body:not(.play){background:var(--night);color-scheme:dark}
 #title button:active{transform:translateX(34px) scale(.98)}
 #title [data-m=vs]{--c:#ff3b52;--n:0}#title #goonline{--c:#2f8bff;--n:1}#title [data-m=train]{--c:#16b364;--n:2}#title #opt{--c:#9a5bff;--n:3}#title #exit{--c:#7c86ad;--n:4}#title #tback{--c:#ff9d2e;--n:5}
 /* best combo by the name */.css .tile strong.bcn{display:flex;align-items:baseline;justify-content:space-between;gap:6px;background:linear-gradient(90deg,#070918e6,#070918b0)}.bcn span{color:var(--gold);font-size:.82em;white-space:nowrap}.bcn .none{color:#fff9}.bnote{margin:6px auto 0;font:italic 600 15px/1.3 var(--disp);color:#fff;opacity:.85}
+/* online menu */#omenu{box-sizing:border-box;min-height:100%}.oms{flex:1;width:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2.4vh,24px);padding-bottom:6vh}
+.css .oms button{position:relative;isolation:isolate;overflow:hidden;width:min(560px,86vw);height:clamp(72px,17vh,150px);margin:0 0 0 calc(var(--n)*clamp(8px,2.2vw,34px));padding:0 26px 0 56px;border:0;border-radius:0;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px;color:#fff;background:linear-gradient(105deg,var(--c) 0 26px,#fff3 26px 29px,#141a4ae8 29px,#0b0e2ce0);clip-path:var(--cut);transition:transform .16s cubic-bezier(.2,1.6,.4,1)}
+.oms strong{font:italic 900 clamp(28px,6.4vh,60px)/1 var(--disp)}.oms small{font:italic 600 clamp(14px,2.4vh,21px)/1.2 var(--disp);opacity:.92}
+.oms button::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,var(--c),color-mix(in srgb,var(--c) 55%,#0b0e2c));transform:translateX(-102%);transition:transform .2s cubic-bezier(.2,.9,.3,1)}
+.css .oms button:is(.hov,:focus-visible),html:not(.pad) .css .oms button:hover{transform:translateX(26px) scale(1.04);outline:0}.oms button:is(.hov,:focus-visible)::before,html:not(.pad) .oms button:hover::before{transform:none}
+.oms [data-o=quick]{--c:#2f8bff;--n:0}.oms [data-o=make]{--c:#16b364;--n:1}.oms [data-o=join]{--c:#e06a00;--n:2}.enter .oms button{animation:inL .36s calc(.08s + var(--n)*60ms) cubic-bezier(.2,.9,.3,1) backwards}
+/* discs */#discs{position:fixed;inset:0;z-index:5;pointer-events:none}.disc{--s:36px;position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2);width:var(--s);height:var(--s);border-radius:50%;cursor:grab;pointer-events:auto;touch-action:none;will-change:transform}
+.disc i{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font:italic 900 calc(var(--s)*.4)/1 var(--disp);color:#fff;text-shadow:0 1px 2px #000a;background:radial-gradient(circle at 34% 26%,#ffffffb0,#fff0 38%),radial-gradient(circle,var(--pc) 56%,#fff 58% 66%,var(--pc) 68%,color-mix(in srgb,var(--pc) 55%,#000) 100%);box-shadow:0 3px 0 color-mix(in srgb,var(--pc) 40%,#000),0 5px 8px #000a;transition:transform .12s,box-shadow .12s;animation:pop .25s}
+.disc.cpu i{font-size:calc(var(--s)*.31)}.disc:hover i{transform:scale(1.12)}.disc.held{pointer-events:none;z-index:2}.disc.held i{transform:scale(1.22);box-shadow:0 3px 0 color-mix(in srgb,var(--pc) 40%,#000),0 14px 14px #0009}
+html.pad .disc,.disc.fixed{pointer-events:none}.carry,.carry *{cursor:grabbing!important}
 /* title screen */
 #press{position:fixed;inset:0;z-index:3;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:clamp(18px,6vh,70px) 20px clamp(34px,7vh,80px);box-sizing:border-box}#press[hidden]{display:none}
 #press h2{font:italic 900 clamp(64px,min(20vw,38vh),380px)/.86 var(--disp);letter-spacing:-.04em;margin:0;padding:.06em .16em .08em .1em;transform:rotate(-3deg);background:linear-gradient(105deg,#fff 42%,var(--gold) 49%,#fff 56%) 140% 0/260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 7px 0 var(--ac)) drop-shadow(0 16px 22px #000c);animation:sheen 5.5s 1s infinite}
@@ -160,6 +170,7 @@ html.pad .css .tile:hover:not(.hov){box-shadow:none}html.pad .css .tile:hover:no
 <header><h1>Skyledge</h1><button id="back" hidden>Main menu</button></header>
 <div id="press"><h2>Skyledge</h2><p id="pmsg" role="status">Press any button to start</p></div>
 <div id="title" hidden><h2>Skyledge</h2><button data-m="vs">Versus</button><button id="goonline">Online</button><button data-m="train">Training</button><button id="opt">Settings</button><button id="exit">Exit game</button><button id="tback" hidden>Back</button><p id="tdesc"></p></div>
+<div id="omenu" class="css" hidden><div class="bar"><button id="omback">Back</button><h2>Online</h2></div><div class="oms"><button data-o="quick"><strong>Quickplay</strong><small>Fight the next person looking for a match.</small></button><button data-o="make"><strong>Make lobby</strong><small>Get a code to give to a friend.</small></button><button data-o="join"><strong>Join lobby</strong><small>Type the code a friend gave you.</small></button></div></div>
 <div id="quit" class="over" hidden><div role="dialog" aria-labelledby="ask"><h2 id="ask">Are you sure you want to exit?</h2><button id="yes">Yes, exit</button><button id="no">No, keep playing</button></div></div>
 <div id="bye" class="over" hidden><div><h2>Thanks for playing</h2><p>You can close this tab now.</p><button id="again">Back to main menu</button></div></div>
 <div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="sacc">Account</button><button id="sgo">Sounds</button><button id="sctl">Controls</button><button id="hgo">How to play</button><button id="fs">Full screen: off</button><button id="supd">Check for Updates</button></div>
@@ -226,7 +237,7 @@ nair:S(5,14,30,10,80,50,75,0,-30,52,{stun:'tip'}),fair:S(9,5,29,12,45,35,90,76,-
 uair:S(5,5,23,11,85,35,90,6,-92,30,{stun:'tip'}),dair:S(9,5,30,13,280,25,80,4,20,28,{stun:'all'}),
 neutral:Z(12,30,{v:9,vy:-3,g:.22,d:6,r:9,life:80,stun:1,gem:1}),side:S(12,12,40,12,50,60,70,54,-30,32,{v:[12,0],multi:5,stun:'end'}),up:S(8,20,40,11,80,70,60,10,-48,38,{rise:[4,-14],multi:6,stun:'end'}),shine:S(2,3,28,6,80,60,30,0,-30,40,{stun:'all',jc:1,ref:1})})];
 TYPES[0].sc=TYPES[1].sc=TYPES[2].sc=.85;TYPES[3].sc=.75;TYPES[6].sc=.85;TYPES[5].sc=.9;TYPES[7].sc=.75;TYPES[8].sc=.9;
-for(const[i,b]of[[4,1.5],[5,1.25],[8,1.25]]){TYPES[i].sc=(TYPES[i].sc||1)*b;TYPES[i].big=b}
+for(const[i,b]of[[4,1.35],[5,1.125],[8,1.125]]){TYPES[i].sc=(TYPES[i].sc||1)*b;TYPES[i].big=b}
 const bigOf=p=>p.t.big||1;
 // Falco's Melee ground attributes at 4.5 px per unit; air and jump values are the original ones
 Object.assign(TYPES[1],{walk:6.3,dash:8.55,run:6.75,tr:.36,dg:1,dj:17.6,sj:11.517});
@@ -670,11 +681,11 @@ move('dair',54,[H(14,16,16,270,30,90,[...L('l1',[1,5]),...L('l2',[1,5]),SP(0,-22
 const wu=(a,o={})=>G({lean:26,a1:a,e1:20,a2:40,e2:50,l1:46,k1:-60,l2:-34,k2:-36,drop:8,...o}),gp=G({lean:58,a1:92,e1:0,a2:-60,e2:30,l1:66,k1:-56,l2:-56,k2:-4,drop:9});
 move('neutral',12,[],[K(0,wu(-90)),K(3,wu(0)),K(6,wu(90)),K(9,wu(180)),K(12,wu(270))],{loop:1});
 const pk=[K(0,wu(-60)),K(12,wu(-120,{lean:8}),{a1:1.1}),K(16,wu(-100,{lean:14}),{a1:1.1}),K(18,gp,{a1:1.55}),K(21,gp,{a1:1.55}),K(32,gp,{a1:1.2})],ph=(a,b)=>[...L('a1',[1,a],[.7,b],[.4,b])];
-move('punch',62,[H(18,18,12,80,15,100,ph(5.6,5),{x:{dyn:1.8}}),H(19,20,10,361,15,100,ph(5.6,5),{late:1,x:{dyn:1.8}})],[...pk,K(62,I)]);
-move('punchA',62,[H(18,18,8,80,15,100,ph(5.6,5),{x:{dyn:1.7}}),H(19,20,6,361,15,100,ph(5.6,5),{late:1,x:{dyn:1.7}})],[...pk,K(62,AI)],{help:1,ll:20});
-const pf=()=>[...L('a1',[1,7.4],[.75,6],[.45,5.4],[.1,5,{d:18,k:50}])];
+move('punch',62,[H(18,20,12,80,15,100,ph(5.6,5),{x:{dyn:1.8}})],[...pk,K(62,I)]);
+move('punchA',62,[H(18,20,8,80,15,100,ph(5.6,5),{x:{dyn:1.7}})],[...pk,K(62,AI)],{help:1,ll:20});
+const pf=()=>[...L('a1',[1,7.4],[.75,6],[.45,5.4],[.1,5])];
 move('punchF',47,[H(19,20,28,361,10,80,pf(),{x:{burn:1,blast:1}})],[...pk.map(k=>k.f>=18?{...k,f:k.f+1}:k),K(47,I)],{arm:[11,20]});
-move('punchFA',62,[H(18,18,15,80,40,80,pf()),H(19,20,25,361,10,80,pf().map((q,i)=>i==3?[q[0],q[1],q[2],{d:20,k:50}]:q),{late:1,x:{burn:1}})],[...pk,K(62,AI)],{arm:[17,20],help:1,ll:20});
+move('punchFA',62,[H(18,20,25,361,10,80,pf(),{x:{burn:1}})],[...pk,K(62,AI)],{arm:[17,20],help:1,ll:20});
 // Headbutt: buries anyone standing in front of him, spikes in the air
 const hd0=(l,o={})=>G({lean:l,a1:-62,e1:30,a2:-80,e2:30,l1:54,k1:-60,l2:-40,k2:-20,...o});
 for(const[n,b]of[['side',20],['sideA',30]])move(n,63,[H(20,21,10,270,b,40,[['head',9,5.6*U],['head',-6,4.6*U,{d:8,a:70,b:15}]],{x:{bury:1}})],[K(0,n=='side'?I:AI),K(10,hd0(-14,{drop:4})),K(17,hd0(-24,{drop:2})),K(20,hd0(86,{drop:4})),K(23,hd0(96,{drop:7})),K(32,hd0(84,{drop:7})),K(63,n=='side'?I:AI)],{ll:20});
@@ -1032,6 +1043,7 @@ const LAYOUT={xbox:{...stick,j:['b2','b3'],h:['b4'],a:['b0'],s:['b1'],t:[],b:['b
 gc:{...stick,j:['b0','b3'],h:[],a:['b1'],s:['b2'],t:[],b:['b4','b5'],g:['b7'],cl:['a5-'],cr:['a5+'],cu:['a2-'],cd:['a2+']}};
 let padMap={},pwait=null,eat=false;try{padMap=JSON.parse(localStorage.getItem('pads2'))||{}}catch(e){}
 const keysIn=s=>s?s.split(' '):[],keyDown=s=>!!s&&s.split(' ').some(k=>held[k]),hasKey=(m,c)=>Object.values(m).some(s=>keysIn(s).includes(c));
+const seat=[null,null,null,null],padAt=i=>{const k=seat[i];if(k==null)return;try{return navigator.getGamepads()[k]||undefined}catch(e){}};
 const pads=()=>{try{const l=[...navigator.getGamepads()].filter(Boolean);wake(l);return l}catch(e){return[]}};
 const mapOf=(g,a)=>a?.pads[padKind(g)]||padMap[g.id]||LAYOUT[g.mapping!='standard'&&/gamecube|mayflash|wii ?u|0337/i.test(g.id)?'gc':'xbox'];
 const amount=(g,id)=>id[0]=='b'?(g.buttons[id.slice(1)]?.pressed||g.buttons[id.slice(1)]?.value>.2?1:0):(g.axes[id.slice(1,-1)]||0)*(id.at(-1)=='+'?1:-1);
@@ -1050,7 +1062,7 @@ el('span','','KOs: '+(p.kos||0),c);el('span','','Falls: '+(p.falls||0),c);el('sp
 const b=el('div','row','',m),add=(id,t,f)=>{const e=el('button','',t,b);e.id=id;e.onclick=f;return e};
 if(N)return netButtons(add);add('rematch','Rematch',()=>{playing=true;reset();screen()});add('tocss','Character select',()=>{reset();screen();step2=false;menu()});add('tomain','Main menu',()=>$('back').click())}
 function reset(){brain=[];PL=STAGES[stage].pl;P=[0,1,2,3].filter(i=>mode=='train'?i<=T.dums:types[i]!='off').map(fighter);shots=[];parts=[];over='';freeze=combo=comboD=endT=0;paused=false;puffs=[];booms=[];count=mode=='train'?0:160;score=0;if(mode!='train')P.forEach(q=>Object.assign(q,{st:'spawn',n:20,y:SPY,first:true}));roster=P.slice();if(playing&&!N&&(mode=='vs'?P.some(q=>types[q.i]=='cpu'&&cpuLv[q.i]):dummy=='cpu'))P.forEach(q=>reach(q.t));tm=false;best=mode=='train'&&P[0]?BEST[P[0].t.name]||0:0;$('train').hidden=true;if(mode=='train')P.slice(1).forEach(q=>q.pct=T.pct)}
-function read(p){const own=nick(p.i),k=own?.kb[p.i]||K[p.i],g=pads()[p.i],c={};for(const a in k)c[a]=keyDown(k[a]);
+function read(p){const own=nick(p.i),k=own?.kb[p.i]||K[p.i],g=padAt(p.i),c={};for(const a in k)c[a]=keyDown(k[a]);
 if(g){const m=mapOf(g,own),v=a=>Math.max(0,...(m[a]||[]).map(id=>amount(g,id)));
 for(const a in m)if(v(a)>(a[0]=='c'?.6:a=='u'||a=='d'?.55:.3))c[a]=true;
 const x=Math.max(v('l'),v('r'));if(x>.3&&x<.7)c.w=true;
@@ -1323,11 +1335,11 @@ case'roll':p.vx=p.n<22?p.rd*7:0;if(t.dg?p.n>3&&p.n<20:p.n<20)p.inv=1;if(p.n>30){
 case'grab':p.vx=t0sol(p)&&p.gk?p.f*(p.gk==1?Math.max(0,7-p.n*.45):-Math.max(0,3-p.n*.3)):0;{const Q=t0sol(p)&&SOLGRAB[p.gk],G=Q||t.grab,[gx,gr]=(Q?Q.slice(3):t.reachG||[38,34]).map(v=>v*bigOf(p)),o=P.find(o=>o!=p&&!o.inv&&!o.air&&Math.abs(o.x-p.x-p.f*gx)<gr&&Math.abs(o.y-p.y)<30*bigOf(p));
  if((G?p.n>=G[0]&&p.n<=G[1]:p.n==(p.t==TYPES[6]?6:7))&&!p.air&&o){p.foe=o;set(o,'held');set(p,'hold')}
  else if(p.n>=(G?G[2]:p.t==TYPES[6]?36:31))set(p,'idle')}break;
-case'hold':{p.vx=0;const o=p.foe;if(o.st!='held'){set(p,'idle');break}o.x=p.air?p.x+p.f*34*bigOf(p):onFloor(p.x,p.y,p.x+p.f*34*bigOf(p));o.y=p.y;o.vx=o.vy=0;
- if(tabled(t)||t0sol(p)){if(p.knee)p.knee--;const dir=c.u?'u':c.d?'d':x==-p.f?'b':x==p.f||p.n>90?'f':'';
-  if(dir&&p.n>8){attack(p,dir+'throw')}else if(!dir&&!p.knee&&use(p,'a')){p.knee=14;o.pct+=t.pum||(t==TYPES[6]?1.3:3);fx(o.x,o.y-26,'#fff',8,4)}break}
- let th=c.u?[7,90,70,60]:c.d?[6,80,75,40]:x==-p.f?[9,135,60,70]:x==p.f?[8,45,60,70]:p.n>90?[1,45,30,20]:null;
- if(th&&p.n>8){if(x)th[1]=c.u||c.d?th[1]:45;const face=x==-p.f&&!c.u&&!c.d?-p.f:p.f;launch(o,p,th[0],th[1],th[2],th[3],face);set(p,'idle',0)}}break;
+case'hold':{p.vx=0;const o=p.foe;if(o.st!='held'){set(p,'idle');break}const C=c.aim||p.buf.t>0&&p.aim||c,x=dirx(C);o.x=p.air?p.x+p.f*34*bigOf(p):onFloor(p.x,p.y,p.x+p.f*34*bigOf(p));o.y=p.y;o.vx=o.vy=0;
+ if(tabled(t)||t0sol(p)){if(p.knee)p.knee--;const dir=C.u?'u':C.d?'d':x==-p.f?'b':x==p.f||p.n>90?'f':'';
+  if(dir&&p.n>8){p.buf.t=0;attack(p,dir+'throw')}else if(!dir&&!p.knee&&use(p,'a')){p.knee=14;o.pct+=t.pum||(t==TYPES[6]?1.3:3);fx(o.x,o.y-26,'#fff',8,4)}break}
+ let th=C.u?[7,90,70,60]:C.d?[6,80,75,40]:x==-p.f?[9,135,60,70]:x==p.f?[8,45,60,70]:p.n>90?[1,45,30,20]:null;
+ if(th&&p.n>8){p.buf.t=0;if(x)th[1]=C.u||C.d?th[1]:45;const face=x==-p.f&&!C.u&&!C.d?-p.f:p.f;launch(o,p,th[0],th[1],th[2],th[3],face);set(p,'idle',0)}}break;
 case'held':if(p.n>100)set(p,'idle');break;
 case'hurt':p.sideUsed=false;if(p.n>=p.lag)set(p,p.air?'fall':'idle');break;
 case'stun':friction(.5);if(p.n>=p.lag)set(p,'idle');break;
@@ -1475,7 +1487,7 @@ const th=o.throw;if(th){const v=p.foe,held=v?.st=='held';
   v.x=p.x+p.f*a*bigOf(p);if(!p.air)v.x=onFloor(p.x,p.y,v.x);v.y=p.y-b*bigOf(p);v.vx=v.vy=0}
  if(held&&th.cut?.[0]==n){v.pct+=th.cut[1];fx(v.x,v.y-30,'#ffffff',12,6);freeze=4;if(th.blast)burst(v.x,v.y-20,26)}
  if(held&&n==th.release){if(p.m=='flipH'){p.vy=-9.5;p.vx=-p.f*2.5;p.upUsed=false}const q=p.m=='flipH'&&p.up2?th.air:th.hit;launch(v,p,...q,p.f)}}
-if(p.m=='carry'){if(p.foe?.st!='held')return end();if(p.foe.n>90)p.foe.n=20;if(n>9){if(use(p,'a')||use(p,'t')||use(p,'g')||n>=170){const k=c.u?'u':c.d?'d':x==-p.f?'b':'f';return go('c'+k+'throw')}
+if(p.m=='carry'){if(p.foe?.st!='held')return end();if(p.foe.n>90)p.foe.n=20;if(n>9){const cs=use(p,'t');if(cs||use(p,'a')||use(p,'g')||n>=170){const C=cs&&p.aim||c,X=dirx(C),k=C.u?'u':C.d?'d':X==-p.f?'b':'f';return go('c'+k+'throw')}
  p.vx=x*3.4;if(x&&!p.air)p.f=x;if(!p.air&&(use(p,'j')||use(p,'h'))){p.air=true;p.vy=-10}}return false}
 if(h==2)poco(p,x,c,n);
 if(h==3){
@@ -1539,7 +1551,8 @@ function solid(s,ox,oy){const poof=()=>{if(s.frag)return 2;fx(s.x,s.y,'#ffffff',
 for(const[a,y,w,h]of[[L,FY,R-L,0],...PL.map(q=>[...q,11])]){const b=a+w,t=s.y==oy?1:Math.max(0,Math.min(1,((s.y>oy?y-s.r:y+h+s.r)-oy)/(s.y-oy))),cx=ox+(s.x-ox)*t;
 // down onto the top
 if(s.y>oy&&(oy+s.r<=y+.01&&s.y+s.r>=y&&cx>=a&&cx<=b||oy<=y&&s.y>=y&&s.x>=a&&s.x<=b)){if(!soft){s.y=y;return poof()}s.y=y-s.r;if(s.frag)return 2;if(s.trap){s.v=s.vy=0;s.fly=0}else s.vy=s.bounce?-5:0;return 0}
-// up into the underside
+// up into the underside, or into the side: only the main stage. Platforms let shots through there
+if(y!=FY)continue;
 if(h&&s.y<oy&&(oy-s.r>=y+h-.01&&s.y-s.r<=y+h&&cx>=a&&cx<=b||oy>=y+h&&s.y<=y+h&&s.x>=a&&s.x<=b)){if(!soft){s.y=y+h;return poof()}s.y=y+h+s.r;if(s.frag)return 2;s.vy=s.g?Math.abs(s.vy)*.3:0;return 0}
 // into the side, or fired from inside it
 if(s.y>y+(s.g&&y==FY?20:1)&&s.y<y+h&&s.x>a&&s.x<b){const out=ox<=a?-1:ox>=b?1:0;if(out)s.x=out<0?a:b;if(s.frag||!out)return poof();if(s.trap){s.x+=out*s.r;s.v=0;return 0}if(s.k=='rang'&&s.age<=24){s.x+=out*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
@@ -2885,7 +2898,7 @@ roster.forEach((q,i)=>{const hit=scored.includes(q.i),x=x0+i*gap;text((types[q.i
 if(over){const k=Math.min(1,endT/10);X.save();X.fillStyle='rgba(255,255,255,'+Math.max(0,.8-endT/12)+')';X.fillRect(0,0,960,540);X.translate(480,270);X.rotate(-.06);X.scale(3-2*k,3-2*k);if(!still){X.save();X.setTransform(fq,0,0,fq,0,0);rays(34,150+endT*3,900,'#ffd23f',Math.max(.12,.7-endT/40),endT/9|0);X.restore()}X.font='italic 900 250px Kanit,system-ui';X.textBaseline='middle';X.lineJoin='round';
 X.lineWidth=28;X.strokeStyle='#141233';X.strokeText('GAME!',0,0);X.lineWidth=12;X.strokeStyle='#ffffff';X.strokeText('GAME!',0,0);const g=X.createLinearGradient(0,-90,0,90);g.addColorStop(0,'#fff36e');g.addColorStop(.55,'#ffb01f');g.addColorStop(1,'#e32626');X.fillStyle=g;X.fillText('GAME!',0,0);X.restore()}}
 const $=id=>document.getElementById(id);
-let step2=false,pick=0;
+let step2=false,pick=0;const discAt=[];
 const el=(tag,cls,text,parent)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e};
 function menu(){const m=$('menu');m.innerHTML='';m.className='css';
 const top=el('div','bar','',m);el('button','','Back',top).onclick=()=>{if(step2){step2=false;menu()}else{title=true;screen()}};
@@ -2895,16 +2908,16 @@ b.onclick=()=>{stage=i;step2=false;playing=true;show=false;reset();screen();b.bl
 const slots=mode=='vs'?[0,1,2,3]:[0,1],on=i=>mode=='train'||types[i]!='off',tag=i=>mode=='train'?(i?'Dummy':'P1'):types[i]=='cpu'?'CPU':'P'+(i+1);
 if(!on(pick))pick=slots.find(on)??0;
 const g=el('div','grid','',m);TYPES.forEach((t,i)=>{const b=el('button','tile','',g);b.style.background='linear-gradient(#fff6,'+t.dark+')';portrait(i,0,b,'idle',0);const nm=el('strong','',t.name,b);if(mode=='train'){nm.className='bcn';const v=BEST[t.name]||0,q=el('span',v?'':'none',v?v+(v==1?' hit':' hits'):'–',nm);q.title='Best combo'}
-const tags=el('div','tags','',b);slots.forEach(n=>{if(on(n)&&sel[n]==i)el('i','p'+n,tag(n),tags)});
-b.onclick=()=>{if(!on(pick))return;sel[pick]=i;for(let k=1;k<=slots.length;k++){const n=(pick+k)%slots.length;if(on(n)){pick=n;break}}reset();menu()}});
+b.setAttribute('aria-label',[t.name,...slots.filter(n=>on(n)&&sel[n]==i).map(n=>'picked by '+tag(n))].join(', '));
+b.onclick=()=>{if(!on(pick))return;sel[pick]=i;discAt[pick]=null;reset();menu()}});
 const go=el('button','ready','Ready to fight',m);go.disabled=slots.filter(on).length<2;if(go.disabled)go.textContent='Add another fighter';go.onclick=()=>{nopen.fill(false);step2=true;menu()};
 const row=el('div','panels','',m);slots.forEach(n=>{const box=el('div','panel '+(on(n)?'p'+n:'off'),'',row);
-if(mode=='vs')el('button','',{hmn:'Human',cpu:'CPU',off:'Off'}[types[n]],box).onclick=()=>{types[n]={hmn:'cpu',cpu:'off',off:'hmn'}[types[n]];if(types[n]!='off')pick=n;reset();menu()};
-const b=el('button','who','',box);b.setAttribute('aria-pressed',pick==n&&on(n));b.onclick=()=>{if(on(n)){pick=n;menu()}};
+if(mode=='vs')el('button','',{hmn:'Human',cpu:'CPU',off:'Off'}[types[n]],box).onclick=()=>{types[n]={hmn:'cpu',cpu:'off',off:'hmn'}[types[n]];reset();menu()};
+const b=el('button','who','',box);b.onclick=()=>{const d=DISCS[n];if(on(n)&&d.on&&d.by===null&&!heldBy('m')&&performance.now()-(d.t||0)>60)discTake(d,'m')};
 if(on(n)){portrait(sel[n],n,b);el('small','',tag(n),b);el('strong','',TYPES[sel[n]].name,b);
 const k=palOf(n),sw=el('div','dyes','',box);PALS.forEach((q,j)=>{const taken=slots.some(o=>o!=n&&on(o)&&sel[o]==sel[n]&&palOf(o)==j),d=el('button','','',sw);d.title=q.name;d.setAttribute('aria-label',tag(n)+' colour: '+q.name+(taken?' (taken)':''));d.setAttribute('aria-pressed',j==k);d.disabled=taken;
 const[a,c]=j?[q.m,/\+/.test(q.name)?q.a:q.m]:[TYPES[sel[n]].col,TYPES[sel[n]].dark];d.style.background=q.shine?'linear-gradient(135deg,'+q.d+','+q.l+' 45%,'+q.m+' 60%,'+q.d+')':'linear-gradient(135deg,'+a+' 50%,'+c+' 50%)';
-d.onclick=()=>{slots.forEach(o=>pals[o]=palOf(o));pals[n]=j;pick=n;reset();menu()}});el('small','dye',PALS[k].name,box);if(manned(n))nameBox(box,n);else if(mode=='vs')lvBox(box,n)}else el('small','','No fighter',b)});
+d.onclick=()=>{slots.forEach(o=>pals[o]=palOf(o));pals[n]=j;reset();menu()}});el('small','dye',PALS[k].name,box);if(manned(n))nameBox(box,n);else if(mode=='vs')lvBox(box,n)}else el('small','','No fighter',b)});
 if(pads().length)el('small','dye','Change colour: LB / RB on Xbox, L / R triggers on GameCube',m)}
 // step right (1) or left (-1) to a palette nobody else on the same fighter is using
 function nextDye(n,by){if(n==null)return;for(let j=0;j<4;j++)pals[j]=palOf(j);const busy=k=>[0,1,2,3].some(o=>o!=n&&inUse(o)&&sel[o]==sel[n]&&pals[o]==k);do pals[n]=(pals[n]+by+PALS.length)%PALS.length;while(busy(pals[n]));reset();menu()}
@@ -2932,7 +2945,7 @@ el('p','','Click a binding, then press the new key or button. Press more right a
 const PN={...NAMES,cl:'C-stick left',cr:'C-stick right',cu:'C-stick up',cd:'C-stick down'};delete PN.w;
 const savePads=()=>{try{localStorage.setItem('pads2',JSON.stringify(padMap))}catch(e){}};
 function padUI(m){const list=pads();if(!list.length){el('p','','No controller detected. Plug one in and press any button on it.',m);return}
-list.slice(0,4).forEach((g,i)=>{el('h2','','Player '+(i+1)+' controller',m);el('p','',g.id,m);const row=el('div','row','',m);
+list.slice(0,4).map(g=>[g,seat.indexOf(g.index)]).sort((a,b)=>(a[1]<0?9:a[1])-(b[1]<0?9:b[1])).forEach(([g,i])=>{el('h2','',i<0?'Controller waiting for a button press':'Player '+(i+1)+' controller',m);el('p','',g.id,m);const row=el('div','row','',m);
 [['xbox','Use Xbox layout'],['gc','Use GameCube layout']].forEach(([k,n])=>el('button','',n,row).onclick=()=>{setPad(g,LAYOUT[k]);keys()});
 const grid=el('div','binds pad','',m);for(const a in PN){el('span','',PN[a],grid);const on=pwait&&pwait.ix==g.index&&pwait.a==a,has=(mapOf(g,kFor)[a]||[]).map(x=>x[0]=='b'?'Button '+x.slice(1):'Axis '+x.slice(1)).join(', ')||'Not set';
 el('button','',on?(pwait.got.length?has+' + ...':'Press or tilt'):has,grid).onclick=()=>{stopKeys();const run=pwait;eat=true;pwait={ix:g.index,a,base:g.axes.slice(),got:[],was:[],t:0};keys();if(!run)listen()}}})}
@@ -2967,14 +2980,27 @@ setInterval(()=>{if(document.fullscreenElement&&!root().contains('pad')&&perform
 // a stick counts only once it has been seen near its centre, so devices that rest at one end can't push the cursor
 const seen={},push=(g,id)=>{if(id[0]=='b')return amount(g,id);const n=id.slice(1,-1),k=g.index+g.id+n;if(Math.abs(g.axes[n]||0)<.5)seen[k]=1;return seen[k]?Math.max(0,Math.min(1,amount(g,id))):0};
 const padUsed=g=>g.buttons.some(b=>b.pressed||b.value>.3)||g.axes.slice(0,4).some((v,n)=>push(g,'a'+n+(v>0?'+':'-'))>.25);
-const hands=[];
+const hands=[],joined=[null,null,null,null],fresh={},pop=[];
+// one controller that Windows lists twice sends the same presses on both, and that must not become a second player
+const twin=(g,q)=>{const a=g.buttons.filter(b=>b.pressed).length,b=q.buttons.filter(b=>b.pressed).length,m=p=>Math.max(...p.axes.slice(0,2).map(Math.abs),0);return a==b&&Math.abs(m(g)-m(q))<.12};
+function seats(list){
+// a spot frees up when its controller is gone, but during a fight it is kept so the same player can plug back in
+for(let i=0;i<4;i++)if(seat[i]!=null&&!list.some(g=>g.index==seat[i])&&!playing){seat[i]=null;if(joined[i]){if(types[i]=='hmn'&&!onl){types[i]=joined[i];if(!$('menu').hidden){reset();menu()}}joined[i]=null}}
+for(const g of list){const k=g.index,t=fresh[k]||0;if(seat.includes(k))continue;const others=seat.map((q,i)=>padAt(i)).filter(Boolean),now=performance.now();
+if(!padUsed(g)){fresh[k]=0;if(t<=0)continue}else if(others.some(q=>twin(g,q))){fresh[k]=-1;continue}else if(t<0)continue;else if(others.length){if(!t){fresh[k]=now;continue}if(now-t<40)continue}
+const i=[0,1,2,3].find(i=>!padAt(i));if(i==null)continue;fresh[k]=0;seat[i]=k;if(i&&hands[i])hands[i].prev={a:true,s:true,go:true,dyeL:true,dyeR:true}}
+// a new player turns their spot into a person, whether it was a computer or empty
+if(!playing&&!onl&&mode=='vs'&&$('results').hidden&&$('press').hidden)for(let i=1;i<4;i++)if(padAt(i)&&!joined[i]){joined[i]=types[i];types[i]='hmn';const open=!$('menu').hidden;pop[i]=1;if(!open)continue;reset();menu();sfx('slam')}}
+
 // palette buttons: LB and RB on Xbox, the L and R triggers on GameCube (numbered 4 and 5 on adapters, 6 and 7 when the browser maps the pad itself)
 const GCPAD=/gamecube|mayflash|wii ?u|0337/i;
-let curT=0,padDown=false;function cursors(now0){const list=pads(),down=list.some(g=>g.buttons.some(b=>b.pressed)),n=Math.max(1,list.length),dt=Math.min(50,Math.max(0,now0-curT))/1000,over=new Set;curT=now0;if(eat&&!pwait&&!down)eat=false;if(list.some(padUsed))usePad();if(down&&!padDown){askAgain();if(performance.now()>calm)pressStart()}padDown=down;
+let curT=0,padDown=false;function cursors(now0){const list=pads(),down=list.some(g=>g.buttons.some(b=>b.pressed)),dt=Math.min(50,Math.max(0,now0-curT))/1000,over=new Set;curT=now0;seats(list);if(eat&&!pwait&&!down)eat=false;if(list.some(padUsed))usePad();if(down&&!padDown){askAgain();if(performance.now()>calm)pressStart()}padDown=down;
 // a hand leaves with its controller
-for(let i=list.length;i<hands.length;i++)if(i>=n||hands[i].pad){hands[i].on=hands[i].pad=hands[i].moved=false;hands[i].hold=null;hands[i].e.hidden=true}
-for(let i=0;i<Math.min(4,n);i++){let h=hands[i];if(!h){const e=el('div','hand','',document.body);e.innerHTML='<svg viewBox="0 0 40 48"><path d="M14 2c2.500 0 4 1.800 4 4v13l1-.5c2-.9 4 .2 4.500 2 1.800-1 4 0 4.500 2 2-.7 4 .7 4 3v9c0 7-4 11.500-11 11.500h-3c-4 0-6.500-1.500-8.500-5L4.500 32c-1.200-2 .8-4.800 3.300-3.600L10 30V6c0-2.200 1.500-4 4-4z" fill="#fff" stroke="#141233" stroke-width="2.500" stroke-linejoin="round"/></svg>';e.hidden=true;el('b','p'+i,'P'+(i+1),e);h=hands[i]={e,x:innerWidth*(.3+i*.13),y:innerHeight*.6,on:false,prev:{},hold:null}}
-const g=list[i],m=g&&mapOf(g),v=a=>Math.max(g?Math.max(0,...(m[a]||[]).map(id=>push(g,id))):0,!i&&keyDown(K[0][a])?1:0);
+for(let i=0;i<4;i++)if(hands[i]&&!padAt(i)&&(i||hands[i].pad)){hands[i].on=hands[i].pad=hands[i].moved=false;hands[i].hold=null;hands[i].e.hidden=true}
+for(let i=0;i<4;i++){const g=padAt(i);if(i&&!g)continue;let h=hands[i];if(!h){const e=el('div','hand','',document.body);e.innerHTML='<svg viewBox="0 0 40 48"><path d="M14 2c2.500 0 4 1.800 4 4v13l1-.5c2-.9 4 .2 4.500 2 1.800-1 4 0 4.500 2 2-.7 4 .7 4 3v9c0 7-4 11.500-11 11.500h-3c-4 0-6.500-1.500-8.500-5L4.500 32c-1.200-2 .8-4.800 3.300-3.600L10 30V6c0-2.200 1.500-4 4-4z" fill="#fff" stroke="#141233" stroke-width="2.500" stroke-linejoin="round"/></svg>';e.hidden=true;el('b','p'+i,'P'+(i+1),e);h=hands[i]={e,x:innerWidth*(.3+i*.13),y:innerHeight*.6,on:false,prev:i?{a:true,s:true,go:true,dyeL:true,dyeR:true}:{},hold:null}}
+// a new player's hand shows up at their own panel
+if(pop[i]){pop[i]=0;h.on=h.pad=true;usePad();const r=!$('menu').hidden&&!step2&&document.querySelectorAll('#menu .panel')[i]?.getBoundingClientRect();if(r){h.x=r.x+r.width*.62;h.y=r.y+r.height*.4;if(!still)burst2(h.x,h.y,PCOL[i],22,9)}}
+const m=g&&mapOf(g),v=a=>Math.max(g?Math.max(0,...(m[a]||[]).map(id=>push(g,id))):0,!i&&keyDown(K[0][a])?1:0);
 let dx=v('r')-v('l'),dy=v('d')-v('u');const mag=Math.hypot(dx,dy),gain=mag>.2?Math.pow(Math.min(1,(mag-.2)/.75),1.4)/mag:0;dx*=gain;dy*=gain;const raw=n=>!!g&&(g.buttons[n]?.pressed||g.buttons[n]?.value>.5),std=g?.mapping=='standard',tl=std&&GCPAD.test(g.id)?6:4,key=a=>!i&&keyDown(K[0][a]),now={a:key('a')||(std?raw(0):v('a')>.5),s:key('s')||(std?raw(1)||raw(2):v('s')>.5),go:raw(9),dyeL:raw(tl),dyeR:raw(tl+1)},prev=h.prev,hit=k=>now[k]&&!prev[k];h.prev=now;
 if(dx||dy)h.moved=true;if(dx||dy||now.a||now.s||now.go||now.dyeL||now.dyeR){h.on=true;if(g)h.pad=true;if(!playing||tm)usePad()}const show=(!playing||tm)&&!pwait&&!wait&&h.on&&(!atPress||$('press').hidden||!$('upd').hidden);h.e.hidden=!show;if(!show)continue;
 // same speed at any refresh rate, and across the screen in the same time at any size
@@ -2984,12 +3010,12 @@ const t=document.elementFromPoint(h.x,h.y)?.closest('button');if(t)over.add(t);s
 const css=!$('menu').hidden&&!step2;
 // right button for the next palette, left for the one before: for your own fighter, or for a computer player's panel you have moved your hand onto
 if(eat||performance.now()<calm)continue;const turn=(hit('dyeR')?1:0)-(hit('dyeL')?1:0);if(turn&&!$('online').hidden){onlineDye(turn);continue}if(css&&turn){const box=document.elementFromPoint(h.x,h.y)?.closest('.panel'),at=box?[...box.parentElement.children].indexOf(box):-1,ok=n=>n<(mode=='train'?2:4)&&(mode=='train'||types[n]!='off');nextDye([h.hold,h.moved&&at>=0&&(mode=='train'||types[at]=='cpu')?at:null,mode=='train'?0:i].find(n=>n!=null&&n>=0&&ok(n)),turn);continue}
-if(NE){if(hit('s'))NE.edit?NE.key('s'):closeNamer();else if(hit('go'))NE.edit?NE.key('go'):closeNamer();else if(hit('a')&&t?.closest('#namer'))t.click();continue}if(hit('a')&&t?.disabled)sfx('no');if(hit('a')&&t){if(css&&t.matches('.who'))h.hold=[...t.closest('.panels').children].indexOf(t.parentElement);
+if(NE){if(hit('s'))NE.edit?NE.key('s'):closeNamer();else if(hit('go'))NE.edit?NE.key('go'):closeNamer();else if(hit('a')&&t?.closest('#namer'))t.click();continue}if(hit('a')&&discPress(i,h,t)||hit('s')&&discBack(i))continue;if(hit('a')&&t?.disabled)sfx('no');if(hit('a')&&t){if(css&&t.matches('.who'))h.hold=[...t.closest('.panels').children].indexOf(t.parentElement);
 if(css&&t.matches('.tile')){const s=h.hold??(mode=='train'?0:i);if(mode=='vs'&&types[s]=='off')types[s]='hmn';pick=s;h.hold=null}t.click()}
 else if(hit('s')&&playing&&tm)tmenu(false);else if(!$('upd').hidden){if(hit('s'))($('uno').hidden?$('uyes'):$('uno')).click();else if(hit('go'))$('uyes').click()}else if(hit('s')&&!$('quit').hidden)$('no').click();else if(hit('s')&&!$('bye').hidden)$('again').click();
-else if(hit('s'))($('settings').hidden?document.querySelector('#title:not([hidden]) #tback,#sounds:not([hidden]) .bar button,#howto:not([hidden]) .bar button,#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
+else if(hit('s'))($('settings').hidden?document.querySelector('#title:not([hidden]) #tback,#omenu:not([hidden]) #omback,#sounds:not([hidden]) .bar button,#howto:not([hidden]) .bar button,#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
 else if(hit('go')&&$('quit').hidden&&$('bye').hidden)(!$('results').hidden?$('tocss'):!$('title').hidden?document.querySelector('#title button[data-m=vs]'):$('menu').hidden?document.querySelector('#online:not([hidden]) #quick:not(:disabled)'):css?document.querySelector('.ready'):t?.matches('.tile')?t:document.querySelector('.stages .tile'))?.click()}
-document.querySelectorAll('.hov').forEach(e=>over.has(e)||e.classList.remove('hov'));over.forEach(e=>e.classList.add('hov'));
+drawDiscs();document.querySelectorAll('.hov').forEach(e=>over.has(e)||e.classList.remove('hov'));over.forEach(e=>e.classList.add('hov'));
 requestAnimationFrame(cursors)}
 requestAnimationFrame(cursors);
 addEventListener('gamepadconnected',()=>{if(!$('keys').hidden)keys()});
@@ -3009,13 +3035,14 @@ Basics:[['Goal','Knock the others off the screen. Everyone has 4 lives, and the 
 ['Fast fall','Press down while falling to drop faster.'],
 ['Get back to the stage','Use your double jump first, then up special. You grab the ledge when you fall next to it.'],
 ['On the ledge','Jump, attack to climb up hitting, shield to roll up, press toward the stage to climb, or away to let go.'],
+['More players','In Versus, press any button on another controller. That player gets a hand and a fighter.'],
 ['Pause','Press Start on a controller, or Enter, P or Escape on a keyboard. Online fights keep going.']],
 Attacks:[['Attack','Press it alone for a jab, with a direction for a tilt, or while running for a dash attack.'],
 ['Strong attack','Big launching hits to the side, up or down. On a controller, flick the right stick or C-stick.'],
 ['In the air','Attack with no direction, forward, back, up or down gives five different moves. The right stick or C-stick works too.'],
 ['Special','Alone, to the side, up or down. Each fighter has their own four.'],
 ['Charged specials','Some specials get stronger the longer you charge them, like Gorillum’s punch.'],
-['Grab and throw','Grab beats shields. Then press a direction to throw, or attack to hit first.'],
+['Grab and throw','Grab beats shields. Then push the left stick or C-stick to throw that way, or press attack to hit first.'],
 ['Banana peels and bombs','Press attack next to a banana peel to pick it up. Attack with a direction throws what you hold.']],
 Defense:[['Shield','Hold it to block. It shrinks as you use it, and if it breaks you are stunned.'],
 ['Dodge on the ground','While shielding, press left or right to roll, or down to dodge on the spot.'],
@@ -3037,7 +3064,7 @@ const top=el('div','bar','',m);el('button','','Back',top).onclick=closeHow;el('h
 const row=el('div','htabs','',m);[...Object.keys(HOWTO),'Controls'].forEach(t=>{const b=el('button','',t,row);b.setAttribute('aria-pressed',t==howTab);b.onclick=()=>howto(t)});
 if(howTab!='Controls'){const g=el('div','hlist','',m);HOWTO[howTab].forEach(([a,b])=>{const c=el('div','','',g);el('strong','',a,c);el('span','',b,c)});return}
 const kind=(map,k)=>a=>a=='w'?'Light tilt':'lrud'.includes(a)?'Left stick':[...(map[a]||[]).map(x=>x[0]=='b'?k&&BTN[k][x.slice(1)]||'Button '+x.slice(1):'Stick'),...(a=='t'?[k=='xbox'?'Right stick':'C-stick']:[])].join(', ')||'Not set';
-const g0=pads()[0],std=g0?.mapping=='standard',k0=g0&&(std?GCPAD.test(g0.id)?'':'xbox':GCPAD.test(g0.id)?'gc':''),key=n=>a=>keysIn(K[n][a]).map(k=>label(k).replace(/^(Shift|Control|Alt)(Left|Right)$/,'$2 $1').replace('Decimal','.')).join(' or ')||'Not set',cols=[['Player 1 keys',key(0)],['Player 2 keys',key(1)],...(g0?[['Your controller',kind(mapOf(g0),k0)]]:[['Xbox',kind(LAYOUT.xbox,'xbox')],['GameCube',kind(LAYOUT.gc,'gc')]])];
+const g0=padAt(0)||pads()[0],std=g0?.mapping=='standard',k0=g0&&(std?GCPAD.test(g0.id)?'':'xbox':GCPAD.test(g0.id)?'gc':''),key=n=>a=>keysIn(K[n][a]).map(k=>label(k).replace(/^(Shift|Control|Alt)(Left|Right)$/,'$2 $1').replace('Decimal','.')).join(' or ')||'Not set',cols=[['Player 1 keys',key(0)],['Player 2 keys',key(1)],...(g0?[['Your controller',kind(mapOf(g0),k0)]]:[['Xbox',kind(LAYOUT.xbox,'xbox')],['GameCube',kind(LAYOUT.gc,'gc')]])];
 const g=el('div','hkeys','',m);g.style.gridTemplateColumns='1.3fr'+' 1fr'.repeat(cols.length);['Action',...cols.map(c=>c[0])].forEach(t=>el('strong','',t,g));
 for(const a in NAMES){el('b','',NAMES[a],g);cols.forEach(c=>el('span','',c[1](a),g))}
 el('p','','A name picked on character select can have its own buttons.',m);el('button','hgo','Change controls',m).onclick=()=>{m.hidden=true;backTo='howto';openKeys(null)}}
@@ -3052,7 +3079,7 @@ $('sacc').onclick=()=>{$('settings').hidden=true;backTo='settings';openAcct()};
 // ---------- menu backdrop, live fighters, screen wipes and hit sparks. All of this is drawing only and never touches the fight ----------
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,BG=$('bg'),B=BG.getContext('2d'),FXC=$('fxc'),F2=FXC.getContext('2d'),DISP='Kanit,system-ui';
 document.fonts?.load('italic 900 40px Kanit').catch(()=>{});
-const SCREENS=['press','title','settings','sounds','howto','keys','acct','results','online','menu'],MODE={vs:['#ff3b52','Up to four fighters on one screen, players or computers.'],goonline:['#2f8bff','Quick match with anyone, or share a lobby code with a friend.'],train:['#16b364','Practice combos on a dummy at your own pace.'],opt:['#9a5bff','Account, sounds, controls, how to play and updates.'],exit:['#7c86ad','Leave Skyledge.'],tback:['#ff9d2e','Return to the title screen.']};
+const SCREENS=['press','title','omenu','settings','sounds','howto','keys','acct','results','online','menu'],MODE={vs:['#ff3b52','Up to four fighters on one screen, players or computers.'],goonline:['#2f8bff','Quick match with anyone, or share a lobby code with a friend.'],train:['#16b364','Practice combos on a dummy at your own pace.'],opt:['#9a5bff','Account, sounds, controls, how to play and updates.'],exit:['#7c86ad','Leave Skyledge.'],tback:['#ff9d2e','Return to the title screen.']};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),css=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,out3=t=>1-Math.pow(1-t,3);
 let ac=rgb('#ff3b52'),acTo='#ff3b52',cur='vs',key='',sub='',word='Skyledge',picks='',wipe=null,sparks=[],enterT=0,lastUi=0,uiN=0;
 const setAc=c=>{if(c==acTo)return;acTo=c;document.documentElement.style.setProperty('--ac',c)};
@@ -3087,7 +3114,7 @@ B.fillStyle='#fff';for(let i=0;i<11;i++){const x=((i*.137+T*(.02+i%4*.014))%1.3-
 B.fillStyle=css(ac.map(v=>v*.4+150));for(let i=0;i<34;i++){const p=(i*.173+T*(.04+i%5*.016))%1,x=(i*.6180339%1+Math.sin(T*.7+i)*.01)*w,s=w*(.0012+i%3*.001);B.globalAlpha=.8*Math.sin(p*Math.PI);B.fillRect(x,h*(1-p),s*2,s*2)}
 // the screen's name running along behind everything
 const fs=h*.3;B.font=`italic 900 ${fs}px ${DISP}`;B.textBaseline='alphabetic';B.textAlign='left';B.lineWidth=Math.max(1,w/700);B.strokeStyle='#fff';B.globalAlpha=.075;const tw=B.measureText(word+'  ').width;if(tw>20)for(let x=-(T*46%tw);x<w;x+=tw)B.strokeText(word,x,h*.93);
-B.globalAlpha=1;if(!$('press').hidden)parade(w,h,T);const onT=!$('title').hidden,onR=!$('results').hidden;
+B.globalAlpha=1;if(!$('press').hidden)parade(w,h,T);const onT=!$('title').hidden||!$('omenu').hidden,onR=!$('results').hidden;
 if(onT||onR){if(onT&&heroT&&now-heroT>TURN&&!still){let i;do i=Math.random()*TYPES.length|0;while(TYPES[i]==hero.t);hero=new Star(i,0,0);heroT=heroIn=now}if(!heroT)heroT=heroIn=now;
 const wide=innerWidth>=900,in1=still?1:out3(Math.min(1,(now-heroIn)/450));hero.shoot(5.4,42);const H=h*(wide?1.18:.8),W=H*16/9,x=(onR?w*(wide?.235:.5):w*(wide?.735:.62))-W/2+(onR?-1:1)*(1-in1)*w*.5,y=h*(wide?-.1:onR?.02:.24);
 G2.globalCompositeOperation='source-over';G2.clearRect(0,0,640,360);G2.drawImage(R3.domElement,0,0,640,360);G2.globalCompositeOperation='source-in';G2.fillStyle=css(ac);G2.fillRect(0,0,640,360);
@@ -3101,6 +3128,47 @@ const ids=[...new Set(seen.map(s=>s[0]))];for(const i of ids)if(!PAR[i]){const c
 const todo=ids.filter(i=>!PAR[i].done);for(const i of todo.length?todo.slice(0,2):still?[]:[ids[uiN*2%ids.length],ids[(uiN*2+1)%ids.length]]){const o=PAR[i],s=o.s;s.idle??=performance.now()-i*700;const x=o.c.getContext('2d');s.pose1();x.clearRect(0,0,640,480);x.drawImage(R3.domElement,120*q,0,720*q,540*q,0,0,640,480);o.done=true}
 for(const[i,x]of seen){if(!PAR[i].done)continue;const y=h*.36;B.globalAlpha=1;B.drawImage(PAR[i].c,x,y,W,H)}
 const g=B.createLinearGradient(0,h*.3,0,h);g.addColorStop(0,'#07091800');g.addColorStop(.72,'#07091866');g.addColorStop(1,'#070918f0');B.fillStyle=g;B.fillRect(0,h*.3,w,h*.7)}
+// ---------- discs on the character screens ----------
+// by: null = resting on a fighter, 'm' = on the mouse, a number = in that player's hand
+const DISCS=[0,1,2,3].map(n=>({n,by:null,x:0,y:0,e:null}));let dmx=innerWidth/2,dmy=innerHeight/2,dragX=0,dragY=0,freshDisc=false;
+const discRoot=el('div','','',document.body);discRoot.id='discs';discRoot.setAttribute('aria-hidden','true');
+// which character screen is open, if any
+const discScreen=()=>!$('menu').hidden&&!step2?'menu':!$('online').hidden&&!prac?'online':'';
+const discTiles=()=>[...document.querySelectorAll('#'+discScreen()+' .grid:not(.stages) .tile')];
+const discUsed=(n,w)=>w=='online'?!n:mode=='train'?n<2:types[n]!='off';
+const heldBy=who=>DISCS.find(d=>d.by===who);
+function discTake(d,who){d.by=who;d.was=pick;d.e?.classList.add('held');sfx('tick',1.3);if(discScreen()=='menu')pick=d.n;if(!still)burst2(d.x,d.y,PCOL[d.n],6,4)}
+// puts a carried disc down on a fighter, at the spot it was let go
+function discDrop(d,tile,x,y){const w=discScreen(),i=discTiles().indexOf(tile);if(i<0||tile.disabled)return false;const r=tile.getBoundingClientRect();d.by=null;discAt[d.n]=[Math.max(.12,Math.min(.88,(x-r.left)/r.width)),Math.max(.2,Math.min(.62,(y-r.top)/r.height))];
+if(w=='online'){const at=discAt[0];tile.click();discAt[0]=at}else{const same=sel[d.n]==i;sel[d.n]=i;pick=d.was;reset();menu();sfx(same?'ok':'slam')}if(!still)burst2(x,y,PCOL[d.n],16,8);return true}
+function discHome(d){d.by=null;d.t=performance.now();if(discScreen()=='menu'){pick=d.was;menu()}else online$=''}
+// A on a controller. true when the press was about a disc
+function discPress(i,h,t){const w=discScreen();if(!w||!$('upd').hidden)return false;const c=heldBy(i),tile=t?.matches('.tile')?t:null;
+if(c){if(tile&&!tile.disabled)return discDrop(c,tile,h.x,h.y);if(!t)return true;discHome(c);return false}
+if(w=='online'&&(!chosen||discTiles()[0]?.disabled))return false;
+const may=d=>d.by===null&&d.on&&(d.n==i||w=='online'||mode=='train'||types[d.n]=='cpu'||!padAt(d.n)),card=w=='menu'&&t?.matches('.who')?DISCS[[...t.closest('.panels').children].indexOf(t.parentElement)]:null;if(card&&card.on){if(may(card)){h.hold=null;discTake(card,i)}else sfx('no');return true}
+const near=DISCS.filter(d=>may(d)&&Math.hypot(d.x-h.x,d.y-h.y)<d.s*.75).sort((a,b)=>(b.n==i)-(a.n==i))[0];
+if(near){h.hold=null;discTake(near,i);return true}return false}
+function discBack(i){const c=heldBy(i);if(!c)return false;discHome(c);sfx('back');return true}
+addEventListener('pointermove',v=>{dmx=v.clientX;dmy=v.clientY},true);
+addEventListener('pointerdown',v=>{dmx=v.clientX;dmy=v.clientY;const e=v.target.closest?.('.disc');if(!e||v.button||heldBy('m'))return;const d=DISCS[e.dataset.n];if(d.by!==null)return;v.preventDefault();dragX=dmx;dragY=dmy;freshDisc=true;discTake(d,'m')},true);
+addEventListener('pointerup',v=>{const d=heldBy('m');if(!d||!freshDisc)return;setTimeout(()=>freshDisc=false);if(Math.hypot(v.clientX-dragX,v.clientY-dragY)<12)return;const t=document.elementFromPoint(v.clientX,v.clientY)?.closest('.tile');if(!(t&&discDrop(d,t,v.clientX,v.clientY)))discHome(d)},true);
+addEventListener('click',v=>{const d=heldBy('m');if(!d){if(freshDisc)v.stopImmediatePropagation();return}if(freshDisc){v.stopImmediatePropagation();v.preventDefault();return}
+const t=v.target.closest?.('.tile');if(t){v.stopImmediatePropagation();v.preventDefault();if(!discDrop(d,t,v.clientX,v.clientY))discHome(d)}else discHome(d)},true);
+addEventListener('keydown',v=>{const d=heldBy('m');if(d&&v.code=='Escape'){v.stopImmediatePropagation();discHome(d);sfx('back')}},true);
+// while a disc is carried over a fighter, the player's panel already shows them
+function discPeek(d,w,i){const b=w=='menu'?document.querySelectorAll('#menu .panels .panel .who')[d.n]:document.querySelector('#online .panels .panel .who'),c=b?.querySelector('.face');if(!c||c.type===i)return;c.type=i;const k=[i,c.who%2,'idle',c.pal].join();if(!faces[k])portrait(i,c.who,document.createElement('div'),'idle',c.pal);plain(c);const s=b.querySelector('strong');if(s)s.textContent=TYPES[i].name}
+function drawDiscs(){const w=discScreen(),show=w&&!(w=='menu'&&nopen.some(Boolean));discRoot.hidden=!show;document.documentElement.classList.toggle('carry',!!(w&&heldBy('m')));if(!w){for(const d of DISCS){d.by=null;d.on=false}return}
+const T=discTiles();if(!T.length)return;for(const d of DISCS){const n=d.n;if(!discUsed(n,w)){d.on=false;d.by=null;if(d.e)d.e.hidden=true;continue}
+if(!d.e){d.e=el('div','disc','',discRoot);d.e.dataset.n=n;d.e.style.setProperty('--pc',PCOL[n]);d.l=el('i','','',d.e)}
+const label=w=='online'?'You':mode=='train'?(n?'CPU':'P1'):types[n]=='cpu'?'CPU':'P'+(n+1);if(d.l.textContent!=label){d.l.textContent=label;d.e.classList.toggle('cpu',label.length>2)}
+// nobody picked online yet: the disc waits in your hand
+const free=w=='online'&&!chosen,who=free?(root().contains('pad')?0:'m2'):d.by,h=typeof who=='number'?hands[who]:null,i=w=='online'?osel:sel[n],r=T[i]?.getBoundingClientRect();if(!r)continue;
+const s=Math.round(Math.max(26,Math.min(46,r.width*.21)));if(d.s!=s){d.s=s;d.e.style.setProperty('--s',s+'px')}
+let x,y;if(who!==null){x=h?h.x-4:dmx+8;y=h?h.y-9:dmy+12;const u=T.findIndex(t=>{const q=t.getBoundingClientRect(),a=h?h.x:dmx,b=h?h.y:dmy;return a>=q.left&&a<=q.right&&b>=q.top&&b<=q.bottom});if(!free&&u>=0)discPeek(d,w,u)}
+else{const at=discAt[n]||[[.86,.24],[.14,.24],[.86,.56],[.14,.56]][n];x=r.left+r.width*at[0];y=r.top+r.height*at[1]}
+const k=still||!d.on||who!==null?1:.45;d.x+=(x-d.x)*k;d.y+=(y-d.y)*k;if(Math.hypot(x-d.x,y-d.y)<.6){d.x=x;d.y=y}
+if(!d.on){d.on=true;d.e.hidden=false}d.e.classList.toggle('held',who!==null);d.e.classList.toggle('fixed',!!T[0].disabled);d.e.style.transform=`translate(${d.x}px,${d.y}px)`}}
 // ---------- updates ----------
 // The Windows app has the updater; an older app only updates when it starts, so there the game can only look and say so. The web page is always the newest version
 const APP=location.protocol=='skyledge:',FEED='https://raw.githubusercontent.com/CalMc22/ProjectPlat/main/update/latest.json';let updBusy=false;
@@ -3147,11 +3215,11 @@ const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.
 function onUi(){const[id,e,k,s]=screenNow(),fresh=k!=key,tab=!fresh&&s!=sub;if(id=='none')return;
 const names=e?[...e.querySelectorAll('.panel .who')].map(q=>(q.querySelector('strong')?.textContent||'')+(q.querySelector('.face')?.pal??'')):[];
 if(fresh||tab){if(e){for(const q of e.querySelectorAll('.grid,.panels,.hlist,.ranks,.htabs'))[...q.children].forEach((c,i)=>c.style.setProperty('--i',i));if(id=='settings'||id=='sounds')[...e.children].forEach((c,i)=>c.style.setProperty('--i',i));e.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>SCREENS.forEach(q=>$(q).classList.remove('enter')),1700)}
-if(fresh){if(id=='title')setCur(titleBtns.find(b=>modeId(b)==cur));else if(id=='press')setAc('#ff9d2e');else if(id=='menu'&&!step2)setAc(mode=='vs'?'#ff3b52':'#16b364');else if(id=='online')setAc('#2f8bff');else if(['settings','sounds','howto','keys','acct'].includes(id))setAc('#9a5bff');
+if(fresh){if(id=='title')setCur(titleBtns.find(b=>modeId(b)==cur));else if(id=='press')setAc('#ff9d2e');else if(id=='menu'&&!step2)setAc(mode=='vs'?'#ff3b52':'#16b364');else if(id=='online'||id=='omenu')setAc('#2f8bff');else if(['settings','sounds','howto','keys','acct'].includes(id))setAc('#9a5bff');
 if(id=='results'){const p=roster.slice().sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(b.dead||0)-(a.dead||0))[0];if(p){hero=new Star(TYPES.indexOf(p.t),p.i,palOf(p.i));heroIn=heroT=performance.now();setAc(PCOL[p.i])}}
 word=id=='title'||id=='press'?'Skyledge':e&&e.querySelector('.bar h2,.win')?.textContent||word;if(key)sfxWipe();if(key&&!still)wipe={t:performance.now(),c:acTo};if(id=='title'&&key){heroIn=performance.now()}}}
 else if(e){if(e.classList.contains('enter')&&(id=='menu'||id=='online')&&performance.now()-entered>150)e.classList.remove('enter');
-const was=picks.split('|');if((id=='menu'||id=='online')&&was.length==names.length)names.forEach((n,i)=>{if(n&&n!=was[i]){const q=e.querySelectorAll('.panel .who')[i];if(n.replace(/\d+$/,'')!=was[i].replace(/\d+$/,'')){q.classList.add('slam');sfx('slam');burst2(...mid(q),PCOL[i],22,10)}else{sfx('dye',1+palOf(i)*.03);burst2(...mid(q),PCOL[i],8,6)}}})}
+const was=picks.split('|');if((id=='menu'||id=='online')&&was.length==names.length)names.forEach((n,i)=>{if(n&&n!=was[i]){const q=e.querySelectorAll('.panel .who')[i];if(n.replace(/\d+$/,'')!=was[i].replace(/\d+$/,'')){q.classList.add('slam');sfx('slam');burst2(...mid(q),PCOL[i],22,10)}else{sfx('dye');burst2(...mid(q),PCOL[i],8,6)}}})}
 if(fresh||tab)entered=performance.now();key=k;sub=s;picks=names.join('|');fxFrame()}
 let entered=0;const seeUi=new MutationObserver(onUi);for(const k of SCREENS)seeUi.observe($(k),{attributes:true,attributeFilter:['hidden'],childList:true});seeUi.observe(document.body,{attributes:true,attributeFilter:['class']});
 new MutationObserver(()=>{if(!$('namer').hidden){$('namer').classList.add('pop');setTimeout(()=>$('namer').classList.remove('pop'),300)}}).observe($('namer'),{attributes:true,attributeFilter:['hidden']});
@@ -3182,8 +3250,8 @@ X.globalAlpha=end;X.translate(480,270);const z=(still?1:1+Math.pow(1-Math.min(1,
 $('opt').onclick=()=>{$('title').hidden=true;$('settings').hidden=false;fsLabel()};$('optback').onclick=()=>{$('settings').hidden=true;$('title').hidden=false};
 document.querySelectorAll('#title button[data-m]').forEach(b=>b.onclick=()=>{goFull();mode=b.dataset.m;title=false;step2=false;pick=0;reset();menu();screen()});
 addEventListener('keydown',e=>{if(!playing)return;if(e.code=='Enter'&&over&&!N&&!tm)reset()});
-function screen(){$('results').hidden=true;document.body.classList.toggle('play',playing);$('title').hidden=!title||atPress;$('press').hidden=!title||!atPress;C.hidden=!playing;$('menu').hidden=playing||title||onl;$('online').hidden=playing||!onl;$('train').hidden=!(playing&&tm)}
-$('back').onclick=()=>{if(onl)return closeOnline();playing=false;title=true;reset();screen();menu()};
+function screen(){$('results').hidden=true;document.body.classList.toggle('play',playing);$('title').hidden=!title||atPress;$('press').hidden=!title||!atPress;C.hidden=!playing;$('menu').hidden=playing||title||onl||omen;$('omenu').hidden=playing||title||!omen;$('online').hidden=playing||!onl;$('train').hidden=!(playing&&tm)}
+$('back').onclick=()=>{if(onl)return backOnline();playing=false;title=true;reset();screen();menu()};
 const O={dummy:['stand','walk','jump','crouch','shield','attack','cpu','human'],dums:[1,2,3],di:['none','away','random'],speed:[1,.5,.25]};
 const BEST=(()=>{try{const o=JSON.parse(localStorage.getItem('bestCombos')||'{}'),q={};for(const t of TYPES)if(Number.isInteger(o[t.name])&&o[t.name]>0)q[t.name]=o[t.name];return q}catch(e){return{}}})();
 const T={lv:5,dums:1,di:'none',speed:1,pct:0,lock:false};let tm=false,best=0,padHeld={};
@@ -3215,7 +3283,7 @@ return{j:dummy=='jump'&&!p.air&&p.st=='idle',b:dummy=='shield',d:dummy=='crouch'
 function trainStep(){if(combo>best&&P.slice(1).some(q=>q.st=='hurt'&&q.by==P[0])){best=combo;if(P[0].t!=BAG){BEST[P[0].t.name]=best;try{localStorage.setItem('bestCombos',JSON.stringify(BEST))}catch(e){}}}for(const q of P.slice(1)){if(T.lock&&q.st!='hurt')q.pct=T.pct}}
 // Start (or Enter, P or Escape) opens and closes the menu for whoever pressed it; a press that began before the battle doesn't count
 let wasIn=false;const openMenu=i=>{if(over&&!tm&&mode!='train')return;tmenu(!tm,i);const h=hands[i],b=$('train').querySelector('button');if(tm&&h&&b){const m=$('train');h.x=innerWidth-m.offsetWidth*.25;h.y=(innerHeight-m.offsetHeight)/2+b.offsetTop+b.offsetHeight*.6;h.on=true}};
-function padTrain(){const now={};pads().forEach((g,i)=>{for(const n of[8,9])if(g.buttons[n]?.pressed)now[i+'/'+n]=1});const was=padHeld,inside=wasIn;padHeld=now;wasIn=playing;if(!playing||!inside)return;
+function padTrain(){const now={};seat.forEach((k,i)=>{const g=padAt(i);if(g)for(const n of[8,9])if(g.buttons[n]?.pressed)now[i+'/'+n]=1});const was=padHeld,inside=wasIn;padHeld=now;wasIn=playing;if(!playing||!inside)return;
 for(let i=0;i<4;i++){if(now[i+'/9']&&!was[i+'/9']){openMenu(i);return}if(mode=='train'&&now[i+'/8']&&!was[i+'/8']){reset();tmenu(false);return}}}
 const keyTaken=c=>[0,1,2,3].some(i=>(mode=='train'?!i:types[i]=='hmn')&&hasKey(nick(i)?.kb[i]||K[i],c));
 addEventListener('keydown',e=>{if(!playing||e.repeat&&e.code!='ArrowDown'&&e.code!='ArrowUp')return;const list=[...$('train').querySelectorAll('button')],on=list.indexOf(document.activeElement);
@@ -3260,7 +3328,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='35',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='37',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
@@ -3271,7 +3339,7 @@ function loadSim(s){const m=new Map;s.roster.forEach((q,i)=>m.set(q,roster[i]));
 // different browsers can disagree in the last digit of sin and cos, so numbers are rounded to the same grid after every frame
 const grid=o=>{for(const k in o){const v=o[k];if(typeof v=='number'&&v%1&&!COS.has(k))o[k]=Math.round(v*4096)/4096}};
 const simHash=()=>{let h=7;const s=JSON.stringify([roster.map(p=>[p.x,p.y,p.vx,p.vy,p.kx,p.ky,p.pct,p.stock,p.st,p.n,p.f,p.sh]),shots.map(q=>[q.x,q.y,q.v]),freeze]);for(let i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return h};
-let N=null,room=null,roomWhy='wait',onl=false,mine={v:NV,s:'idle'},online$='';
+let N=null,room=null,roomWhy='wait',onl=false,omen=false,omode='quick',mine={v:NV,s:'idle'},online$='';
 const say=patch=>{for(const k in patch)if(patch[k]===null)delete mine[k];else mine[k]=patch[k];try{room?.presence(patch)?.catch(()=>{})}catch(e){}};
 const everyone=()=>{try{return room?room.peers():[]}catch(e){return[]}},myPeer=()=>everyone().find(q=>q.sameTab)?.peer;
 const others=()=>everyone().filter(q=>!q.sameTab&&q.kind=='viewer'&&q.presence?.v===NV),peerOf=id=>others().find(q=>q.peer==id);
@@ -3318,7 +3386,12 @@ if(p.rotT!=tick){p.rotT=tick;p.rot=fly?want%360:(q=>q+(want-q)*.3)((p.rot||0)>18
 put(m,'sack',c,[0,0],0,17,54,17);put(m,'knot',c,[0,-51],0,17,9,17);const band=(y,r,t,col)=>{const q=put(m,'ring',col,[0,y],0,r,r,t);q.rotation.x=1.5708};band(-51,6,9,'#7a4b26');band(-10,16.6,2.5,'#a9824f');
 const patch=(r,z,col)=>{const q=put(m,'disc',col,[0,-28],z,r,1.2,r);q.rotation.x=1.5708};patch(10,15.2,'#c8402f');patch(6.8,15.8,'#f7efe0');patch(3.4,16.4,'#c8402f');
 const sq=p.st=='land'?.88:1;m.o.position.set(p.x-480,390-p.y,0);m.o.scale.set(p.f*(2-sq),sq,1);m.r.rotation.set(0,0,p.rot*Math.PI/180);m.o.visible=!(p.inv&&tick%6<3)}
-function openOnline(){if(!acct()){openAcct(openOnline);return}chosen=false;goFull();title=false;onl=true;playing=false;screen();enterLobby();lobby()}
+function openOnline(){if(!acct()){openAcct(openOnline);return}goFull();title=onl=false;omen=true;playing=false;screen()}
+function openMode(k){omode=k;chosen=false;title=omen=false;onl=true;playing=false;online$='';screen();enterLobby();lobby()}
+document.querySelectorAll('.oms button').forEach(b=>b.onclick=()=>openMode(b.dataset.o));
+$('omback').onclick=()=>{omen=false;title=true;screen()};addEventListener('keydown',e=>{if(e.code!='Escape')return;if(!$('omenu').hidden){sfx('back');$('omback').click()}else if(!$('online').hidden&&!N){sfx('back');backOnline()}});
+// Back on the online character select: to the three choices. While looking for a match it only stops looking
+function backOnline(){if(prac)return stopSearch();closeOnline();title=false;omen=true;screen()}
 function closeOnline(){if(prac)return stopSearch();if(N&&playing&&!over&&N.fr>160)record('l');netEnd();onl=false;title=true;say({s:'off',to:null,tk:null,code:null,cc:null,lock:null,n:null});reset();screen();menu()}
 const seek=(s,extra={})=>say({s,tk:token(),to:null,code:null,cc:null,lock:null,n:null,no:null,...extra}),free=q=>['seek','ask','code'].includes(q.presence.s)&&!q.presence.lock;
 let badCode=0;
@@ -3373,21 +3446,21 @@ if(N.endF&&N.fr>N.endF+130&&conf>=N.endF)results()}
 function leaveNet(){if(playing&&!over&&N.fr>160)record('l');netEnd();enterLobby();screen()}
 function netButtons(add){const b=add('rematch','Rematch',()=>{if(N&&!N.wait){lockIn();b.textContent='Waiting for '+N.name+'...';b.disabled=true}});add('tocss','Change fighter or leave',leaveNet);add('tomain','Main menu',closeOnline)}
 // laid out like the offline character select: fighters on top, then the big button, then a row of panels
-function drawLobby(me,all){if(prac)return;const m=$('online'),x=mine,a=acct(),ready=room&&me,key=JSON.stringify([ready,roomWhy,x.s,x.to,x.code,x.cc,osel,opal,chosen,!!N,a?.name,a?.on,!!pads().length]);if(key==online$)return;online$=key;
+function drawLobby(me,all){if(prac)return;const m=$('online'),x=mine,a=acct(),ready=room&&me,key=JSON.stringify([omode,ready,roomWhy,x.s,x.to,x.code,x.cc,osel,opal,chosen,!!N,a?.name,a?.on,!!pads().length]);if(key==online$)return;online$=key;
 const typing=document.activeElement?.closest?.('#online input'),keep=typing&&[typing.id,typing.value,typing.selectionStart],codeText=$('codein')?.value||'';m.innerHTML='';
-const idle=x.s=='idle'&&!N,top=el('div','bar','',m);if(!N)el('button','','Back',top).onclick=closeOnline;el('h2','',N?'Match found':chosen?'Online':'Choose your fighter',top);el('span','',a?a.name+': '+a.on.w+' W, '+a.on.l+' L':'',top);
+const idle=x.s=='idle'&&!N,top=el('div','bar','',m);if(!N)el('button','','Back',top).onclick=backOnline;el('h2','',N?'Match found':{quick:'Quickplay',make:'Make lobby',join:'Join lobby'}[omode],top);el('span','',a?a.name+': '+a.on.w+' W, '+a.on.l+' L':'',top);
 if(!ready){el('p','olead',roomWhy=='none'?'Online play isn\u2019t available in this window. Use the Skyledge Windows app, or open the game from its claude.ai page while signed in.':roomWhy=='lost'?'The connection to online play was closed. Reload the page to try again.':'Connecting...',m);return}
 const pick=()=>{try{localStorage.setItem('onlinePick',JSON.stringify([osel,opal]))}catch(e){}say({sel:osel,pal:opal});lobby()};
-const g=el('div','grid','',m);TYPES.forEach((t,i)=>{const b=el('button','tile','',g);b.style.background='linear-gradient(#fff6,'+t.dark+')';portrait(i,0,b,'idle',0);el('strong','',t.name,b);const tags=el('div','tags','',b);if(chosen&&i==osel)el('i','p0','You',tags);b.setAttribute('aria-pressed',chosen&&i==osel);b.disabled=!idle;b.onclick=()=>{if(i!=osel)opal=0;osel=i;chosen=true;pick()}});
-const go=el('button','ready',N?'Starting the fight...':x.s=='code'?'Waiting for someone to join...':x.s=='ask'?'Joining lobby '+x.cc+'...':x.s=='seek'?'Looking for an opponent...':chosen?'Quick match':'Choose a fighter to play online',m);go.id='quick';go.disabled=!idle||!chosen;go.onclick=()=>{seek('seek');startPrac();lobby()};
+const g=el('div','grid','',m);TYPES.forEach((t,i)=>{const b=el('button','tile','',g);b.style.background='linear-gradient(#fff6,'+t.dark+')';portrait(i,0,b,'idle',0);el('strong','',t.name,b);b.setAttribute('aria-pressed',chosen&&i==osel);b.disabled=!idle;b.onclick=()=>{if(i!=osel)opal=0;osel=i;chosen=true;pick()}});
+const go=el('button','ready',N?'Starting the fight...':x.s=='code'?'Waiting for someone to join...':x.s=='ask'?'Joining lobby '+x.cc+'...':x.s=='seek'?'Looking for an opponent...':chosen?{quick:'Quickplay',make:'Make lobby',join:'Join lobby'}[omode]:'Choose your fighter',m);go.id='quick';go.disabled=!idle||!chosen;let tryJoin;go.onclick=()=>{if(omode=='make'){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',q=crypto.getRandomValues(new Uint32Array(5));seek('code',{code:[...q].map(n=>A[n%A.length]).join('')});lobby()}else if(omode=='join')tryJoin?.();else{seek('seek');startPrac();lobby()}};
 const row=el('div','panels','',m),panel=c=>el('div','panel '+c,'',row);
 {const box=panel(chosen?'p0':'off'),b=el('div','who','',box);if(chosen){portrait(osel,0,b,'idle',opal);el('small','',nick(0)?'You, with '+nick(0).name+'’s controls':'You',b);el('strong','',TYPES[osel].name,b);const sw=el('div','dyes','',box);PALS.forEach((q,j)=>{const d=el('button','','',sw);d.title=q.name;d.setAttribute('aria-label','Colour: '+q.name);d.setAttribute('aria-pressed',j==opal);d.disabled=!idle;
 const[c,e]=j?[q.m,/\+/.test(q.name)?q.a:q.m]:[TYPES[osel].col,TYPES[osel].dark];d.style.background=q.shine?'linear-gradient(135deg,'+q.d+','+q.l+' 45%,'+q.m+' 60%,'+q.d+')':'linear-gradient(135deg,'+c+' 50%,'+e+' 50%)';d.onclick=()=>{opal=j;pick()}});el('small','dye',PALS[opal].name,box)}else el('small','','No fighter',b)}
 {const b=el('div','who','',panel(N?'p1':'off'));el('span','oask','?',b);el('small','','Opponent',b);el('strong','',N?N.name:x.s=='idle'?'':'Waiting...',b)}
-{const b=el('div','who opt','',panel('p3'));el('strong','',x.s=='code'?'Your lobby code':'Create a lobby',b);if(x.s=='code'){el('p','ocode',x.code,b);el('small','','Send this code to the person you want to fight.',b);el('button','','Cancel',b).onclick=()=>{seek('idle');lobby()}}
-else{el('small','','Get a random code to give to a specific person.',b);const c=el('button','obig','Create a lobby',b);c.disabled=!idle||!chosen;c.onclick=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',q=crypto.getRandomValues(new Uint32Array(5));seek('code',{code:[...q].map(n=>A[n%A.length]).join('')});lobby()}}}
-{const b=el('div','who opt','',panel('p2'));el('strong','','Join a lobby',b);if(x.s=='ask'){el('p','ocode',x.cc||'',b);el('button','','Cancel',b).onclick=()=>{seek('idle');lobby()}}
-else{el('small','','Type the code someone gave you.',b);const cd=field('codein','Code',codeText,5,b),join=()=>{if(!chosen){netNote('Choose a fighter first.');return}const v=cd.value.trim().toUpperCase();if(/^[A-Z0-9]{5}$/.test(v)){badCode=0;seek('ask',{cc:v});cd.value='';lobby()}else netNote('Lobby codes are 5 letters or numbers.')};cd.disabled=!idle;cd.addEventListener('keydown',e=>{if(e.key=='Enter')join()});const j=el('button','obig','Join',b);j.disabled=!idle||!chosen;j.onclick=join}}
+if(omode=='make'){const b=el('div','who opt','',panel('p3'));el('strong','','Your lobby code',b);if(x.s=='code'){el('p','ocode',x.code,b);el('small','','Send this code to the person you want to fight.',b);el('button','','Cancel',b).onclick=()=>{seek('idle');lobby()}}
+else el('small','','Pick a fighter and press Make lobby. You get a random code to give to a friend.',b)}
+if(omode=='join'){const b=el('div','who opt','',panel('p2'));el('strong','','Lobby code',b);if(x.s=='ask'){el('p','ocode',x.cc||'',b);el('button','','Cancel',b).onclick=()=>{seek('idle');lobby()}}
+else{el('small','','Type the code your friend gave you, then press Join lobby.',b);const cd=field('codein','Code',codeText,5,b),join=()=>{if(!chosen){netNote('Choose a fighter first.');return}const v=cd.value.trim().toUpperCase();if(/^[A-Z0-9]{5}$/.test(v)){badCode=0;seek('ask',{cc:v});cd.value='';lobby()}else netNote('Lobby codes are 5 letters or numbers.')};cd.disabled=!idle;cd.addEventListener('keydown',e=>{if(e.key=='Enter')join()});tryJoin=join}}
 if(pads().length)el('small','dye','Change colour: LB / RB on Xbox, L / R triggers on GameCube',m);
 if(!WIRE){const f=el('div','ofoot','',m);el('small','','On this page, both players need to be signed in to Claude. The Windows app needs no sign-in.',f);const sh=document.createElement('claude-share');sh.textContent='Invite';f.append(sh)}
 if(keep){const i=$(keep[0]);if(i){i.value=keep[1];i.focus();try{i.setSelectionRange(keep[2],keep[2])}catch(e){}}}}
@@ -3483,7 +3556,7 @@ function sfxFor(b){const t=b.textContent.trim(),is=q=>b.matches(q);
 if(is('.vol button')){const x=b.closest('.xv'),v=x?+x.querySelector('input').value:b.closest('.sfxv')?sfxVol:vol;return['tick',.8+v/160]}
 if(is('.nkeys button')||t=='Space'&&is('#namer button'))return['type'];if(t=='Erase')return['erase'];
 if(is('#no,#uno')||/^(Back|Not now|Cancel|Main menu|Main Menu|Stop searching|Quit.*|Press again to quit|Leave.*)$/.test(t)&&!b.dataset.m)return['back'];
-if(t=='Resume')return['close'];if(t=='Restart match')return['big'];if(is('.stages .tile'))return['start'];if(is('#title button[data-m],#goonline,.ready,#quick'))return['big'];if(is('#exit'))return['open'];
+if(t=='Resume')return['close'];if(t=='Restart match')return['big'];if(is('.stages .tile'))return['start'];if(is('#title button[data-m],.oms button,#goonline,.ready,#quick'))return['big'];if(is('#exit'))return['open'];
 if(is('.htabs button'))return['tab'];if(is('.dyes button,[aria-pressed],.nbar,.lvb,#train button,#keys :not(.bar)>button,#fs,.npages button')||/^(Human|CPU|Off)$/.test(t))return['tog'];return['ok']}
 const sfxQuiet=()=>playing&&!tm;
 addEventListener('click',v=>{const b=v.target.closest?.('button');if(b&&!b.disabled)sfx(...sfxFor(b))},true);
