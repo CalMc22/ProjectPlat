@@ -82,7 +82,16 @@ body:not(.play){background:var(--night);color-scheme:dark}
 #title button::after{content:'';position:absolute;top:-20%;bottom:-20%;left:-40%;width:60px;transform:skewX(-20deg);background:#fff6;opacity:0}
 #title button.cur,#title button:focus-visible{transform:translateX(26px) scale(1.05);filter:none;outline:0}#title button.cur::before{transform:none}#title button.cur::after{animation:swipe 1.5s .1s infinite}@keyframes swipe{0%{left:-20%;opacity:.8}45%,100%{left:120%;opacity:.8}}
 #title button:active{transform:translateX(34px) scale(.98)}
-#title [data-m=vs]{--c:#ff3b52;--n:0}#title #goonline{--c:#2f8bff;--n:1}#title [data-m=train]{--c:#16b364;--n:2}#title #opt{--c:#9a5bff;--n:3}#title #exit{--c:#7c86ad;--n:4}
+#title [data-m=vs]{--c:#ff3b52;--n:0}#title #goonline{--c:#2f8bff;--n:1}#title [data-m=train]{--c:#16b364;--n:2}#title #opt{--c:#9a5bff;--n:3}#title #exit{--c:#7c86ad;--n:4}#title #tback{--c:#ff9d2e;--n:5}
+/* title screen */
+#press{position:fixed;inset:0;z-index:3;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:clamp(18px,6vh,70px) 20px clamp(34px,7vh,80px);box-sizing:border-box}#press[hidden]{display:none}
+#press h2{font:italic 900 clamp(64px,min(20vw,38vh),380px)/.86 var(--disp);letter-spacing:-.04em;margin:0;padding:.06em .16em .08em .1em;transform:rotate(-3deg);background:linear-gradient(105deg,#fff 42%,var(--gold) 49%,#fff 56%) 140% 0/260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 7px 0 var(--ac)) drop-shadow(0 16px 22px #000c);animation:sheen 5.5s 1s infinite}
+#press p{position:relative;margin:0;padding:.42em 2.2em;max-width:none;font:italic 900 clamp(20px,4.6vh,46px)/1.1 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#07091800,#070918e0 18% 82%,#07091800)}
+#press p::before,#press p::after{content:'';position:absolute;left:8%;right:8%;height:3px;background:linear-gradient(90deg,#fff0,var(--gold) 25% 75%,#fff0)}#press p::before{top:0}#press p::after{bottom:0}
+#press:not(.busy) p{animation:askpress 1.5s ease-in-out infinite}@keyframes askpress{50%{color:var(--gold);opacity:.45}}#press.busy{cursor:default}
+.enter#press h2{animation:slamt .55s cubic-bezier(.2,.9,.3,1) backwards,sheen 5.5s 1s infinite}@keyframes slamt{0%{opacity:0;transform:scale(2.6) rotate(-10deg)}60%{opacity:1;transform:scale(.95) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){#press h2,#press:not(.busy) p,.enter#press h2{animation:none}}
+#upd{z-index:13}#upd>div{min-width:min(420px,84vw);box-sizing:border-box}#upd p{font-size:20px;margin:12px 0 16px}#ubar{height:16px;margin:0 6px 16px;background:#070918;transform:skewX(-20deg);overflow:hidden}#ubar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--gold))}
 #tdesc{position:absolute;left:0;right:0;bottom:0;margin:0;padding:9px 20px 9px 140px;font:italic 600 clamp(15px,2.4vh,20px)/1.4 var(--disp);background:linear-gradient(90deg,#070918f0 55%,#07091800);border-top:3px solid var(--ac);color:#fff}
 .enter{overflow:hidden}.enter#title h2{animation:slam .5s cubic-bezier(.2,.9,.3,1) backwards,sheen 5.5s 1s infinite}.enter#title button{animation:inL .38s calc(.08s + var(--n)*50ms) cubic-bezier(.2,.9,.3,1) backwards}
 /* header band on every other screen */
@@ -148,10 +157,12 @@ html.pad .css .tile:hover:not(.hov){box-shadow:none}html.pad .css .tile:hover:no
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><canvas id="bg" aria-hidden="true"></canvas><canvas id="fxc" aria-hidden="true"></canvas>
 <header><h1>Skyledge</h1><button id="back" hidden>Main menu</button></header>
-<div id="title"><h2>Skyledge</h2><button data-m="vs">Versus</button><button id="goonline">Online</button><button data-m="train">Training</button><button id="opt">Settings</button><button id="exit">Exit game</button><p id="tdesc"></p></div>
+<div id="press"><h2>Skyledge</h2><p id="pmsg" role="status">Press any button to start</p></div>
+<div id="title" hidden><h2>Skyledge</h2><button data-m="vs">Versus</button><button id="goonline">Online</button><button data-m="train">Training</button><button id="opt">Settings</button><button id="exit">Exit game</button><button id="tback">Back</button><p id="tdesc"></p></div>
 <div id="quit" class="over" hidden><div role="dialog" aria-labelledby="ask"><h2 id="ask">Are you sure you want to exit?</h2><button id="yes">Yes, exit</button><button id="no">No, keep playing</button></div></div>
 <div id="bye" class="over" hidden><div><h2>Thanks for playing</h2><p>You can close this tab now.</p><button id="again">Back to main menu</button></div></div>
-<div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="sacc">Account</button><button id="sgo">Sounds</button><button id="sctl">Controls</button><button id="hgo">How to play</button><button id="fs">Full screen: off</button></div>
+<div id="settings" class="css" hidden><div class="bar"><button id="optback">Back</button><h2>Settings</h2></div><button id="sacc">Account</button><button id="sgo">Sounds</button><button id="sctl">Controls</button><button id="hgo">How to play</button><button id="fs">Full screen: off</button><button id="supd">Check for Updates</button></div>
+<div id="upd" class="over" hidden><div role="dialog" aria-labelledby="uh"><h2 id="uh"></h2><p id="ut"></p><div id="ubar" hidden><i></i></div><button id="uyes"></button><button id="uno"></button></div></div>
 <div id="sounds" class="css" hidden><div class="bar"><button id="sndback">Back</button><h2>Sounds</h2></div><div class="vol wide"><span>Menu music</span><button data-v="-10" aria-label="Music quieter">−</button><input type="range" min="0" max="100" aria-label="Menu music volume"><button data-v="10" aria-label="Music louder">+</button><b></b></div><div class="vol wide sfxv xv" data-k="stm"><span>Stage music</span><button data-v="-10" aria-label="Stage music quieter">−</button><input type="range" min="0" max="100" aria-label="Stage music volume"><button data-v="10" aria-label="Stage music louder">+</button><b></b></div><div class="vol wide sfxv"><span>Menu sounds</span><button data-v="-10" aria-label="Sounds quieter">−</button><input type="range" min="0" max="100" aria-label="Menu sounds volume"><button data-v="10" aria-label="Sounds louder">+</button><b></b></div><div class="vol wide sfxv xv" data-k="fx"><span>Fight sounds</span><button data-v="-10" aria-label="Fight sounds quieter">−</button><input type="range" min="0" max="100" aria-label="Fight sounds volume"><button data-v="10" aria-label="Fight sounds louder">+</button><b></b></div><div class="vol wide sfxv xv" data-k="env"><span>Environment</span><button data-v="-10" aria-label="Environment quieter">−</button><input type="range" min="0" max="100" aria-label="Environment volume"><button data-v="10" aria-label="Environment louder">+</button><b></b></div></div>
 <div id="howto" class="css" hidden></div>
 <canvas id="c" width="960" height="540" hidden></canvas>
@@ -175,6 +186,15 @@ const STAGES=[{name:'Skyledge',set:'castle',pl:[[260,300,130],[570,300,130],[415
 {name:'Sunflat',beach:1,pl:[],sky:['#14527a','#54b6c4','#ffe7a3'],top:'#ffe0a0',rock:'#8a5340'},
 {name:'Twin Grove',set:'grove',pl:[[270,285,150],[540,285,150]],sky:['#d25fe6','#d94fb0','#fbcbee'],top:'#2fc79a',rock:'#0f6f5b'}];
 let PL=STAGES[0].pl;
+// the solid shape of each stage, right half: how far out from the middle, how far under the floor. Follows the drawn stage, without overhangs that would catch a rising fighter
+const HALF={0:[[[280,0],[274,37],[246,62],[190,133],[112,200],[40,243]],[[280,0],[274,37],[246,62],[226,105],[178,150],[100,210],[60,243]]],1:[[[280,0],[279,17],[243,62]]],2:[[[280,0],[277,30],[224,74],[196,122],[92,180],[14,220]]],practice:[[[280,0],[274,31],[0,150]]]};
+const HULLS={},hullOf=(st,k)=>{const id=st+'|'+k;if(HULLS[id])return HULLS[id];const[a,b=a]=HALF[st]||HALF.practice,raw=[...a.map(([x,y])=>[480+x,FY+y]),...b.slice().reverse().map(([x,y])=>[480-x,FY+y])],pts=[];
+// a fighter is a tall diamond standing on its feet: the shape is grown by it once, then only the feet need checking
+for(const[x,y]of raw)for(const[dx,dy]of k?[[0,0],[13*k,27*k],[-13*k,27*k],[0,54*k]]:[[0,0]])pts.push([x+dx,y+dy]);
+pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const turn=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),half=v=>{const h=[];for(const p of v){while(h.length>1&&turn(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}h.pop();return h},hull=half(pts).concat(half(pts.slice().reverse()));
+return HULLS[id]=hull.map((p,i)=>{const q=hull[(i+1)%hull.length],dx=q[0]-p[0],dy=q[1]-p[1],l=Math.sqrt(dx*dx+dy*dy),nx=dy/l,ny=-dx/l;return[nx,ny,nx*p[0]+ny*p[1]]})};// each side as [outward x, outward y, distance]
+// where a step from (ox,oy) to (x,y) enters the shape: the side it met, or null while outside. The floor itself is handled by landing
+function meets(H,ox,oy,x,y){let best=null,t0=-1,near=null,nd=1e9;for(const e of H){const d=e[0]*x+e[1]*y-e[2];if(d>=-.001)return null;if(e[1]<-.999)continue;const o=e[0]*ox+e[1]*oy-e[2];if(o>=-.01){const t=o/(o-d);if(t>t0){t0=t;best=e}}if(-d<nd){nd=-d;near=e}}return best||near}
 // move: start, active, total, damage, angle, base kb, growth, x, y, radius
 const M={jab:[3,3,17,3,70,20,50,32,-32,18],ftilt:[6,4,27,9,40,20,100,44,-30,20],utilt:[5,7,28,8,95,30,110,8,-68,26],dtilt:[5,4,26,8,75,30,80,42,-8,18],
 dash:[6,8,36,10,60,50,70,34,-28,24],fs:[13,4,42,17,38,30,100,52,-32,26],us:[9,6,40,16,88,35,98,4,-76,30],ds:[7,4,44,15,28,30,85,0,-10,54],
@@ -214,6 +234,7 @@ TYPES[0].dj=(TYPES[0].dj||TYPES[0].jv*.92)*Math.sqrt(1.2); // Zippy's double jum
 Object.assign(TYPES[5],{walk:2.55,lj:13.5,sj:10.801,jv:16.422,dj:15.109}); // Blaze jumps 50% higher; wall and ledge jumps (lj) as before
 TYPES[0].sj=TYPES[0].sj||TYPES[0].jv*.66;TYPES[0].lj=TYPES[0].lj||TYPES[0].jv;TYPES[0].jv*=Math.sqrt(1.2);TYPES[0].dj*=Math.sqrt(1.2);
 // Scar: halfway between Zippy's and Eago's movement
+TYPES[4].run=6.3;TYPES[8].run=6.12;
 Object.assign(TYPES[6],{walk:4.65,dash:8.8,run:7.9,tr:.43,air:4.5,acc:.5,g:1.05,fall:11.5,ff:14.75,jv:15,sj:9.9,dj:15.2,squat:4});
 // ---- Zippy's moveset: Melee Fox (NTSC). Poses are keyed by frame and the hitboxes sit on the drawn limbs ----
 // pose = [lean, arm1, elbow1, arm2, elbow2, leg1, knee1, leg2, knee2, spin, drop]; 0 = down, 90 = forward
@@ -509,7 +530,7 @@ const bk0=A({lean:74,a1:52,e1:74,a2:18,e2:96,l1:-91,k1:-2,l2:-84,k2:-6,drop:-6})
 move('bair',28,[H(6,8,11,28,43,65,L('l1',[1,4.69],[.5,3.52])),H(9,17,9,361,20,100,L('l1',[1,4.69],[.5,3.52]),{late:1})],[K(0,FALL),K(3,A({lean:46,a1:50,e1:96,a2:34,e2:100,l1:70,k1:-138,l2:58,k2:-134,drop:-3})),K(6,bk0,{l1:1.35,l2:1.35}),K(9,bk0,{l1:1.3,l2:1.3}),K(17,P(bk0,{lean:64,l1:-85,l2:-74,k2:-14}),{l1:1.15,l2:1.12}),K(22,A({lean:34,a1:50,e1:70,a2:-20,e2:70,l1:-30,k1:-74,l2:-40,k2:-70})),K(28,FALL)],{ll:7,ac:[5,19]});
 // up air: a bicycle kick. The far leg swings up first, then the near leg whips over his head as the far one drops
 const bq=(r,k,o={})=>A({lean:-12,a1:84,e1:24,a2:-84,e2:-24,l1:k,k1:0,l2:20,k2:-60,rot:-r,...o});
-move('uair',27,[H(4,5,11,55,0,100,L('l1',[.5,3.52],[1,4.69])),H(6,9,10,55,0,100,L('l1',[.5,3.52],[1,4.69]),{late:1})],[K(0,FALL),K(2,bq(22,44,{lean:14,k1:-104,l2:86,k2:-4,a1:40,a2:-40}),{l2:1.15}),K(4,bq(54,78,{l2:74,k2:-34}),{l1:1.35}),K(5,bq(76,88,{l2:58,k2:-58}),{l1:1.35}),K(7,bq(112,92,{l2:20,k2:-86}),{l1:1.35}),K(9,bq(152,96,{l2:-6,k2:-92}),{l1:1.3}),K(14,bq(238,66,{lean:12,k1:-108,l2:44,k2:-110,a1:60,e1:70,a2:-30,e2:60})),K(21,A({lean:8,l1:46,k1:-96,l2:10,k2:-70,rot:-336})),K(27,P(FALL,{rot:-360}))],{ll:7,ac:[1,16]});
+move('uair',27,[H(4,5,11,85,0,110,L('l1',[.5,3.52],[1,4.69])),H(6,9,10,85,0,110,L('l1',[.5,3.52],[1,4.69]),{late:1})],[K(0,FALL),K(2,bq(22,44,{lean:14,k1:-104,l2:86,k2:-4,a1:40,a2:-40}),{l2:1.15}),K(4,bq(54,78,{l2:74,k2:-34}),{l1:1.35}),K(5,bq(76,88,{l2:58,k2:-58}),{l1:1.35}),K(7,bq(112,92,{l2:20,k2:-86}),{l1:1.35}),K(9,bq(152,96,{l2:-6,k2:-92}),{l1:1.3}),K(14,bq(238,66,{lean:12,k1:-108,l2:44,k2:-110,a1:60,e1:70,a2:-30,e2:60})),K(21,A({lean:8,l1:46,k1:-96,l2:10,k2:-70,rot:-336})),K(27,P(FALL,{rot:-360}))],{ll:7,ac:[1,16]});
 // down air: Zippy's drill, spinning on a slant with both feet down, then a small hit where he lands
 const dz0=[10,55,70,35,80,65,-100,45,-95,-30,0],dz1=[0,30,115,5,125,2,-2,-4,-2,-30,0],dz2=[0,60,45,35,55,78,-82,52,-72,-10,0],drc=[...L('l1',[.8,4.75]),SP(2,-30,5*U)];
 move('dair',34,[...many([5,8,11,14,17,20,23],(f,i)=>H(f,f+1,3,290,0,100,[SP(18,5,23),SP(15,6,23),SP(9,-10,27),SP(0,-20,20)],{group:i,set:30})),H(26,28,3,290,0,85,[SP(12,12,36)],{group:9,x:{blast:1,ice:1}})],[K(0,FALL),K(2,dz0),K(5,dz1,{l1:1.3,l2:1.3}),K(28,dz1,{l1:1.3,l2:1.3}),K(31,dz2),K(34,FALL)],{ll:10,ac:[4,30]});
@@ -1343,13 +1364,18 @@ const ox=p.x,oy=p.y;p.x+=p.vx+p.kx;p.y+=p.vy+p.ky;
 const m=Math.hypot(p.kx,p.ky);if(m){const s=Math.max(0,m-.23)/m;p.kx*=s;p.ky*=s}
 const floors=[[L,FY,R-L]].concat(p.drop||(p.in.d&&p.air&&p.st!='hurt'&&p.st!='dodge')?[]:PL);
 if(p.air){if(p.vy+p.ky>=0)for(const[x,y,w]of floors)if(oy<=y&&p.y>=y&&p.x>=x&&p.x<=x+w){land(p,y);break}
- if(p.air&&p.y>FY+4&&oy<FY+130&&p.x>L&&p.x<R){p.x=ox<480?L:R}
+ if(p.air&&p.vy+p.ky>=0&&p.y>FY&&p.y<=FY+4&&p.x>=L&&p.x<=R)land(p,FY);
+ // against the stage: only the part of the step that goes into it is lost, so fighters slide along its sides and underside
+ if(p.air&&!(t==TYPES[9]&&p.st=='attack'&&p.m=='upR')){const e=meets(hullOf(stage,t.sc||1),ox,oy,p.x,p.y);if(e){const[a,b,c]=e,d=a*p.x+b*p.y-c,steep=a>.8||a<-.8,sx=p.x-ox,sy=p.y-oy;
+  // beside a wall only sideways movement is lost, so jumps keep their height; under a slope the step follows it
+  if(steep)p.x-=d/a;else{p.x-=a*d;p.y-=b*d;const keep=p.st=='dodge'||p.st=='attack'&&/^(up|side|shine)/.test(p.m),v=a*p.vx+b*p.vy,k=a*p.kx+b*p.ky;if(v<0&&!keep){p.vx-=a*v;p.vy-=b*v}if(k<0){p.kx-=a*k;p.ky-=b*k}}
+  // an up special that is still rising rides the slope upward (or a flat underside out to the nearer edge) with most of its speed, whichever way it was aimed
+  if(p.st=='attack'&&/^up/.test(p.m)&&sy<0){const g=a>.25?1:a<-.25?-1:p.x<480?-1:1,ux=b*g,uy=-a*g,more=.8*Math.hypot(sx,sy)-((p.x-ox)*ux+(p.y-oy)*uy);if(more>0){p.x+=ux*more;p.y+=uy*more}}}}
  // ledges only snap on the way down, never while rising (up special or air dodge from below)
  // like Smash, running or walking off never snaps to the ledge: only once you steer back to the stage, jump or recover
  if(p.off&&(p.vy<0||p.st=='helpless'||p.st=='hurt'||(p.x<480?p.in.r&&!p.in.l:p.in.l&&!p.in.r)))p.off=false;
  if((p.vy+p.ky>0||sideGrab(p))&&(!p.lcd&&!p.off&&p.air&&p.vy>0&&['fall','helpless'].includes(p.st)||p.air&&p.st=='dodge'&&p.n>10||p.air&&p.st=='attack'&&p.m=='up'&&p.n>(p.t.o.up?.[10].fire?p.t.o.up[0]:14))||sideGrab(p))for(const[ex,f]of[[L,1],[R,-1]]){
   if((!sideGrab(p)||p.f==f)&&!p.in.d&&(p.x-ex)*f<8&&Math.abs(p.x-ex)<40&&p.y>FY-4&&p.y<FY+88&&!P.some(q=>q!=p&&!q.out&&q.st=='ledge'&&q.f==f)){p.x=ex-f*14;p.y=FY+52;p.f=f;p.vx=p.vy=p.kx=p.ky=0;p.jumps=1;p.upUsed=p.sideUsed=false;p.wall=false;p.buf={};p.inv=30;set(p,'ledge')}}
- if(p.air&&p.st!='ledge'&&p.vy+p.ky>=0&&p.y>FY&&p.y<=FY+4&&p.x>=L&&p.x<=R)land(p,FY);
 }else{
  // a grounded move never sinks through the floor (Blaze's diving down special aimed downward)
  if(p.y>oy&&p.st=='attack'){p.y=oy;p.vy=0}
@@ -1507,13 +1533,14 @@ function pickUp(p){if(p.item||p.peel||p.t==BAG)return false;const s=shots.find(s
 function blast(s){burst(s.x,s.y,s.hop?30:46,s.hop?'#4fd8ff':'#ff9a2e');fx(s.x,s.y,'#ffd25a',24,8);for(const o of P)if(o.st!='dead'&&touch({x:s.x,y:s.y,r:s.hop?32:46},o)){if(s.hop&&o==s.o){if(o.st=='attack'&&o.m=='shine'&&o.n>10||o.st=='fall'){o.air=true;o.y-=2;o.vy=-8.5;if(o.st!='fall')set(o,'fall')}continue}strike(s.o,o,s.d,...(s.kb||[70,50,60]),o.x<s.x?-1:1);if(o==s.o)o.by=null}}
 // a shot against the floors and platforms it met this frame. Returns 1 when it is gone, 2 when it explodes, otherwise 0 (it may rest, bounce or slide)
 function solid(s,ox,oy){const poof=()=>{if(s.frag)return 2;fx(s.x,s.y,'#ffffff',6,3);if(s.k&&s.k!='rang'&&s.k!='peel')burst(s.x,s.y,Math.min(30,s.r*1.2),s.k=='charge'||s.home?'#4fd8ff':s.k=='ice'?'#8fe0ff':'#ffb84a');return 1},soft=s.g||s.k=='rang';
-for(const[a,y,w,h]of[[L,FY,R-L,130],...PL.map(q=>[...q,11])]){const b=a+w,t=s.y==oy?1:Math.max(0,Math.min(1,((s.y>oy?y-s.r:y+h+s.r)-oy)/(s.y-oy))),cx=ox+(s.x-ox)*t;
+for(const[a,y,w,h]of[[L,FY,R-L,0],...PL.map(q=>[...q,11])]){const b=a+w,t=s.y==oy?1:Math.max(0,Math.min(1,((s.y>oy?y-s.r:y+h+s.r)-oy)/(s.y-oy))),cx=ox+(s.x-ox)*t;
 // down onto the top
 if(s.y>oy&&(oy+s.r<=y+.01&&s.y+s.r>=y&&cx>=a&&cx<=b||oy<=y&&s.y>=y&&s.x>=a&&s.x<=b)){if(!soft){s.y=y;return poof()}s.y=y-s.r;if(s.frag)return 2;if(s.trap){s.v=s.vy=0;s.fly=0}else s.vy=s.bounce?-5:0;return 0}
 // up into the underside
-if(s.y<oy&&(oy-s.r>=y+h-.01&&s.y-s.r<=y+h&&cx>=a&&cx<=b||oy>=y+h&&s.y<=y+h&&s.x>=a&&s.x<=b)){if(!soft){s.y=y+h;return poof()}s.y=y+h+s.r;if(s.frag)return 2;s.vy=s.g?Math.abs(s.vy)*.3:0;return 0}
+if(h&&s.y<oy&&(oy-s.r>=y+h-.01&&s.y-s.r<=y+h&&cx>=a&&cx<=b||oy>=y+h&&s.y<=y+h&&s.x>=a&&s.x<=b)){if(!soft){s.y=y+h;return poof()}s.y=y+h+s.r;if(s.frag)return 2;s.vy=s.g?Math.abs(s.vy)*.3:0;return 0}
 // into the side, or fired from inside it
 if(s.y>y+(s.g&&y==FY?20:1)&&s.y<y+h&&s.x>a&&s.x<b){const out=ox<=a?-1:ox>=b?1:0;if(out)s.x=out<0?a:b;if(s.frag||!out)return poof();if(s.trap){s.x+=out*s.r;s.v=0;return 0}if(s.k=='rang'&&s.age<=24){s.x+=out*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
+if(s.y>FY+(s.g?20:1)){const e=meets(hullOf(stage,0),ox,oy,s.x,s.y);if(e){const[a,b,c]=e,d=a*s.x+b*s.y-c;s.x-=a*d;s.y-=b*d;if(s.frag)return poof();if(s.trap){s.x+=a*s.r;s.y+=b*s.r;s.v=0;if(b>0)s.vy=Math.max(s.vy,0);return 0}if(s.k=='rang'&&s.age<=24){s.x+=a*s.r;s.y+=b*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
 return 0}
 function step(){if(over)return;if(count&&--count>=40)return;if(score)score--;P.forEach(input);if(freeze){freeze--;return}
 const act=P.filter(p=>!(p.hl&&p.hl--));act.forEach(think);act.forEach(move);
@@ -2878,7 +2905,7 @@ d.onclick=()=>{slots.forEach(o=>pals[o]=palOf(o));pals[n]=j;pick=n;reset();menu(
 if(pads().length)el('small','dye','Change colour: LB / RB on Xbox, L / R triggers on GameCube',m)}
 // step right (1) or left (-1) to a palette nobody else on the same fighter is using
 function nextDye(n,by){if(n==null)return;for(let j=0;j<4;j++)pals[j]=palOf(j);const busy=k=>[0,1,2,3].some(o=>o!=n&&inUse(o)&&sel[o]==sel[n]&&pals[o]==k);do pals[n]=(pals[n]+by+PALS.length)%PALS.length;while(busy(pals[n]));reset();menu()}
-let title=true;
+let title=true,atPress=true,firstAcct=false;
 let wantFull=true;
 // a refused request (some controller presses don't count as a click) is tried again on the next click or key
 let owed=false,asking=0,told=false;
@@ -2940,13 +2967,13 @@ const padUsed=g=>g.buttons.some(b=>b.pressed||b.value>.3)||g.axes.slice(0,4).som
 const hands=[];
 // palette buttons: LB and RB on Xbox, the L and R triggers on GameCube (numbered 4 and 5 on adapters, 6 and 7 when the browser maps the pad itself)
 const GCPAD=/gamecube|mayflash|wii ?u|0337/i;
-let curT=0,padDown=false;function cursors(now0){const list=pads(),down=list.some(g=>g.buttons.some(b=>b.pressed)),n=Math.max(1,list.length),dt=Math.min(50,Math.max(0,now0-curT))/1000,over=new Set;curT=now0;if(eat&&!pwait&&!down)eat=false;if(list.some(padUsed))usePad();if(down&&!padDown)askAgain();padDown=down;
+let curT=0,padDown=false;function cursors(now0){const list=pads(),down=list.some(g=>g.buttons.some(b=>b.pressed)),n=Math.max(1,list.length),dt=Math.min(50,Math.max(0,now0-curT))/1000,over=new Set;curT=now0;if(eat&&!pwait&&!down)eat=false;if(list.some(padUsed))usePad();if(down&&!padDown){askAgain();if(performance.now()>calm)pressStart()}padDown=down;
 // a hand leaves with its controller
 for(let i=list.length;i<hands.length;i++)if(i>=n||hands[i].pad){hands[i].on=hands[i].pad=hands[i].moved=false;hands[i].hold=null;hands[i].e.hidden=true}
 for(let i=0;i<Math.min(4,n);i++){let h=hands[i];if(!h){const e=el('div','hand','',document.body);e.innerHTML='<svg viewBox="0 0 40 48"><path d="M14 2c2.500 0 4 1.800 4 4v13l1-.5c2-.9 4 .2 4.500 2 1.800-1 4 0 4.500 2 2-.7 4 .7 4 3v9c0 7-4 11.500-11 11.500h-3c-4 0-6.500-1.500-8.500-5L4.500 32c-1.200-2 .8-4.800 3.300-3.600L10 30V6c0-2.200 1.500-4 4-4z" fill="#fff" stroke="#141233" stroke-width="2.500" stroke-linejoin="round"/></svg>';e.hidden=true;el('b','p'+i,'P'+(i+1),e);h=hands[i]={e,x:innerWidth*(.3+i*.13),y:innerHeight*.6,on:false,prev:{},hold:null}}
 const g=list[i],m=g&&mapOf(g),v=a=>Math.max(g?Math.max(0,...(m[a]||[]).map(id=>push(g,id))):0,!i&&keyDown(K[0][a])?1:0);
 let dx=v('r')-v('l'),dy=v('d')-v('u');const mag=Math.hypot(dx,dy),gain=mag>.2?Math.pow(Math.min(1,(mag-.2)/.75),1.4)/mag:0;dx*=gain;dy*=gain;const raw=n=>!!g&&(g.buttons[n]?.pressed||g.buttons[n]?.value>.5),std=g?.mapping=='standard',tl=std&&GCPAD.test(g.id)?6:4,key=a=>!i&&keyDown(K[0][a]),now={a:key('a')||(std?raw(0):v('a')>.5),s:key('s')||(std?raw(1)||raw(2):v('s')>.5),go:raw(9),dyeL:raw(tl),dyeR:raw(tl+1)},prev=h.prev,hit=k=>now[k]&&!prev[k];h.prev=now;
-if(dx||dy)h.moved=true;if(dx||dy||now.a||now.s||now.go||now.dyeL||now.dyeR){h.on=true;if(g)h.pad=true;if(!playing||tm)usePad()}const show=(!playing||tm)&&!pwait&&!wait&&h.on;h.e.hidden=!show;if(!show)continue;
+if(dx||dy)h.moved=true;if(dx||dy||now.a||now.s||now.go||now.dyeL||now.dyeR){h.on=true;if(g)h.pad=true;if(!playing||tm)usePad()}const show=(!playing||tm)&&!pwait&&!wait&&h.on&&(!atPress||$('press').hidden||!$('upd').hidden);h.e.hidden=!show;if(!show)continue;
 // same speed at any refresh rate, and across the screen in the same time at any size
 const fast=Math.max(620,Math.min(1500,innerWidth*.6))*dt;h.x=Math.max(0,Math.min(innerWidth-4,h.x+dx*fast));h.y=Math.max(0,Math.min(innerHeight-4,h.y+dy*fast));if(dy&&(h.y<20||h.y>innerHeight-24))scrollBy(0,dy*600*dt);
 h.e.style.transform=`translate(${h.x}px,${h.y}px)`;
@@ -2956,8 +2983,8 @@ const css=!$('menu').hidden&&!step2;
 if(eat||performance.now()<calm)continue;const turn=(hit('dyeR')?1:0)-(hit('dyeL')?1:0);if(turn&&!$('online').hidden){onlineDye(turn);continue}if(css&&turn){const box=document.elementFromPoint(h.x,h.y)?.closest('.panel'),at=box?[...box.parentElement.children].indexOf(box):-1,ok=n=>n<(mode=='train'?2:4)&&(mode=='train'||types[n]!='off');nextDye([h.hold,h.moved&&at>=0&&(mode=='train'||types[at]=='cpu')?at:null,mode=='train'?0:i].find(n=>n!=null&&n>=0&&ok(n)),turn);continue}
 if(NE){if(hit('s'))NE.edit?NE.key('s'):closeNamer();else if(hit('go'))NE.edit?NE.key('go'):closeNamer();else if(hit('a')&&t?.closest('#namer'))t.click();continue}if(hit('a')&&t?.disabled)sfx('no');if(hit('a')&&t){if(css&&t.matches('.who'))h.hold=[...t.closest('.panels').children].indexOf(t.parentElement);
 if(css&&t.matches('.tile')){const s=h.hold??(mode=='train'?0:i);if(mode=='vs'&&types[s]=='off')types[s]='hmn';pick=s;h.hold=null}t.click()}
-else if(hit('s')&&playing&&tm)tmenu(false);else if(hit('s')&&!$('quit').hidden)$('no').click();else if(hit('s')&&!$('bye').hidden)$('again').click();
-else if(hit('s'))($('settings').hidden?document.querySelector('#sounds:not([hidden]) .bar button,#howto:not([hidden]) .bar button,#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
+else if(hit('s')&&playing&&tm)tmenu(false);else if(!$('upd').hidden){if(hit('s'))($('uno').hidden?$('uyes'):$('uno')).click();else if(hit('go'))$('uyes').click()}else if(hit('s')&&!$('quit').hidden)$('no').click();else if(hit('s')&&!$('bye').hidden)$('again').click();
+else if(hit('s'))($('settings').hidden?document.querySelector('#title:not([hidden]) #tback,#sounds:not([hidden]) .bar button,#howto:not([hidden]) .bar button,#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
 else if(hit('go')&&$('quit').hidden&&$('bye').hidden)(!$('results').hidden?$('tocss'):!$('title').hidden?document.querySelector('#title button[data-m=vs]'):$('menu').hidden?document.querySelector('#online:not([hidden]) #quick:not(:disabled)'):css?document.querySelector('.ready'):t?.matches('.tile')?t:document.querySelector('.stages .tile'))?.click()}
 document.querySelectorAll('.hov').forEach(e=>over.has(e)||e.classList.remove('hov'));over.forEach(e=>e.classList.add('hov'));
 requestAnimationFrame(cursors)}
@@ -3022,7 +3049,7 @@ $('sacc').onclick=()=>{$('settings').hidden=true;backTo='settings';openAcct()};
 // ---------- menu backdrop, live fighters, screen wipes and hit sparks. All of this is drawing only and never touches the fight ----------
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,BG=$('bg'),B=BG.getContext('2d'),FXC=$('fxc'),F2=FXC.getContext('2d'),DISP='Kanit,system-ui';
 document.fonts?.load('italic 900 40px Kanit').catch(()=>{});
-const SCREENS=['title','settings','sounds','howto','keys','acct','results','online','menu'],MODE={vs:['#ff3b52','Up to four fighters on one screen, players or computers.'],goonline:['#2f8bff','Quick match with anyone, or share a lobby code with a friend.'],train:['#16b364','Practice combos on a dummy at your own pace.'],opt:['#9a5bff','Account, sounds, controls and how to play.'],exit:['#7c86ad','Leave Skyledge.']};
+const SCREENS=['press','title','settings','sounds','howto','keys','acct','results','online','menu'],MODE={vs:['#ff3b52','Up to four fighters on one screen, players or computers.'],goonline:['#2f8bff','Quick match with anyone, or share a lobby code with a friend.'],train:['#16b364','Practice combos on a dummy at your own pace.'],opt:['#9a5bff','Account, sounds, controls, how to play and updates.'],exit:['#7c86ad','Leave Skyledge.'],tback:['#ff9d2e','Return to the title screen.']};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),css=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,out3=t=>1-Math.pow(1-t,3);
 let ac=rgb('#ff3b52'),acTo='#ff3b52',cur='vs',key='',sub='',word='Skyledge',picks='',wipe=null,sparks=[],enterT=0,lastUi=0,uiN=0;
 const setAc=c=>{if(c==acTo)return;acTo=c;document.documentElement.style.setProperty('--ac',c)};
@@ -3032,6 +3059,7 @@ titleBtns.forEach(b=>{b.addEventListener('mouseenter',()=>{if(!root().contains('
 // a menu fighter: stands in the idle pose and slowly turns all the way round (Kry67's request), never attacks
 const TURN=12000;
 class Star{constructor(i,who,pal,f=1,born=performance.now()){Object.assign(this,{i:who,t:TYPES[i],x:480,y:390,f,st:'idle',n:0,vx:0,vy:0,kx:0,ky:0,inv:0,pose:null,pal,in:{},prev:{},buf:{},pct:0,stock:4,sh:60,born})}
+pose1(){const was=tick;hideAll();tick=(performance.now()-this.idle)*.06;build(this);tick=was;view(0,44*(this.t.sc||1),5.6,0);R3.render(scene,eye)}
 shoot(z,lift=44){const age=still?0:performance.now()-this.born,was=tick;hideAll();tick=age*.06;build(this);tick=was;const on=[...models.values()].filter(m=>m.o.visible);for(const m of on)m.o.rotation.y=-this.f*age/TURN*Math.PI*2;view(0,lift*(this.t.sc||1),z,0);R3.render(scene,eye);for(const m of on)m.o.rotation.y=0}}
 let hero=new Star(Math.random()*TYPES.length|0,0,0),heroT=0,heroIn=0;const ghost=document.createElement('canvas');ghost.width=640;ghost.height=360;const G2=ghost.getContext('2d');
 const stars=new Map();// one live fighter for each panel or pointed-at tile
@@ -3056,23 +3084,69 @@ B.fillStyle='#fff';for(let i=0;i<11;i++){const x=((i*.137+T*(.02+i%4*.014))%1.3-
 B.fillStyle=css(ac.map(v=>v*.4+150));for(let i=0;i<34;i++){const p=(i*.173+T*(.04+i%5*.016))%1,x=(i*.6180339%1+Math.sin(T*.7+i)*.01)*w,s=w*(.0012+i%3*.001);B.globalAlpha=.8*Math.sin(p*Math.PI);B.fillRect(x,h*(1-p),s*2,s*2)}
 // the screen's name running along behind everything
 const fs=h*.3;B.font=`italic 900 ${fs}px ${DISP}`;B.textBaseline='alphabetic';B.textAlign='left';B.lineWidth=Math.max(1,w/700);B.strokeStyle='#fff';B.globalAlpha=.075;const tw=B.measureText(word+'  ').width;if(tw>20)for(let x=-(T*46%tw);x<w;x+=tw)B.strokeText(word,x,h*.93);
-B.globalAlpha=1;const onT=!$('title').hidden,onR=!$('results').hidden;
+B.globalAlpha=1;if(!$('press').hidden)parade(w,h,T);const onT=!$('title').hidden,onR=!$('results').hidden;
 if(onT||onR){if(onT&&heroT&&now-heroT>TURN&&!still){let i;do i=Math.random()*TYPES.length|0;while(TYPES[i]==hero.t);hero=new Star(i,0,0);heroT=heroIn=now}if(!heroT)heroT=heroIn=now;
 const wide=innerWidth>=900,in1=still?1:out3(Math.min(1,(now-heroIn)/450));hero.shoot(5.4,42);const H=h*(wide?1.18:.8),W=H*16/9,x=(onR?w*(wide?.235:.5):w*(wide?.735:.62))-W/2+(onR?-1:1)*(1-in1)*w*.5,y=h*(wide?-.1:onR?.02:.24);
 G2.globalCompositeOperation='source-over';G2.clearRect(0,0,640,360);G2.drawImage(R3.domElement,0,0,640,360);G2.globalCompositeOperation='source-in';G2.fillStyle=css(ac);G2.fillRect(0,0,640,360);
 const a=wide?1:onR?.5:.45;B.globalAlpha=.75*a;B.drawImage(ghost,x-w*.028,y+h*.02,W,H);B.globalAlpha=a;B.drawImage(R3.domElement,x,y,W,H);B.globalAlpha=1;
 if(onR&&!still)for(let i=0;i<60;i++){const p=(i*.271+T*(.16+i%5*.03))%1.1,x=(i*.6180339%1+Math.sin(T*2+i)*.015)*w;B.save();B.translate(x,h*p-10);B.rotate(T*3+i);B.scale(1,Math.sin(T*6+i));B.fillStyle=['#ffd23f','#fff','#ff3b52','#2f8bff','#35e08a'][i%5];B.fillRect(-w*.005,-w*.003,w*.01,w*.006);B.restore()}}
-if(!onT)live()}
+if(!onT&&$('press').hidden)live()}
+// title screen: all ten fighters, standing in their idle poses, drift past in a slow line behind the name. Two are redrawn each frame
+const PAR=[];function parade(w,h,T){const n=TYPES.length,H=h*.62,W=H*4/3,gap=H*.66,span=gap*n,off=T*h*.045%span,q=R3.domElement.width/960,seen=[];
+for(let i=0;i<n;i++){const x=((i*gap-off)%span+span)%span-W/2;if(x<w)seen.push([i,x]);if(x-span+W>0)seen.push([i,x-span])}
+const ids=[...new Set(seen.map(s=>s[0]))];for(const i of ids)if(!PAR[i]){const c=document.createElement('canvas');c.width=640;c.height=480;PAR[i]={c,s:new Star(i,0,0,1),done:false}}
+const todo=ids.filter(i=>!PAR[i].done);for(const i of todo.length?todo.slice(0,2):still?[]:[ids[uiN*2%ids.length],ids[(uiN*2+1)%ids.length]]){const o=PAR[i],s=o.s;s.idle??=performance.now()-i*700;const x=o.c.getContext('2d');s.pose1();x.clearRect(0,0,640,480);x.drawImage(R3.domElement,120*q,0,720*q,540*q,0,0,640,480);o.done=true}
+for(const[i,x]of seen){if(!PAR[i].done)continue;const y=h*.36;B.globalAlpha=1;B.drawImage(PAR[i].c,x,y,W,H)}
+const g=B.createLinearGradient(0,h*.3,0,h);g.addColorStop(0,'#07091800');g.addColorStop(.72,'#07091866');g.addColorStop(1,'#070918f0');B.fillStyle=g;B.fillRect(0,h*.3,w,h*.7)}
+// ---------- updates ----------
+// The Windows app has the updater; an older app only updates when it starts, so there the game can only look and say so. The web page is always the newest version
+const APP=location.protocol=='skyledge:',FEED='https://raw.githubusercontent.com/CalMc22/ProjectPlat/main/update/latest.json';let updBusy=false;
+const ask=(p,ms)=>fetch('/__update/'+p,{cache:'no-store',signal:ms?AbortSignal.timeout(ms):undefined}).then(q=>{if(!q.ok)throw Error(q.status);return q.json()});
+const UPD={app:APP?ask('hello').then(()=>true,()=>false):null,
+// 'none' up to date, 'new' can be downloaded now, 'reopen' downloads when the app starts, 'old' needs a new copy of the app, 'error' could not look
+async check(){if(!APP)return'none';try{if(await this.app)return(await ask('check',20000)).state;
+const m=await(await fetch(FEED,{cache:'no-store',signal:AbortSignal.timeout(6000)})).json(),b=await(await fetch('/index.html')).arrayBuffer(),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(v=>v.toString(16).padStart(2,'0')).join('');
+return h==m.files['index.html'].sha256?'none':'reopen'}catch(e){return'error'}},
+download(){return ask('download')},progress(){return ask('progress',3000)},restart(){return ask('restart').catch(()=>{})}};
+// one window for every message: a heading, a line, one or two buttons
+let updT=0;function updSay(head,text,yes,onYes,no,onNo){clearTimeout(updT);const o=$('upd'),was=document.activeElement;o.hidden=false;$('uh').textContent=head;$('ut').textContent=text;$('ubar').hidden=true;
+for(const[id,t,f]of[['uyes',yes,onYes],['uno',no,onNo]]){const b=$(id);b.hidden=!t;b.textContent=t||'';b.onclick=()=>{clearTimeout(updT);o.hidden=true;f?.()}}
+if(yes&&!root().contains('pad'))$('uyes').focus({preventScroll:true})}
+const NONE=['No new updates','You\u2019re on the latest version.'];
+// looks for an update, then goes on to next(). quiet: only speaks up when there is one
+async function askUpdate(next,brief,quiet){if(updBusy)return;updBusy=true;const go=()=>{updBusy=false;next?.()};
+if(!quiet&&APP)updSay('Checking for updates...','One moment.');const s=await UPD.check();$('upd').hidden=true;
+if(s=='new')return updSay('New update available!','Do you want to download it?','Yes',()=>getUpdate(go),'No',go);
+if(s=='reopen')return updSay('New update available!','Do you want to download it? Skyledge will close, then download it when you open it again.','Yes',()=>{updBusy=false;try{window.close()}catch(e){}},'No',go);
+if(s=='old')return updSay('New update available!','This one needs a new copy of the Skyledge app, from where you got this one.','OK',go);
+if(quiet){$('pmsg').textContent=s=='none'?'You\u2019re on the latest version':'Couldn\u2019t check for updates';setTimeout(go,s=='none'?650:1100);return}
+updSay(...(s=='none'?NONE:['Couldn\u2019t check for updates','Check your internet connection and try again.']),'OK',go);
+// opening Online goes on by itself
+if(brief)updT=setTimeout(()=>{$('upd').hidden=true;go()},1300)}
+async function getUpdate(go){updSay('Downloading the update','Skyledge restarts when it\u2019s done.');const bar=$('ubar').firstElementChild;bar.style.width='0';$('ubar').hidden=false;let on=true;
+(async()=>{while(on){try{const p=await UPD.progress();if(on&&p.total){const v=Math.min(100,Math.round(p.got/p.total*100));bar.style.width=v+'%';$('ut').textContent=v+'% downloaded. Skyledge restarts when it\u2019s done.'}}catch(e){}await new Promise(f=>setTimeout(f,150))}})();
+let ok=false;try{ok=(await UPD.download()).ok}catch(e){}on=false;
+if(ok){bar.style.width='100%';$('ut').textContent='Done. Restarting Skyledge...';await UPD.restart()}
+else updSay('The download didn\u2019t finish','You can keep playing and try again later.','OK',go)}
+$('supd').onclick=()=>askUpdate();
+// ---------- title screen ----------
+function pressStart(){if($('press').hidden||updBusy)return;sfx('start');if(!still){$('press').animate([{backgroundColor:'#fff'},{backgroundColor:'#fff0'}],{duration:450,easing:'ease-out'});burst2(...mid($('pmsg')),'#ffd23f',40,13)}
+$('press').classList.add('busy');$('pmsg').textContent=APP?'Checking for updates...':'Welcome';askUpdate(()=>{calm=performance.now()+250;atPress=false;cur='vs';screen();$('press').classList.remove('busy');if(firstAcct&&!acct()){firstAcct=false;openAcct()}},false,true)}
+function toPress(){atPress=true;$('pmsg').textContent='Press any button to start';calm=performance.now()+300;document.activeElement?.blur();screen()}
+$('press').onclick=pressStart;$('tback').onclick=toPress;
+addEventListener('keydown',e=>{if(!$('upd').hidden){if(e.repeat){if(e.code=='Enter'||e.code=='Space')e.preventDefault()}else if(e.code=='Escape'){e.stopImmediatePropagation();($('uno').hidden?$('uyes'):$('uno')).click()}return}
+if(e.code=='Escape'&&!e.repeat&&!$('title').hidden&&$('quit').hidden&&$('bye').hidden&&$('namer').hidden){e.stopImmediatePropagation();sfx('back');toPress();return}
+if($('press').hidden||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/^(Escape|F\d+|Tab|Meta|Alt|Control|Shift|OS|Print|Caps|Audio|Volume|Media)/.test(e.code))return;e.preventDefault();pressStart()},true);
 // what is showing now: a change of screen wipes, a change inside one only animates what is new
-function screenNow(){const id=playing?'fight':SCREENS.find(k=>!$(k).hidden)||'none',e=id!='fight'&&id!='none'&&$(id);return[id,e,id+(e&&id!='title'?e.querySelector('.bar h2,.win')?.textContent:''),e&&[...e.querySelectorAll('.htabs [aria-pressed=true]')].map(b=>b.textContent).join()]}
+function screenNow(){const id=playing?'fight':SCREENS.find(k=>!$(k).hidden)||'none',e=id!='fight'&&id!='none'&&$(id);return[id,e,id+(e&&id!='title'&&id!='press'?e.querySelector('.bar h2,.win')?.textContent:''),e&&[...e.querySelectorAll('.htabs [aria-pressed=true]')].map(b=>b.textContent).join()]}
 const burst2=(x,y,c,n=14,v=7)=>{if(still||sparks.length>240)return;sparks.push({x,y,ring:1,c,t:0});for(let i=0;i<n;i++){const a=Math.random()*7,q=v*(.4+Math.random());sparks.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,c:i%3?c:'#ffffff',t:0,l:14+Math.random()*14})}};
 const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},PCOL=['#ff4a5c','#4a8cff','#ffc22e','#35d06f'];
 function onUi(){const[id,e,k,s]=screenNow(),fresh=k!=key,tab=!fresh&&s!=sub;if(id=='none')return;
 const names=e?[...e.querySelectorAll('.panel .who')].map(q=>(q.querySelector('strong')?.textContent||'')+(q.querySelector('.face')?.pal??'')):[];
 if(fresh||tab){if(e){for(const q of e.querySelectorAll('.grid,.panels,.hlist,.ranks,.htabs'))[...q.children].forEach((c,i)=>c.style.setProperty('--i',i));if(id=='settings'||id=='sounds')[...e.children].forEach((c,i)=>c.style.setProperty('--i',i));e.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>SCREENS.forEach(q=>$(q).classList.remove('enter')),1700)}
-if(fresh){if(id=='title')setCur(titleBtns.find(b=>modeId(b)==cur));else if(id=='menu'&&!step2)setAc(mode=='vs'?'#ff3b52':'#16b364');else if(id=='online')setAc('#2f8bff');else if(['settings','sounds','howto','keys','acct'].includes(id))setAc('#9a5bff');
+if(fresh){if(id=='title')setCur(titleBtns.find(b=>modeId(b)==cur));else if(id=='press')setAc('#ff9d2e');else if(id=='menu'&&!step2)setAc(mode=='vs'?'#ff3b52':'#16b364');else if(id=='online')setAc('#2f8bff');else if(['settings','sounds','howto','keys','acct'].includes(id))setAc('#9a5bff');
 if(id=='results'){const p=roster.slice().sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(b.dead||0)-(a.dead||0))[0];if(p){hero=new Star(TYPES.indexOf(p.t),p.i,palOf(p.i));heroIn=heroT=performance.now();setAc(PCOL[p.i])}}
-word=id=='title'?'Skyledge':e&&e.querySelector('.bar h2,.win')?.textContent||word;if(key)sfxWipe();if(key&&!still)wipe={t:performance.now(),c:acTo};if(id=='title'&&key){heroIn=performance.now()}}}
+word=id=='title'||id=='press'?'Skyledge':e&&e.querySelector('.bar h2,.win')?.textContent||word;if(key)sfxWipe();if(key&&!still)wipe={t:performance.now(),c:acTo};if(id=='title'&&key){heroIn=performance.now()}}}
 else if(e){if(e.classList.contains('enter')&&(id=='menu'||id=='online')&&performance.now()-entered>150)e.classList.remove('enter');
 const was=picks.split('|');if((id=='menu'||id=='online')&&was.length==names.length)names.forEach((n,i)=>{if(n&&n!=was[i]){const q=e.querySelectorAll('.panel .who')[i];if(n.replace(/\d+$/,'')!=was[i].replace(/\d+$/,'')){q.classList.add('slam');sfx('slam');burst2(...mid(q),PCOL[i],22,10)}else{sfx('dye',1+palOf(i)*.03);burst2(...mid(q),PCOL[i],8,6)}}})}
 if(fresh||tab)entered=performance.now();key=k;sub=s;picks=names.join('|');fxFrame()}
@@ -3105,7 +3179,7 @@ X.globalAlpha=end;X.translate(480,270);const z=(still?1:1+Math.pow(1-Math.min(1,
 $('opt').onclick=()=>{$('title').hidden=true;$('settings').hidden=false;fsLabel()};$('optback').onclick=()=>{$('settings').hidden=true;$('title').hidden=false};
 document.querySelectorAll('#title button[data-m]').forEach(b=>b.onclick=()=>{goFull();mode=b.dataset.m;title=false;step2=false;pick=0;reset();menu();screen()});
 addEventListener('keydown',e=>{if(!playing)return;if(e.code=='Enter'&&over&&!N&&!tm)reset()});
-function screen(){$('results').hidden=true;document.body.classList.toggle('play',playing);$('title').hidden=!title;C.hidden=!playing;$('menu').hidden=playing||title||onl;$('online').hidden=playing||!onl;$('train').hidden=!(playing&&tm)}
+function screen(){$('results').hidden=true;document.body.classList.toggle('play',playing);$('title').hidden=!title||atPress;$('press').hidden=!title||!atPress;C.hidden=!playing;$('menu').hidden=playing||title||onl;$('online').hidden=playing||!onl;$('train').hidden=!(playing&&tm)}
 $('back').onclick=()=>{if(onl)return closeOnline();playing=false;title=true;reset();screen();menu()};
 const O={dummy:['stand','walk','jump','crouch','shield','attack','cpu','human'],dums:[1,2,3],di:['none','away','random'],speed:[1,.5,.25]};
 const T={lv:5,dums:1,di:'none',speed:1,pct:0,lock:false};let tm=false,best=0,padHeld={};
@@ -3182,7 +3256,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='32',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='34',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
@@ -3315,7 +3389,7 @@ if(!WIRE){const f=el('div','ofoot','',m);el('small','','On this page, both playe
 if(keep){const i=$(keep[0]);if(i){i.value=keep[1];i.focus();try{i.setSelectionRange(keep[2],keep[2])}catch(e){}}}}
 const onlineDye=by=>{if(!chosen||N||mine.s!='idle')return;opal=(opal+by+PALS.length)%PALS.length;try{localStorage.setItem('onlinePick',JSON.stringify([osel,opal]))}catch(e){}say({sel:osel,pal:opal});lobby()};
 const field=(id,label,val,len,p)=>{const w=el('label','ofield',label,p),i=el('input','','',w);i.id=id;i.value=val;i.maxLength=len;i.autocomplete='off';i.spellcheck=false;for(const e of['keydown','keyup'])i.addEventListener(e,v=>v.stopPropagation());return i};
-$('goonline').onclick=openOnline;nameTitle();if(WIRE&&!acct())setTimeout(()=>openAcct());setInterval(lobby,150);
+$('goonline').onclick=()=>askUpdate(openOnline,true);nameTitle();if(WIRE&&!acct())firstAcct=true;setInterval(lobby,150);
 // ---- Names: each player picks one on their panel. A name keeps its own controls and its own Versus record, on this computer. use = the name each player spot has picked
 const NMAX=10,padKind=g=>g.mapping=='standard'?(GCPAD.test(g.id)?'gc':'std'):g.id;let NM={list:[],use:[null,null,null,null]};
 try{const v=JSON.parse(localStorage.getItem('names'));if(Array.isArray(v?.list)){const okMap=(m,t)=>m&&typeof m=='object'&&Object.values(m).every(t);
@@ -3404,7 +3478,7 @@ let wipeAt=0;const sfxWipe=()=>{const t=performance.now();if(t-wipeAt>300)sfxPla
 function sfxFor(b){const t=b.textContent.trim(),is=q=>b.matches(q);
 if(is('.vol button')){const x=b.closest('.xv'),v=x?+x.querySelector('input').value:b.closest('.sfxv')?sfxVol:vol;return['tick',.8+v/160]}
 if(is('.nkeys button')||t=='Space'&&is('#namer button'))return['type'];if(t=='Erase')return['erase'];
-if(is('#no')||/^(Back|Not now|Cancel|Main menu|Main Menu|Stop searching|Quit.*|Press again to quit|Leave.*)$/.test(t)&&!b.dataset.m)return['back'];
+if(is('#no,#uno')||/^(Back|Not now|Cancel|Main menu|Main Menu|Stop searching|Quit.*|Press again to quit|Leave.*)$/.test(t)&&!b.dataset.m)return['back'];
 if(t=='Resume')return['close'];if(t=='Restart match')return['big'];if(is('.stages .tile'))return['start'];if(is('#title button[data-m],#goonline,.ready,#quick'))return['big'];if(is('#exit'))return['open'];
 if(is('.htabs button'))return['tab'];if(is('.dyes button,[aria-pressed],.nbar,.lvb,#train button,#keys :not(.bar)>button,#fs,.npages button')||/^(Human|CPU|Off)$/.test(t))return['tog'];return['ok']}
 const sfxQuiet=()=>playing&&!tm;
@@ -3581,13 +3655,13 @@ let mx=1e-9,sm=0,lb=0;const W=Math.min(n,Math.round(rate*.05)),d=new Float32Arra
 for(const o of out)for(let i=0;i<n;i++){const v=o[i]*g,w=v<0?-v:v;o[i]=(w<.6?v:(v<0?-1:1)*(.6+.39*Math.tanh((w-.6)/.39)))*Math.min(1,(n-i)/(rate*.012))}return out}
 // ---- the air of each stage: a long loop with no seam. Every slow change repeats exactly once per loop
 const AIR=[{// Skyledge: a castle in the sky. Soft air rolling over the clouds, a far bell, doves on the towers and a hawk
-n:[{z:310,q:.8,v:.8,w:[[2,.35,0],[3,.2,1]],g:[[1,.3,2],[2,.3,0]]},{z:900,q:.45,v:.22,w:[[1,.3,1],[3,.12,2]],g:[[2,.75,0]]},{z:4200,q:.9,v:.05,w:[[2,.2,0]],g:[[3,.8,1]]}],mag:[[196,.5,1,0],[293.66,.35,2,2],[392,.22,1,4]],l:-44,odd:['bell','dove','gust','hawk','dove']},
+n:[{z:310,q:.8,v:.8,w:[[2,.35,0],[3,.2,1]],g:[[1,.3,2],[2,.3,0]]},{z:900,q:.45,v:.22,w:[[1,.3,1],[3,.12,2]],g:[[2,.75,0]]},{z:4200,q:.9,v:.05,w:[[2,.2,0]],g:[[3,.8,1]]}],mag:[[196,.5,1,0],[293.66,.35,2,2],[392,.22,1,4]],l:-44,odd:['dove','gust','hawk','dove']},
 {// Sunflat: the sea, coming in and drawing back
 n:[{z:420,q:.8,v:1,w:[[2,.45,0]],g:[[2,.75,0]]},{z:2500,q:.8,v:.34,w:[[2,.3,.7]],g:[[2,.95,.9]]},{z:170,q:.9,v:.7,w:[],g:[[1,.2,0]]}],l:-39,odd:['gull','splash','splash','gull']},
 {// Twin Grove: by day under the great tree. Leaves stirring, water running into the pool, the rings and crystals humming, songbirds
-n:[{z:3300,q:.7,v:.28,w:[[3,.2,0]],g:[[2,.6,1],[5,.35,0]]},{z:1250,q:.3,v:.16,w:[[11,.2,0],[19,.15,1],[31,.1,2]],g:[[1,.2,2],[13,.25,0]]},{z:240,q:.9,v:.3,w:[],g:[[2,.3,0]]}],mag:[[174.61,.6,1,0],[261.63,.5,2,2],[329.63,.35,3,4],[523.25,.16,5,1]],l:-42,hm:.17,odd:['bird','warble','crystal','drip','warble','bird','crystal']},
+n:[{z:3300,q:.7,v:.28,w:[[3,.2,0]],g:[[2,.6,1],[5,.35,0]]},{z:1250,q:.3,v:.16,w:[[11,.2,0],[19,.15,1],[31,.1,2]],g:[[1,.2,2],[13,.25,0]]},{z:240,q:.9,v:.3,w:[],g:[[2,.3,0]]}],mag:[[174.61,.6,1,0],[261.63,.5,2,2],[329.63,.35,3,4],[523.25,.16,5,1]],l:-42,hm:.17,odd:['bird','warble','warble','bird']},
 {// Practice room: machines
-n:[{z:260,q:.6,v:.5,w:[],g:[[1,.2,0]]},{z:1700,q:.5,v:.05,w:[],g:[[2,.4,0]]}],hum:1,l:-37,odd:['blip']}];
+n:[{z:260,q:.6,v:.5,w:[],g:[[1,.2,0]]},{z:1700,q:.5,v:.05,w:[],g:[[2,.4,0]]}],hum:1,l:-37,odd:[]}];
 function airMake(a,rate){const N=12,n=N*rate,xf=Math.round(rate*1.2),T=6.2831853;return[1,2].map(ear=>{const o=new Float32Array(n+xf);let sd=ear*48271;const rnd=()=>{sd=sd*16807%2147483647;return sd/1073741823.5-1};
 for(const k of a.n){let lo=0,b=0,c=0,g=0;for(let i=0;i<n+xf;i++){if(!(i&63)){const u=T*(i%n)/n;c=2*Math.sin(Math.PI*Math.min(rate*.16,k.z*(1+k.w.reduce((s,[m,d,p])=>s+d*Math.sin(m*u+p),0)))/rate);g=k.v*Math.max(0,1+k.g.reduce((s,[m,d,p])=>s+d*Math.sin(m*u+p+(ear-1)*.4),0))}lo+=c*b;b+=c*(rnd()-lo-k.q*b);o[i]+=b*g}}
 for(let i=0;i<xf;i++){const u=i/xf;o[i]=o[i]*Math.sqrt(u)+o[n+i]*Math.sqrt(1-u)}
@@ -3687,9 +3761,9 @@ function airBuf(i){if(!airBufs[i]){const c=airMake(AIR[i],22050),b=AC.createBuff
 function gAmb(){const want=playing&&AC?.state=='running'&&envVol?(stage=='practice'?3:Math.min(2,+stage||0)):-1;if(gAir&&gAir.i!=want){const q=gAir;gAir=null;q.g.gain.setTargetAtTime(0,AC.currentTime,.25);q.s.stop(AC.currentTime+1.4)}
 if(want<0)return;const now=AC.currentTime;if(!gAir){gBus();const s=AC.createBufferSource(),g=AC.createGain();s.buffer=airBuf(want);s.loop=true;g.gain.value=0;s.connect(g);g.connect(eOut);s.start(0,gr()*11);gAir={i:want,s,g,to:-1,next:now+2+gr()*4}}
 const to=paused?.35:1;if(gAir.to!=to){gAir.to=to;gAir.g.gain.setTargetAtTime(to,now,.5)}
-if(now>gAir.next){const l=AIR[want].odd;gAir.next=now+5+gr()*8;if(!paused)gPlay(l[gr()*l.length|0],120+gr()*720,.94+gr()*.12,.6+gr()*.5)}}
+if(now>gAir.next){const l=AIR[want].odd;gAir.next=now+5+gr()*8;if(l.length&&!paused)gPlay(l[gr()*l.length|0],120+gr()*720,.94+gr()*.12,.6+gr()*.5)}}
 // ---- the sliders. Stage music is saved now and will apply once there is some
-const XV={fx:['fightfx',()=>fxVol,v=>fxVol=v,()=>gPlay('hitM')],env:['envfx',()=>envVol,v=>envVol=v,()=>gPlay('chime',480,1,1.6)],stm:['stagemusic',()=>smVol,v=>smVol=v]};
+const XV={fx:['fightfx',()=>fxVol,v=>fxVol=v,()=>gPlay('hitM')],env:['envfx',()=>envVol,v=>envVol=v,()=>gPlay('bird',480,1,1.6)],stm:['stagemusic',()=>smVol,v=>smVol=v]};
 for(const q of document.querySelectorAll('.xv')){const[key,get,put,try_]=XV[q.dataset.k],i=q.querySelector('input'),show=()=>{i.value=get();q.querySelector('b').textContent=get()+'%'},go=v=>{put(Math.max(0,Math.min(100,Math.round(v))));show();gGain();try{localStorage.setItem(key,get())}catch(e){}},hear=()=>{if(AC&&try_){gBus();try_()}};
 try{const v=localStorage.getItem(key);if(v!==null&&isFinite(+v))put(Math.max(0,Math.min(100,+v)))}catch(e){}show();q.querySelectorAll('button').forEach(b=>b.onclick=()=>{go(get()+ +b.dataset.v);hear();b.blur()});i.oninput=()=>go(+i.value);i.onchange=()=>{hear();i.blur()}}
 // makes every sound ahead of time, one per moment, so none is late in a fight
