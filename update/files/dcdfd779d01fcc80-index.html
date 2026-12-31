@@ -175,6 +175,15 @@ const STAGES=[{name:'Skyledge',set:'castle',pl:[[260,300,130],[570,300,130],[415
 {name:'Sunflat',beach:1,pl:[],sky:['#14527a','#54b6c4','#ffe7a3'],top:'#ffe0a0',rock:'#8a5340'},
 {name:'Twin Grove',set:'grove',pl:[[270,285,150],[540,285,150]],sky:['#d25fe6','#d94fb0','#fbcbee'],top:'#2fc79a',rock:'#0f6f5b'}];
 let PL=STAGES[0].pl;
+// the solid shape of each stage, right half: how far out from the middle, how far under the floor. Follows the drawn stage, without overhangs that would catch a rising fighter
+const HALF={0:[[[280,0],[274,37],[246,62],[190,133],[112,200],[40,243]],[[280,0],[274,37],[246,62],[226,105],[178,150],[100,210],[60,243]]],1:[[[280,0],[279,17],[243,62]]],2:[[[280,0],[277,30],[224,74],[196,122],[92,180],[14,220]]],practice:[[[280,0],[274,31],[0,150]]]};
+const HULLS={},hullOf=(st,k)=>{const id=st+'|'+k;if(HULLS[id])return HULLS[id];const[a,b=a]=HALF[st]||HALF.practice,raw=[...a.map(([x,y])=>[480+x,FY+y]),...b.slice().reverse().map(([x,y])=>[480-x,FY+y])],pts=[];
+// a fighter is a tall diamond standing on its feet: the shape is grown by it once, then only the feet need checking
+for(const[x,y]of raw)for(const[dx,dy]of k?[[0,0],[13*k,27*k],[-13*k,27*k],[0,54*k]]:[[0,0]])pts.push([x+dx,y+dy]);
+pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const turn=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),half=v=>{const h=[];for(const p of v){while(h.length>1&&turn(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}h.pop();return h},hull=half(pts).concat(half(pts.slice().reverse()));
+return HULLS[id]=hull.map((p,i)=>{const q=hull[(i+1)%hull.length],dx=q[0]-p[0],dy=q[1]-p[1],l=Math.sqrt(dx*dx+dy*dy),nx=dy/l,ny=-dx/l;return[nx,ny,nx*p[0]+ny*p[1]]})};// each side as [outward x, outward y, distance]
+// where a step from (ox,oy) to (x,y) enters the shape: the side it met, or null while outside. The floor itself is handled by landing
+function meets(H,ox,oy,x,y){let best=null,t0=-1,near=null,nd=1e9;for(const e of H){const d=e[0]*x+e[1]*y-e[2];if(d>=-.001)return null;if(e[1]<-.999)continue;const o=e[0]*ox+e[1]*oy-e[2];if(o>=-.01){const t=o/(o-d);if(t>t0){t0=t;best=e}}if(-d<nd){nd=-d;near=e}}return best||near}
 // move: start, active, total, damage, angle, base kb, growth, x, y, radius
 const M={jab:[3,3,17,3,70,20,50,32,-32,18],ftilt:[6,4,27,9,40,20,100,44,-30,20],utilt:[5,7,28,8,95,30,110,8,-68,26],dtilt:[5,4,26,8,75,30,80,42,-8,18],
 dash:[6,8,36,10,60,50,70,34,-28,24],fs:[13,4,42,17,38,30,100,52,-32,26],us:[9,6,40,16,88,35,98,4,-76,30],ds:[7,4,44,15,28,30,85,0,-10,54],
@@ -214,6 +223,7 @@ TYPES[0].dj=(TYPES[0].dj||TYPES[0].jv*.92)*Math.sqrt(1.2); // Zippy's double jum
 Object.assign(TYPES[5],{walk:2.55,lj:13.5,sj:10.801,jv:16.422,dj:15.109}); // Blaze jumps 50% higher; wall and ledge jumps (lj) as before
 TYPES[0].sj=TYPES[0].sj||TYPES[0].jv*.66;TYPES[0].lj=TYPES[0].lj||TYPES[0].jv;TYPES[0].jv*=Math.sqrt(1.2);TYPES[0].dj*=Math.sqrt(1.2);
 // Scar: halfway between Zippy's and Eago's movement
+TYPES[4].run=6.3;TYPES[8].run=6.12;
 Object.assign(TYPES[6],{walk:4.65,dash:8.8,run:7.9,tr:.43,air:4.5,acc:.5,g:1.05,fall:11.5,ff:14.75,jv:15,sj:9.9,dj:15.2,squat:4});
 // ---- Zippy's moveset: Melee Fox (NTSC). Poses are keyed by frame and the hitboxes sit on the drawn limbs ----
 // pose = [lean, arm1, elbow1, arm2, elbow2, leg1, knee1, leg2, knee2, spin, drop]; 0 = down, 90 = forward
@@ -1343,13 +1353,18 @@ const ox=p.x,oy=p.y;p.x+=p.vx+p.kx;p.y+=p.vy+p.ky;
 const m=Math.hypot(p.kx,p.ky);if(m){const s=Math.max(0,m-.23)/m;p.kx*=s;p.ky*=s}
 const floors=[[L,FY,R-L]].concat(p.drop||(p.in.d&&p.air&&p.st!='hurt'&&p.st!='dodge')?[]:PL);
 if(p.air){if(p.vy+p.ky>=0)for(const[x,y,w]of floors)if(oy<=y&&p.y>=y&&p.x>=x&&p.x<=x+w){land(p,y);break}
- if(p.air&&p.y>FY+4&&oy<FY+130&&p.x>L&&p.x<R){p.x=ox<480?L:R}
+ if(p.air&&p.vy+p.ky>=0&&p.y>FY&&p.y<=FY+4&&p.x>=L&&p.x<=R)land(p,FY);
+ // against the stage: only the part of the step that goes into it is lost, so fighters slide along its sides and underside
+ if(p.air&&!(t==TYPES[9]&&p.st=='attack'&&p.m=='upR')){const e=meets(hullOf(stage,t.sc||1),ox,oy,p.x,p.y);if(e){const[a,b,c]=e,d=a*p.x+b*p.y-c,steep=a>.8||a<-.8,sx=p.x-ox,sy=p.y-oy;
+  // beside a wall only sideways movement is lost, so jumps keep their height; under a slope the step follows it
+  if(steep)p.x-=d/a;else{p.x-=a*d;p.y-=b*d;const keep=p.st=='dodge'||p.st=='attack'&&/^(up|side|shine)/.test(p.m),v=a*p.vx+b*p.vy,k=a*p.kx+b*p.ky;if(v<0&&!keep){p.vx-=a*v;p.vy-=b*v}if(k<0){p.kx-=a*k;p.ky-=b*k}}
+  // an up special that is still rising rides the slope upward (or a flat underside out to the nearer edge) with most of its speed, whichever way it was aimed
+  if(p.st=='attack'&&/^up/.test(p.m)&&sy<0){const g=a>.25?1:a<-.25?-1:p.x<480?-1:1,ux=b*g,uy=-a*g,more=.8*Math.hypot(sx,sy)-((p.x-ox)*ux+(p.y-oy)*uy);if(more>0){p.x+=ux*more;p.y+=uy*more}}}}
  // ledges only snap on the way down, never while rising (up special or air dodge from below)
  // like Smash, running or walking off never snaps to the ledge: only once you steer back to the stage, jump or recover
  if(p.off&&(p.vy<0||p.st=='helpless'||p.st=='hurt'||(p.x<480?p.in.r&&!p.in.l:p.in.l&&!p.in.r)))p.off=false;
  if((p.vy+p.ky>0||sideGrab(p))&&(!p.lcd&&!p.off&&p.air&&p.vy>0&&['fall','helpless'].includes(p.st)||p.air&&p.st=='dodge'&&p.n>10||p.air&&p.st=='attack'&&p.m=='up'&&p.n>(p.t.o.up?.[10].fire?p.t.o.up[0]:14))||sideGrab(p))for(const[ex,f]of[[L,1],[R,-1]]){
   if((!sideGrab(p)||p.f==f)&&!p.in.d&&(p.x-ex)*f<8&&Math.abs(p.x-ex)<40&&p.y>FY-4&&p.y<FY+88&&!P.some(q=>q!=p&&!q.out&&q.st=='ledge'&&q.f==f)){p.x=ex-f*14;p.y=FY+52;p.f=f;p.vx=p.vy=p.kx=p.ky=0;p.jumps=1;p.upUsed=p.sideUsed=false;p.wall=false;p.buf={};p.inv=30;set(p,'ledge')}}
- if(p.air&&p.st!='ledge'&&p.vy+p.ky>=0&&p.y>FY&&p.y<=FY+4&&p.x>=L&&p.x<=R)land(p,FY);
 }else{
  // a grounded move never sinks through the floor (Blaze's diving down special aimed downward)
  if(p.y>oy&&p.st=='attack'){p.y=oy;p.vy=0}
@@ -1507,13 +1522,14 @@ function pickUp(p){if(p.item||p.peel||p.t==BAG)return false;const s=shots.find(s
 function blast(s){burst(s.x,s.y,s.hop?30:46,s.hop?'#4fd8ff':'#ff9a2e');fx(s.x,s.y,'#ffd25a',24,8);for(const o of P)if(o.st!='dead'&&touch({x:s.x,y:s.y,r:s.hop?32:46},o)){if(s.hop&&o==s.o){if(o.st=='attack'&&o.m=='shine'&&o.n>10||o.st=='fall'){o.air=true;o.y-=2;o.vy=-8.5;if(o.st!='fall')set(o,'fall')}continue}strike(s.o,o,s.d,...(s.kb||[70,50,60]),o.x<s.x?-1:1);if(o==s.o)o.by=null}}
 // a shot against the floors and platforms it met this frame. Returns 1 when it is gone, 2 when it explodes, otherwise 0 (it may rest, bounce or slide)
 function solid(s,ox,oy){const poof=()=>{if(s.frag)return 2;fx(s.x,s.y,'#ffffff',6,3);if(s.k&&s.k!='rang'&&s.k!='peel')burst(s.x,s.y,Math.min(30,s.r*1.2),s.k=='charge'||s.home?'#4fd8ff':s.k=='ice'?'#8fe0ff':'#ffb84a');return 1},soft=s.g||s.k=='rang';
-for(const[a,y,w,h]of[[L,FY,R-L,130],...PL.map(q=>[...q,11])]){const b=a+w,t=s.y==oy?1:Math.max(0,Math.min(1,((s.y>oy?y-s.r:y+h+s.r)-oy)/(s.y-oy))),cx=ox+(s.x-ox)*t;
+for(const[a,y,w,h]of[[L,FY,R-L,0],...PL.map(q=>[...q,11])]){const b=a+w,t=s.y==oy?1:Math.max(0,Math.min(1,((s.y>oy?y-s.r:y+h+s.r)-oy)/(s.y-oy))),cx=ox+(s.x-ox)*t;
 // down onto the top
 if(s.y>oy&&(oy+s.r<=y+.01&&s.y+s.r>=y&&cx>=a&&cx<=b||oy<=y&&s.y>=y&&s.x>=a&&s.x<=b)){if(!soft){s.y=y;return poof()}s.y=y-s.r;if(s.frag)return 2;if(s.trap){s.v=s.vy=0;s.fly=0}else s.vy=s.bounce?-5:0;return 0}
 // up into the underside
-if(s.y<oy&&(oy-s.r>=y+h-.01&&s.y-s.r<=y+h&&cx>=a&&cx<=b||oy>=y+h&&s.y<=y+h&&s.x>=a&&s.x<=b)){if(!soft){s.y=y+h;return poof()}s.y=y+h+s.r;if(s.frag)return 2;s.vy=s.g?Math.abs(s.vy)*.3:0;return 0}
+if(h&&s.y<oy&&(oy-s.r>=y+h-.01&&s.y-s.r<=y+h&&cx>=a&&cx<=b||oy>=y+h&&s.y<=y+h&&s.x>=a&&s.x<=b)){if(!soft){s.y=y+h;return poof()}s.y=y+h+s.r;if(s.frag)return 2;s.vy=s.g?Math.abs(s.vy)*.3:0;return 0}
 // into the side, or fired from inside it
 if(s.y>y+(s.g&&y==FY?20:1)&&s.y<y+h&&s.x>a&&s.x<b){const out=ox<=a?-1:ox>=b?1:0;if(out)s.x=out<0?a:b;if(s.frag||!out)return poof();if(s.trap){s.x+=out*s.r;s.v=0;return 0}if(s.k=='rang'&&s.age<=24){s.x+=out*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
+if(s.y>FY+(s.g?20:1)){const e=meets(hullOf(stage,0),ox,oy,s.x,s.y);if(e){const[a,b,c]=e,d=a*s.x+b*s.y-c;s.x-=a*d;s.y-=b*d;if(s.frag)return poof();if(s.trap){s.x+=a*s.r;s.y+=b*s.r;s.v=0;if(b>0)s.vy=Math.max(s.vy,0);return 0}if(s.k=='rang'&&s.age<=24){s.x+=a*s.r;s.y+=b*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
 return 0}
 function step(){if(over)return;if(count&&--count>=40)return;if(score)score--;P.forEach(input);if(freeze){freeze--;return}
 const act=P.filter(p=>!(p.hl&&p.hl--));act.forEach(think);act.forEach(move);
@@ -2838,7 +2854,7 @@ const vx=Math.max(hw-280,Math.min(1240-hw,cam.x)),vy=Math.max(hh-200,Math.min(76
 hideAll();stageModel(stage).visible=true;for(const p of P)if(p.st!='dead')p.t==BAG?bagModel(p):build(p);cam.vx=vx;cam.vy=vy;view(vx-480,390-vy,cam.z,130);if(S.beach)BEACH.render(performance.now()/1000);else if(S.set)SETS.render(S.set,performance.now()/1000);else R3.render(scene,eye);X.drawImage(R3.domElement,0,0,960,540);
 X.translate(480,270);X.scale(cam.z,cam.z);X.translate(-vx,-vy);
 for(const p of P)if(p.st!='dead')watch(p);drawPuffs();
-for(const p of P){if(p.st=='dead')continue;swing(p);if(p.t==TYPES[9])sunGlow(p);if(p.sunk)buried(p);if(p.st=='spawn'){X.save();X.shadowColor=PC[p.i];X.shadowBlur=18;X.fillStyle=PC[p.i];X.beginPath();X.ellipse(p.x,p.y+8,38,9,0,0,7);X.fill();X.fillStyle='#ffffffdd';X.beginPath();X.ellipse(p.x,p.y+5,32,5,0,0,7);X.fill();X.restore()}if(p.st=='sun'){X.strokeStyle='#ffe13d';X.lineWidth=3;for(let j=0;j<4;j++){X.beginPath();for(let i=0;i<5;i++)X.lineTo(p.x+Math.cos(j*1.57+i)*(14+i*5)+Math.random()*8-4,p.y-32+Math.sin(j*1.57+i*.6)*(14+i*5));X.stroke()}}if(p.st=='shield'){const g=X.createRadialGradient(p.x-8,p.y-42,2,p.x,p.y-30,14+p.sh*.5);g.addColorStop(0,'#ffffffcc');g.addColorStop(1,hue(p)+'77');X.fillStyle=g;X.beginPath();X.arc(p.x,p.y-30,14+p.sh*.5,0,7);X.fill()}
+for(const p of P){if(p.st=='dead')continue;swing(p);if(p.t==TYPES[9])sunGlow(p);if(p.sunk)buried(p);if(p.st=='spawn'){X.save();X.shadowColor=PC[p.i];X.shadowBlur=18;X.fillStyle=PC[p.i];X.beginPath();X.ellipse(p.x,p.y+8,38,9,0,0,7);X.fill();X.fillStyle='#ffffffdd';X.beginPath();X.ellipse(p.x,p.y+5,32,5,0,0,7);X.fill();X.restore()}if(p.st=='sun'){X.strokeStyle='#ffe13d';X.lineWidth=3;for(let j=0;j<4;j++){X.beginPath();for(let i=0;i<5;i++)X.lineTo(p.x+Math.cos(j*1.57+i)*(14+i*5)+Math.random()*8-4,p.y-32+Math.sin(j*1.57+i*.6)*(14+i*5));X.stroke()}}if(p.st=='shield'){const k=p.t.sc||1,cy=p.y-31*k,R0=(14+p.sh*.5)*k,g=X.createRadialGradient(p.x-8*k,cy-12*k,2*k,p.x,cy,R0);g.addColorStop(0,'#ffffffcc');g.addColorStop(1,hue(p)+'77');X.fillStyle=g;X.beginPath();X.arc(p.x,cy,R0,0,7);X.fill()}
 
 if(p.st=='attack'&&p.m=='shine'&&p.n<8&&p.t!=TYPES[9]&&p.t.o.shine?.[10].ref){X.strokeStyle='#8ff';X.lineWidth=4;X.beginPath();for(let i=0;i<7;i++)X.lineTo(p.x+36*Math.cos(i*1.047),p.y-30+36*Math.sin(i*1.047));X.stroke()}}
 if(show)showBoxes();
@@ -3182,7 +3198,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='32',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='33',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0);
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>12){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
@@ -3581,13 +3597,13 @@ let mx=1e-9,sm=0,lb=0;const W=Math.min(n,Math.round(rate*.05)),d=new Float32Arra
 for(const o of out)for(let i=0;i<n;i++){const v=o[i]*g,w=v<0?-v:v;o[i]=(w<.6?v:(v<0?-1:1)*(.6+.39*Math.tanh((w-.6)/.39)))*Math.min(1,(n-i)/(rate*.012))}return out}
 // ---- the air of each stage: a long loop with no seam. Every slow change repeats exactly once per loop
 const AIR=[{// Skyledge: a castle in the sky. Soft air rolling over the clouds, a far bell, doves on the towers and a hawk
-n:[{z:310,q:.8,v:.8,w:[[2,.35,0],[3,.2,1]],g:[[1,.3,2],[2,.3,0]]},{z:900,q:.45,v:.22,w:[[1,.3,1],[3,.12,2]],g:[[2,.75,0]]},{z:4200,q:.9,v:.05,w:[[2,.2,0]],g:[[3,.8,1]]}],mag:[[196,.5,1,0],[293.66,.35,2,2],[392,.22,1,4]],l:-44,odd:['bell','dove','gust','hawk','dove']},
+n:[{z:310,q:.8,v:.8,w:[[2,.35,0],[3,.2,1]],g:[[1,.3,2],[2,.3,0]]},{z:900,q:.45,v:.22,w:[[1,.3,1],[3,.12,2]],g:[[2,.75,0]]},{z:4200,q:.9,v:.05,w:[[2,.2,0]],g:[[3,.8,1]]}],mag:[[196,.5,1,0],[293.66,.35,2,2],[392,.22,1,4]],l:-44,odd:['dove','gust','hawk','dove']},
 {// Sunflat: the sea, coming in and drawing back
 n:[{z:420,q:.8,v:1,w:[[2,.45,0]],g:[[2,.75,0]]},{z:2500,q:.8,v:.34,w:[[2,.3,.7]],g:[[2,.95,.9]]},{z:170,q:.9,v:.7,w:[],g:[[1,.2,0]]}],l:-39,odd:['gull','splash','splash','gull']},
 {// Twin Grove: by day under the great tree. Leaves stirring, water running into the pool, the rings and crystals humming, songbirds
-n:[{z:3300,q:.7,v:.28,w:[[3,.2,0]],g:[[2,.6,1],[5,.35,0]]},{z:1250,q:.3,v:.16,w:[[11,.2,0],[19,.15,1],[31,.1,2]],g:[[1,.2,2],[13,.25,0]]},{z:240,q:.9,v:.3,w:[],g:[[2,.3,0]]}],mag:[[174.61,.6,1,0],[261.63,.5,2,2],[329.63,.35,3,4],[523.25,.16,5,1]],l:-42,hm:.17,odd:['bird','warble','crystal','drip','warble','bird','crystal']},
+n:[{z:3300,q:.7,v:.28,w:[[3,.2,0]],g:[[2,.6,1],[5,.35,0]]},{z:1250,q:.3,v:.16,w:[[11,.2,0],[19,.15,1],[31,.1,2]],g:[[1,.2,2],[13,.25,0]]},{z:240,q:.9,v:.3,w:[],g:[[2,.3,0]]}],mag:[[174.61,.6,1,0],[261.63,.5,2,2],[329.63,.35,3,4],[523.25,.16,5,1]],l:-42,hm:.17,odd:['bird','warble','warble','bird']},
 {// Practice room: machines
-n:[{z:260,q:.6,v:.5,w:[],g:[[1,.2,0]]},{z:1700,q:.5,v:.05,w:[],g:[[2,.4,0]]}],hum:1,l:-37,odd:['blip']}];
+n:[{z:260,q:.6,v:.5,w:[],g:[[1,.2,0]]},{z:1700,q:.5,v:.05,w:[],g:[[2,.4,0]]}],hum:1,l:-37,odd:[]}];
 function airMake(a,rate){const N=12,n=N*rate,xf=Math.round(rate*1.2),T=6.2831853;return[1,2].map(ear=>{const o=new Float32Array(n+xf);let sd=ear*48271;const rnd=()=>{sd=sd*16807%2147483647;return sd/1073741823.5-1};
 for(const k of a.n){let lo=0,b=0,c=0,g=0;for(let i=0;i<n+xf;i++){if(!(i&63)){const u=T*(i%n)/n;c=2*Math.sin(Math.PI*Math.min(rate*.16,k.z*(1+k.w.reduce((s,[m,d,p])=>s+d*Math.sin(m*u+p),0)))/rate);g=k.v*Math.max(0,1+k.g.reduce((s,[m,d,p])=>s+d*Math.sin(m*u+p+(ear-1)*.4),0))}lo+=c*b;b+=c*(rnd()-lo-k.q*b);o[i]+=b*g}}
 for(let i=0;i<xf;i++){const u=i/xf;o[i]=o[i]*Math.sqrt(u)+o[n+i]*Math.sqrt(1-u)}
@@ -3687,9 +3703,9 @@ function airBuf(i){if(!airBufs[i]){const c=airMake(AIR[i],22050),b=AC.createBuff
 function gAmb(){const want=playing&&AC?.state=='running'&&envVol?(stage=='practice'?3:Math.min(2,+stage||0)):-1;if(gAir&&gAir.i!=want){const q=gAir;gAir=null;q.g.gain.setTargetAtTime(0,AC.currentTime,.25);q.s.stop(AC.currentTime+1.4)}
 if(want<0)return;const now=AC.currentTime;if(!gAir){gBus();const s=AC.createBufferSource(),g=AC.createGain();s.buffer=airBuf(want);s.loop=true;g.gain.value=0;s.connect(g);g.connect(eOut);s.start(0,gr()*11);gAir={i:want,s,g,to:-1,next:now+2+gr()*4}}
 const to=paused?.35:1;if(gAir.to!=to){gAir.to=to;gAir.g.gain.setTargetAtTime(to,now,.5)}
-if(now>gAir.next){const l=AIR[want].odd;gAir.next=now+5+gr()*8;if(!paused)gPlay(l[gr()*l.length|0],120+gr()*720,.94+gr()*.12,.6+gr()*.5)}}
+if(now>gAir.next){const l=AIR[want].odd;gAir.next=now+5+gr()*8;if(l.length&&!paused)gPlay(l[gr()*l.length|0],120+gr()*720,.94+gr()*.12,.6+gr()*.5)}}
 // ---- the sliders. Stage music is saved now and will apply once there is some
-const XV={fx:['fightfx',()=>fxVol,v=>fxVol=v,()=>gPlay('hitM')],env:['envfx',()=>envVol,v=>envVol=v,()=>gPlay('chime',480,1,1.6)],stm:['stagemusic',()=>smVol,v=>smVol=v]};
+const XV={fx:['fightfx',()=>fxVol,v=>fxVol=v,()=>gPlay('hitM')],env:['envfx',()=>envVol,v=>envVol=v,()=>gPlay('bird',480,1,1.6)],stm:['stagemusic',()=>smVol,v=>smVol=v]};
 for(const q of document.querySelectorAll('.xv')){const[key,get,put,try_]=XV[q.dataset.k],i=q.querySelector('input'),show=()=>{i.value=get();q.querySelector('b').textContent=get()+'%'},go=v=>{put(Math.max(0,Math.min(100,Math.round(v))));show();gGain();try{localStorage.setItem(key,get())}catch(e){}},hear=()=>{if(AC&&try_){gBus();try_()}};
 try{const v=localStorage.getItem(key);if(v!==null&&isFinite(+v))put(Math.max(0,Math.min(100,+v)))}catch(e){}show();q.querySelectorAll('button').forEach(b=>b.onclick=()=>{go(get()+ +b.dataset.v);hear();b.blur()});i.oninput=()=>go(+i.value);i.onchange=()=>{hear();i.blur()}}
 // makes every sound ahead of time, one per moment, so none is late in a fight
