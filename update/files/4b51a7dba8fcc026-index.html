@@ -1069,13 +1069,17 @@ rank.forEach((p,n)=>{const c=el('div','rank p'+p.i,'',row);el('em','',['1st','2n
 el('span','','KOs: '+(p.kos||0),c);el('span','','Falls: '+(p.falls||0),c);el('span','','Self-destructs: '+(p.sds||0),c)});
 const b=el('div','row','',m),add=(id,t,f)=>{const e=el('button','',t,b);e.id=id;e.onclick=f;return e};
 if(N)return netButtons(add);add('rematch','Rematch',()=>{playing=true;reset();screen()});add('tocss','Character select',()=>{reset();screen();step2=false;menu()});add('tomain','Main menu',()=>$('back').click())}
-function reset(){brain=[];PL=STAGES[stage].pl;P=[0,1,2,3].filter(i=>mode=='train'?i<=T.dums:types[i]!='off').map(fighter);shots=[];parts=[];over='';freeze=combo=comboD=endT=0;paused=false;puffs=[];booms=[];count=mode=='train'?0:160;score=0;if(mode!='train')P.forEach(q=>Object.assign(q,{st:'spawn',n:20,y:SPY,first:true}));roster=P.slice();if(playing&&!N&&(mode=='vs'?P.some(q=>types[q.i]=='cpu'&&cpuLv[q.i]):dummy=='cpu'))P.forEach(q=>reach(q.t));tm=false;best=mode=='train'&&P[0]?BEST[P[0].t.name]||0:0;$('train').hidden=true;if(mode=='train')P.slice(1).forEach(q=>q.pct=T.pct)}
-const FLK=[];
+function reset(){brain=[];PL=STAGES[stage].pl;P=[0,1,2,3].filter(i=>mode=='train'?i<=T.dums:types[i]!='off').map(fighter);shots=[];parts=[];over='';freeze=combo=comboD=endT=0;paused=false;puffs=[];booms=[];count=mode=='train'?0:160;score=0;roster=P.slice();if(playing&&!N&&(mode=='vs'?P.some(q=>types[q.i]=='cpu'&&cpuLv[q.i]):dummy=='cpu'))P.forEach(q=>reach(q.t));tm=false;best=mode=='train'&&P[0]?BEST[P[0].t.name]||0:0;$('train').hidden=true;if(mode=='train')P.slice(1).forEach(q=>q.pct=T.pct)}
+const FLK=[],SPAN={};
+// where a stick axis is between its own middle (0) and its own end (1). Starts from a usual reach and widens as the stick is pushed further
+function reach01(g,id){const n=id.slice(1,-1),v=g.axes[n]||0,s=id.at(-1)=='+'?1:-1,k=g.index+g.id+n,q=SPAN[k]??={c:0,l:0,t:0,m:g.mapping!='standard'||GCPAD.test(g.id)?[.68,.68]:[.9,.9]};
+if(Math.abs(v)>1)return amount(g,id);if(Math.abs(v-q.l)>.03){q.l=v;q.t=0}else if(++q.t>40&&Math.abs(v)<.2)q.c+=(v-q.c)*.2;
+const d=v-q.c,i=d>0?1:0;q.m[i]=Math.min(1,Math.max(q.m[i],Math.abs(d)));return Math.max(-1,Math.min(1,d/q.m[i]))*s}
 function read(p){const own=nick(p.i),k=own?.kb[p.i]||K[p.i],g=padAt(p.i),c={};for(const a in k)c[a]=keyDown(k[a]);const typed=c.l||c.r;
-if(g){const m=mapOf(g,own),v=a=>Math.max(0,...(m[a]||[]).map(id=>amount(g,id)));
+if(g){const m=mapOf(g,own),v=a=>Math.max(0,...(m[a]||[]).map(id=>id[0]=='a'&&/^c?[lrud]$/.test(a)?reach01(g,id):amount(g,id)));
 for(const a in m)if(v(a)>(a[0]=='c'?.6:a=='u'||a=='d'?.55:.3))c[a]=true;
 const X=v('r')-v('l'),n=Math.abs(X),d=Math.sign(X),F=FLK[p.i]??={h:[0,0,0],on:0,q:1};
-if(n<.5||d!=F.on)F.on=0;if(n>=.65&&!F.on&&F.h.some(q=>q*d<=.3))F.on=d;F.h.push(X);F.h.shift();
+if(n<.5||d!=F.on)F.on=0;if(n>=.6&&!F.on&&F.h.some(q=>n-q*d>=.4))F.on=d;F.h.push(X);F.h.shift();
 // how far it is tilted, in 8 steps; it has to move clearly past a step, so a resting thumb doesn't flicker between two
 if(n>.3&&!F.on&&!typed){const u=1+7*Math.min(1,(n-.3)/.5);if(Math.abs(u-F.q)>.65)F.q=Math.round(u);c.w=true;c.q=F.q}
 }
@@ -1283,7 +1287,7 @@ if(p.st!='shield')p.sh=Math.min(60,p.sh+.12);
 const grip=t.tr?t.tr/.5:1,friction=(v,u=v*grip)=>p.vx=Math.abs(p.vx)<u?0:p.vx-Math.sign(p.vx)*u;if(p.dashT)p.dashT--;
 if(p.st=='dead'){p.inv=2;if(p.n>=60)set(p,'spawn');return}
 if(p.st=='spawn'){p.inv=2;const human=mode=='train'?!p.i:types[p.i]=='hmn';
- if(p.n>15&&Object.values(c).some(Boolean)||p.n>=(human?300:60)){p.air=true;set(p,'fall');p.inv=p.first?0:90;if(c.j||c.h){p.vy=-t.jv;p.buf.j=p.buf.h=0}}return}
+ if(p.n>15&&Object.values(c).some(Boolean)||p.n>=(human?300:60)){p.air=true;set(p,'fall');p.inv=90;if(c.j||c.h){p.vy=-t.jv;p.buf.j=p.buf.h=0}}return}
 if(p.sunCd)p.sunCd--;if(p.lcd)p.lcd--;if(p.peel)p.peel--;if(p.item&&!--p.item)blast({x:p.x+p.f*10,y:p.y-56,o:p,d:7,kb:[70,40,80]});
 if(WALLJUMP&&p.air&&!p.wall&&p.st=='fall'&&p.y>FY+4&&p.y<FY+130){const d=p.x<=L+1&&p.x>L-20?1:p.x>=R-1&&p.x<R+20?-1:0;if(d&&(use(p,'j')||use(p,'h'))){p.wall=true;p.vy=-(t.lj||t.jv);p.vx=-d*t.air;p.f=-d;fx(p.x,p.y-30,'#ffffff',10,4)}}
 // Turnaround run (all fighters): flick back out of a run to skid around; jump during the skid for a reverse aerial rush.
@@ -1600,7 +1604,7 @@ if(s.boom&&(hit||end)){fx(s.x,s.y,'#ffd25a',30,9);for(const o of P)if(touch({x:s
 if(hit){if(s.k=='sunray')sunShot(s,hit);else if(s.falco)laser(s,hit);else if(s.wolf)blaster(s,hit);else if(s.stun){hit.pct+=s.d;fx(s.x,s.y,'#ff6a6a',8,4);if(hit.st=='shield')hit.sh-=3;else{if(hit.st=='hold')set(hit.foe,'idle');set(hit,'hurt',9)}}else if(s.trap&&s.fly&&hit.air)strike(s.o,hit,s.d,...s.kb,Math.sign(s.v)||1);else if(s.trap){if(s.trip){if(hit.st=='hold')set(hit.foe,'idle');hit.pct+=s.d;hit.by=s.o}set(hit,'stun',s.trip||45);hit.vx*=1.5}else if(s.nostun){if(hit.st=='shield')hit.sh-=1.5;else hit.pct+=s.d;fx(s.x,s.y,'#ff9a6a',4,3)}else{if(s.k)burst(s.x,s.y,s.r*1.3,s.k=='charge'||s.home?'#4fd8ff':s.k=='ice'?'#8fe0ff':'#ffb84a');if(s.k=='ice'){fx(s.x,s.y,'#e9fbff',14,6);fx(s.x+30,s.y,'#7fd0ff',10,5)}strike(s.o,hit,s.d,...(s.kb||[50,18,35]),Math.sign(s.v)||1)}return false}
 return!end&&s.x>-385&&s.x<1345});
 const lost=[];for(const p of P)if(p.st!='dead'&&(p.x<-375||p.x>1335||p.y>890||p.y<-370)){fx(Math.max(-200,Math.min(1160,p.x)),Math.max(-150,Math.min(650,p.y)),hue(p),60,14);p.falls=(p.falls||0)+1;if(p.by)p.by.kos=(p.by.kos||0)+1;else p.sds=(p.sds||0)+1;shake=16;if(mode!='train')p.stock--;if(!p.stock){p.out=true;p.dead=tick;lost.push(p.i);continue}
- lost.push(p.i);if(p.stock)Object.assign(p,fighter(p.i),{stock:p.stock,by:null,y:SPY,st:'dead',inv:2,first:false})}
+ lost.push(p.i);if(p.stock)Object.assign(p,fighter(p.i),{stock:p.stock,by:null,y:SPY,st:'dead',inv:2})}
 P=P.filter(q=>!q.out);if(mode!='train'&&P.length<2)over=P.length?P[0].t.name+' (player '+(P[0].i+1)+') wins!':'Draw';if(lost.length&&!over&&mode!='train'){score=110;scored=lost}}
 const A={jab:[[5,20,120,10,100],[15,90,0,0,110]],ftilt:[[-5,30,100,20,90,60,-110],[-20,-40,30,60,40,95,0,-10,-10]],utilt:[[20,-30,40,0,90],[-10,170,10,-20,50]],
 dtilt:[[20,60,60,0,90,70,-130,-40,-80,0,14],[-10,20,60,-40,40,85,-5,-30,-120,0,18]],dash:[[30,-40,40,-60,40],[50,100,0,-60,20,80,-10,-50,-30]],
@@ -3351,7 +3355,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='41',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='42',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0)|(c.q||0)<<16;
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>16)c.q=n>>16;if(n>>12&15){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
