@@ -950,7 +950,7 @@ for(let i=0;i<8;i++){X.fillStyle=['#e9fbff','#a9e4ff','#6cc4f2','#c9f1ff','#4fa8
 X.fillStyle='#ffffff';X.beginPath();for(let i=0;i<8;i++)X.lineTo(...pt(i+.5,.42));X.fill();X.strokeStyle='#2f86c4';X.lineWidth=1.200;X.beginPath();for(let i=0;i<8;i++)X.lineTo(...pt(i,1));X.closePath();X.stroke()}
 else if(s.k=='nut'){X.shadowBlur=6;X.shadowColor='#c98a3a';X.translate(s.x,s.y);X.rotate(tick*.5);X.fillStyle='#d9a052';X.beginPath();X.ellipse(-3.500,0,4.500,4,0,0,7);X.ellipse(3.500,0,4,3.500,0,0,7);X.fill();X.strokeStyle='#8a5a20';X.lineWidth=1;X.stroke()}
 else if(s.k=='peel'){X.shadowBlur=0;X.translate(s.x,s.y+s.r*.7);if(s.vy)X.rotate(tick*.4);X.lineCap='round';for(const[c,w]of[['#a8791a',7],['#ffd83a',5]]){X.strokeStyle=c;X.lineWidth=w;for(const d of[-1,-.3,.45,1]){X.beginPath();X.moveTo(0,-9);X.quadraticCurveTo(d*10,-9,d*13,1);X.stroke()}}X.fillStyle='#6b4a14';X.fillRect(-1.500,-15,3,5)}
-else if(s.k=='arrow'){X.shadowBlur=s.stk?0:6;if(s.stk&&s.life<24&&!s.boom)X.globalAlpha=s.life/24;X.translate(s.x,s.y);X.rotate(s.stk?s.stk>0?s.stk:Math.PI+s.stk:a);X.strokeStyle='#7b4a2c';X.lineWidth=3;X.beginPath();X.moveTo(-20,0);X.lineTo(8,0);X.stroke();if(s.boom)bombArt(s.stk?-3:9,0,7,s.stk?s.life:99,0);X.fillStyle='#e6e4ee';X.beginPath();X.moveTo(15,0);X.lineTo(5,-5);X.lineTo(5,5);X.fill();X.fillStyle='#ff5a4a';X.beginPath();X.moveTo(-22,-5);X.lineTo(-13,0);X.lineTo(-22,5);X.lineTo(-18,0);X.fill()}
+else if(s.k=='arrow'){X.shadowBlur=s.stk?0:6;if(s.stk&&s.life<24&&!s.boom)X.globalAlpha=s.life/24;X.translate(s.x,s.y);X.rotate(s.stk?s.sa??(s.stk>0?s.stk:Math.PI+s.stk):a);X.strokeStyle='#7b4a2c';X.lineWidth=3;X.beginPath();X.moveTo(-20,0);X.lineTo(8,0);X.stroke();if(s.boom)bombArt(s.stk?-3:9,0,7,s.stk?s.life:99,0);X.fillStyle='#e6e4ee';X.beginPath();X.moveTo(15,0);X.lineTo(5,-5);X.lineTo(5,5);X.fill();X.fillStyle='#ff5a4a';X.beginPath();X.moveTo(-22,-5);X.lineTo(-13,0);X.lineTo(-22,5);X.lineTo(-18,0);X.fill()}
 else if(s.k=='rang'){X.shadowBlur=8;rangArt(s.x,s.y,tick*.55,1.15)}
 else if(s.k=='bomb'){X.shadowBlur=0;bombArt(s.x,s.y,s.r,s.life,s.x*.05)}
 else if(s.k=='mine'){X.shadowColor='#2fdcff';glowy(s.r*(1+.15*Math.sin(tick*.6)),['#ffffff','#8ff4ff','#1f6fd8']);X.strokeStyle='#bff8ff';X.lineWidth=1.500;X.beginPath();X.ellipse(s.x,s.y,s.r*1.5,s.r*.5,tick*.2,0,7);X.stroke()}
@@ -1397,7 +1397,7 @@ if(p.m=='neutral'&&p.n==52){shake=10;nukeBoom(p,p.x+p.f*50*bigOf(p),p.y-4,.45)}i
 if(p.m=='side'&&p.n>=m[0]&&p.n<=33&&p.n%2)fx(p.x-p.f*14,p.y-20,'#ff8a1f',3,2);
 if(p.m=='shine'&&p.aerial&&p.n==m[0])p.jumps=1;
 if(p.m=='shine'&&p.aerial&&p.n<15)p.vx*=.85;if(p.m=='up'){if(p.n<13){p.vx*=.8;p.vy=0}else if(p.n==13){p.air=true;p.y-=2;if(x)p.f=x;p.vy=-16;p.vx=x?x*5.5:p.f*1.8}else if(x)p.vx=Math.max(-5.5,Math.min(5.5,p.vx+x*.35))}
-if(p.m=='upH'){if(p.n<17){p.vx=p.vy=0}else if(p.n==17){p.vy=-10;p.vx=-p.f*3;p.upUsed=false;p.jumps=1;fx(p.x+p.f*20,p.y-34,'#ff8a1f',30,8)}}}
+if(p.m=='upH'){if((p.n==2||p.n==17)&&p.foe)popBoom(p,p.foe,p.n==2?.34:.52);if(p.n<17){p.vx=p.vy=0}else if(p.n==17){p.vy=-10;p.vx=-p.f*3;p.upUsed=false;p.jumps=1;fx(p.x+p.f*20,p.y-34,'#ff8a1f',30,8)}}}
 const sideGrab=p=>p.air&&p.st=='attack'&&p.m=='side'&&[0,1,6].includes(TYPES.indexOf(p.t))&&p.n>=mv(p,'side')[0];
 function move(p){if(p.st=='spawn'||p.st=='dead'||p.st=='ledge'||p.st=='held'||p.st=='sun')return;const t=p.t;
 // shines hang in place for 8 frames, then gravity eases back to normal like in Melee
@@ -1453,6 +1453,7 @@ else if(p.st=='attack'&&p.m=='side'&&(spacie(p.t)&&p.aerial||p.t==TYPES[6]||p.t=
 else if(p.st=='attack'){if(p.m.endsWith('air'))set(p,'land',mv(p,p.m)[10]?.ll??(p.m=='dair'?11:7))}
 else if(p.st!='land')set(p,'land',4)}
 let booms=[];
+function popBoom(p,o,z){if(!o||N&&!once('pop'+z+p.i))return;const x=(p.x+o.x)/2+(o.x-p.x)*.1,y=o.y-34*bigOf(o);booms.push({x,y,t:tick,s:Math.random()*6,z});for(let i=0;i<22*z;i++){const a=Math.random()*6.3,v=3+Math.random()*6;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,col:['#fff3b0','#ffc21f','#ff7a1a','#e8361a'][i%4],life:10+Math.random()*12})}}
 function kneeBoom(p){if(N&&!once('knee'+p.i))return;const f=foxFrame(p);if(!f)return;const[x,y]=foxPoint(p,f,'knee',1),X0=p.x+x,Y0=p.y+y;booms.push({x:X0,y:Y0,t:tick,s:Math.random()*6});
 for(let i=0;i<26;i++){const a=Math.random()*6.3,v=4+Math.random()*9;parts.push({x:X0,y:Y0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,col:['#fff3b0','#ffc21f','#ff7a1a','#e8361a'][i%4],life:16+Math.random()*16})}}
 function nukeBoom(p,x,y,k){if(N&&!once('nukeb'+k+p.i))return;if(k==1)booms=booms.filter(b=>!(b.nuke&&b.i==p.i&&tick-b.t<12));booms.push({nuke:k,i:p.i,x,y,t:tick,s:Math.random()*6});
@@ -1471,7 +1472,7 @@ X.globalCompositeOperation='lighter';if(heat>0){ball(0,H+4,(62+44*up),['#fff3b8'
 if(a<16)ball(0,-34,250*(.55+.45*E(a/8)),['#ffffff','#fff0b0aa','#ff9a2e33','#ff6a1400'],1-a/16);X.globalCompositeOperation='source-over';
 // shock rings: one flat along the floor, one thin dome
 if(a<34){const q=E(a/34),f=1-a/34;X.globalAlpha=f;X.strokeStyle='#fff2c4';X.lineWidth=9*f+1;X.beginPath();X.ellipse(0,-4,36+250*q,7+30*q,0,0,7);X.stroke();X.globalAlpha=f*.6;X.lineWidth=4*f+1;X.beginPath();X.arc(0,-20,30+200*q,3.14,6.29);X.stroke()}}
-function drawBooms(){booms=booms.filter(b=>tick-b.t<(b.nuke?92:30)&&tick>=b.t-12);for(const b of booms){const a=Math.max(0,tick-b.t),out=1-Math.pow(1-Math.min(1,a/13),3),fade=Math.max(0,1-Math.max(0,a-9)/20);X.save();X.translate(b.x,b.y);
+function drawBooms(){booms=booms.filter(b=>tick-b.t<(b.nuke?92:30)&&tick>=b.t-12);for(const b of booms){const a=Math.max(0,tick-b.t),out=1-Math.pow(1-Math.min(1,a/13),3),fade=Math.max(0,1-Math.max(0,a-9)/20);X.save();X.translate(b.x,b.y);if(b.z)X.scale(b.z,b.z);
 const ball=(x,y,r,c,al)=>{if(r<=0||al<=0)return;const g=X.createRadialGradient(x,y,0,x,y,r);c.forEach((q,i)=>g.addColorStop(i/(c.length-1),q));X.globalAlpha=al;X.fillStyle=g;X.beginPath();X.arc(x,y,r,0,7);X.fill()};
 if(b.nuke){nukeArt(b,a,ball);X.restore();continue}
 // smoke, then flame lobes, then tongues of fire, then the white-hot middle
@@ -1611,7 +1612,7 @@ if(y!=FY)continue;
 if(h&&s.y<oy&&(oy-s.r>=y+h-.01&&s.y-s.r<=y+h&&cx>=a&&cx<=b||oy>=y+h&&s.y<=y+h&&s.x>=a&&s.x<=b)){if(!soft){s.y=y+h;return poof()}s.y=y+h+s.r;if(s.frag)return 2;s.vy=s.g?Math.abs(s.vy)*.3:0;return 0}
 // into the side, or fired from inside it
 if(s.y>y+(s.g&&y==FY?20:1)&&s.y<y+h&&s.x>a&&s.x<b){const out=ox<=a?-1:ox>=b?1:0;if(out)s.x=out<0?a:b;if(s.frag||!out)return poof();if(s.trap){s.x+=out*s.r;s.v=0;return 0}if(s.k=='rang'&&s.age<=24){s.x+=out*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
-if(s.y>FY+(s.g?20:1))for(const H of hullsOf(stage,0)){const e=meets(H,ox,oy,s.x,s.y);if(e){const[a,b,c]=e,d=a*s.x+b*s.y-c;s.x-=a*d;s.y-=b*d;if(s.frag)return poof();if(s.trap){s.x+=a*s.r;s.y+=b*s.r;s.v=0;if(b>0)s.vy=Math.max(s.vy,0);return 0}if(s.k=='rang'&&s.age<=24){s.x+=a*s.r;s.y+=b*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
+if(s.y>FY+(s.g&&s.k!='arrow'?20:1))for(const H of hullsOf(stage,0)){const e=meets(H,ox,oy,s.x,s.y);if(e){const[a,b,c]=e,d=a*s.x+b*s.y-c;s.x-=a*d;s.y-=b*d;if(s.k=='arrow'&&!s.stk){const q=Math.sqrt(s.v*s.v+s.vy*s.vy)||1,R1=v=>Math.round(v*64)/64;s.sa=R1(Math.atan2(s.vy,s.v));s.stk=s.v<0?-1:1;s.x=R1(s.x-s.v/q*9);s.y=R1(s.y-s.vy/q*9);s.v=s.vy=s.g=0;s.life=180;return 0}if(s.frag)return poof();if(s.trap){s.x+=a*s.r;s.y+=b*s.r;s.v=0;if(b>0)s.vy=Math.max(s.vy,0);return 0}if(s.k=='rang'&&s.age<=24){s.x+=a*s.r;s.y+=b*s.r;s.age=25;s.v*=-.35;return 0}return poof()}}
 return 0}
 function step(){if(over)return;if(count&&--count>=40)return;if(score)score--;P.forEach(input);if(freeze){freeze--;return}
 const act=P.filter(p=>!(p.hl&&p.hl--));act.forEach(think);act.forEach(move);
@@ -3469,7 +3470,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='47',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='48',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0)|(c.q||0)<<16;
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>16)c.q=n>>16;if(n>>12&15){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
@@ -3967,7 +3968,7 @@ function gWatch(){if(!playing||!P)return;try{gLook()}catch(e){if(!GM.err){GM.err
 function gLook(){if(GM.r!=roster){GM.p.forEach(o=>gStop(o?.hold));GM.r=roster;GM.p=[];GM.s=[];GM.cue={};GM.count=count+1;GM.over='';GM.booms=0}
 for(const f of[158,119,79])if(GM.count>f&&count<=f)gPlay('count');if(GM.count>40&&count<=40&&mode!='train')gPlay('go');GM.count=count;
 if(over&&!GM.over){gPlay('game');gPlay('cheer',480,1,1.5)}GM.over=over;const dead=gShots();
-if(booms.length>GM.booms||booms.at(-1)?.nuke&&booms.at(-1)!=GM.nuk){const b=booms.at(-1);if(b.nuke){GM.nuk=b;gPlay('boom',b.x,b.nuke<1?.85:.55,b.nuke<1?.7:1.5);if(b.nuke==1){gPlay('boomS',b.x,.6,1.3);gPlay('quake',b.x,.6,1.3)}}else gPlay('boom',b.x,1.15)}GM.booms=booms.length;
+if(booms.length>GM.booms||booms.at(-1)?.nuke&&booms.at(-1)!=GM.nuk){const b=booms.at(-1);if(b.nuke){GM.nuk=b;gPlay('boom',b.x,b.nuke<1?.85:.55,b.nuke<1?.7:1.5);if(b.nuke==1){gPlay('boomS',b.x,.6,1.3);gPlay('quake',b.x,.6,1.3)}}else if(b.z)gPlay('boomS',b.x,b.z>.4?1:1.35,b.z>.4?1:.6);else gPlay('boom',b.x,1.15)}GM.booms=booms.length;
 for(const p of roster){const o=GM.p[p.i],h=TYPES.indexOf(p.t),c=GM.p[p.i]=gSnap(p),x=p.x;if(!o)continue;c.hold=o.hold;c.t=o.t;
 if((p.falls||0)>o.falls){gStop(c.hold);c.hold=null;gPlay('ko',Math.max(0,Math.min(960,o.x)));gPlay('cheer',480,1,1.2);continue}if(p.out)continue;
 const atk=p.st=='attack',was=o.st=='attack',fresh=p.st!=o.st||atk&&p.m!=o.m||p.n<o.n-14||atk&&p.n<=1&&o.n>3;
