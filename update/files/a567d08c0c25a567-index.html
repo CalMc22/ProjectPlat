@@ -1071,7 +1071,7 @@ const held={};let show=false,P,shots,over,freeze,mode='vs',playing=false,sel=[0,
 function fx(x,y,col,n,v){if(N&&!once([x/24|0,y/24|0,n].join()))return;for(let i=0;i<n;i++){const a=Math.random()*7,q=v*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,col,life:14+Math.random()*12})}}
 onkeydown=e=>{if([0,1,2,3].some(i=>hasKey(nick(i)?.kb[i]||K[i],e.code)))e.preventDefault();held[e.code]=1};
 onkeyup=e=>held[e.code]=0;onblur=()=>{for(const k in held)held[k]=0};
-function fighter(i){return{i,t:prac&&i?BAG:TYPES[sel[i]],pose:null,x:[340,620,430,530][i],y:FY,vx:0,vy:0,kx:0,ky:0,f:i%2?-1:1,st:'idle',n:0,pct:0,stock:4,sh:60,air:false,jumps:1,inv:0,lag:0,hit:false,tech:0,buf:{},in:{},prev:{},cool:0,upUsed:false,drop:0,ledges:0,gp:0,item:0,peel:0,chg:0,rx:0,ry:0,lx:0,tx:0,tn:0,tm:0,bh:0,brev:0,wall:false,lcd:0,gk:0,led:0}}
+function fighter(i){return{i,t:prac&&i?BAG:TYPES[sel[i]],pose:null,x:[340,620,430,530][i],y:FY,vx:0,vy:0,kx:0,ky:0,f:i%2?-1:1,st:'idle',n:0,pct:0,stock:4,sh:60,air:false,jumps:1,inv:0,lag:0,hit:false,tech:0,buf:{},in:{},prev:{},cool:0,upUsed:false,drop:0,ledges:0,gp:0,item:0,peel:0,chg:0,rx:0,ry:0,lx:0,tx:0,tn:0,tm:0,bh:0,brev:0,wall:false,lcd:0,gk:0,led:0,ck:0}}
 let roster=[],endT=0,count=0,score=0,scored=[];const SPY=130;
 function results(){setTimeout(()=>{if(!playing&&!$('results').hidden)gPlay('win')},350);playing=tm=paused=false;screen();$('menu').hidden=$('online').hidden=true;const m=$('results');m.hidden=false;m.innerHTML='';
 const rank=roster.slice().sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(b.dead||0)-(a.dead||0)),w=rank[0],who=p=>N?(p.i==N.me?'You:':N.name+':'):types[p.i]=='cpu'?'CPU':tagOf(p.i)?tagOf(p.i)+':':'P'+(p.i+1);
@@ -1289,7 +1289,7 @@ if(p.air){
  if(use(p,'g')||c.b&&use(p,'a')){p.gk=t0sol(p)?solGk(p):0;p.vx=0;set(p,'grab');return true}
  if(use(p,'t')){const k=p.aim||c,ax=dirx(k);if(ax)p.f=ax;attack(p,k.u?'us':k.d?'ds':'fs');return true}
  if(use(p,'a')){const d=p.st=='run';if(x)p.f=x;attack(p,c.u?'utilt':c.d?'dtilt':d&&x?'dash':x?'ftilt':'jab');return true}
- if(c.b){set(p,'shield');return true}
+ if(c.b&&!p.ck){set(p,'shield');return true}
 }return false}
 const SPIN=2.9,WALLJUMP=false,TLAG=34;
 // walking speed: a quarter of the top at the slightest tilt, all of it with the stick right over. The top is 70% of running, or the fighter's own walk if that is faster
@@ -1301,7 +1301,7 @@ const grip=t.tr?t.tr/.5:1,friction=(v,u=v*grip)=>p.vx=Math.abs(p.vx)<u?0:p.vx-Ma
 if(p.st=='dead'){p.inv=2;if(p.n>=60)set(p,'spawn');return}
 if(p.st=='spawn'){p.inv=2;const human=mode=='train'?!p.i:types[p.i]=='hmn';
  if(p.n>15&&Object.values(c).some(Boolean)||p.n>=(human?300:60)){p.air=true;set(p,'fall');p.inv=90;if(c.j||c.h){p.vy=-t.jv;p.buf.j=p.buf.h=0}}return}
-if(p.sunCd)p.sunCd--;if(p.lcd)p.lcd--;if(p.peel)p.peel--;if(p.item&&!--p.item)blast({x:p.x+p.f*10,y:p.y-56,o:p,d:7,kb:[70,40,80]});
+if(p.sunCd)p.sunCd--;if(p.lcd)p.lcd--;if(p.ck)p.ck=c.b?p.ck-1:0;if(p.peel)p.peel--;if(p.item&&!--p.item)blast({x:p.x+p.f*10,y:p.y-56,o:p,d:7,kb:[70,40,80]});
 if(WALLJUMP&&p.air&&!p.wall&&p.st=='fall'&&p.y>FY+4&&p.y<FY+130){const d=p.x<=L+1&&p.x>L-20?1:p.x>=R-1&&p.x<R+20?-1:0;if(d&&(use(p,'j')||use(p,'h'))){p.wall=true;p.vy=-(t.lj||t.jv);p.vx=-d*t.air;p.f=-d;fx(p.x,p.y-30,'#ffffff',10,4)}}
 // Turnaround run (all fighters): flick back out of a run to skid around; jump during the skid for a reverse aerial rush.
 // A run is remembered for a few frames, so a stick or key passing through neutral still counts.
@@ -1546,7 +1546,7 @@ if(h==3){
  if(p.m=='shine'&&n==20){if(!p.peel){shots=shots.filter(s=>!(s.o==p&&s.k=='peel'));shot(p,{x:p.x-p.f*14*bigOf(p),y:p.y-54*bigOf(p),v:-p.f*2.4,vy:-7,g:.5,d:3,trap:1,trip:34,r:9,life:600,k:'peel'})}}}
 if(h==4){
  if(p.m=='neutral'){p.gp=p.gp||0;if(p.air)p.vx*=.97;if(p.gp>=10||n>2&&(use(p,'s')||use(p,'a'))){p.pw=p.gp;if(n>2)p.brev=BREV;const k=p.gp>=10?'punchF':'punch';p.gp=0;return go(k)}
-  if(n>3&&(['b','j','h','g','l','r'].some(k=>p.buf[k]>0)))return end();if(n%11==0){p.gp++;fx(p.x-p.f*8,p.y-50,'#ffe36e',5,4);if(p.gp>=10){fx(p.x,p.y-40,'#ffffff',30,7);return end()}}return false}
+  if(n<7)p.buf.l=p.buf.r=0;if(n>3){if(use(p,'b')){p.ck=8;return end()}if(p.buf.g>0||p.buf.j>0||p.buf.h>0)return end();const lr=!p.air&&(use(p,'l')?-1:use(p,'r')?1:0);if(lr){p.rd=lr;set(p,'roll');return true}}if(n%11==0){p.gp++;fx(p.x-p.f*8,p.y-50,'#ffe36e',5,4);if(p.gp>=10){fx(p.x,p.y-40,'#ffffff',30,7);return end()}}return false}
  if(/^punchF/.test(p.m)&&n==19)shake=12;if(p.m=='up'&&!p.aerial){if(n>=19&&n<=63)p.vx=x?x*5:p.vx*.9;p.upUsed=false}
  if(p.m=='up'&&p.aerial&&n>4&&n<68){if(x)p.vx=Math.max(-7.4,Math.min(7.4,p.vx+x*.45));if(p.vy>-1.7)p.vy=-1.7}
  if(p.m=='shine'&&!p.aerial){if([19,30,41].includes(n)){shake=9;for(const d of[20,46,66])fx(p.x+p.f*d*1.5,p.y-4,'#ffcf6a',6,5)}if(n==43&&c.s){p.n=21;p.hit=false}}}
@@ -1560,7 +1560,7 @@ if(h==7){
  if(p.m=='shine'&&n==17&&!p.item){p.item=254;fx(p.x+p.f*4,p.y-62,'#ffd23f',8,4)}}
 if(h==8){
  if(p.m=='neutral'){p.gp=p.gp||0;if(p.air)p.vx*=.98;if(p.gp>=125||n>8&&(use(p,'s')||use(p,'a'))){p.pw=p.gp/125;if(n>2)p.brev=BREV;const k=p.gp>=125?'blastF':'blast';p.gp=0;return go(k)}
-  if(n>3&&(['b','j','h','g','l','r'].some(k=>p.buf[k]>0)))return end();if(n>13&&++p.gp>=125){fx(p.x+p.f*30*bigOf(p),p.y-36*bigOf(p),'#ffffff',24,6);return end()}if(n%8==0)fx(p.x+p.f*30*bigOf(p),p.y-36*bigOf(p),'#8ff4ff',2,3);return false}
+  if(n<7)p.buf.l=p.buf.r=0;if(n>3){if(use(p,'b')){p.ck=8;return end()}if(p.buf.g>0||p.buf.j>0||p.buf.h>0)return end();const lr=!p.air&&(use(p,'l')?-1:use(p,'r')?1:0);if(lr){p.rd=lr;set(p,'roll');return true}}if(n>13&&++p.gp>=125){fx(p.x+p.f*30*bigOf(p),p.y-36*bigOf(p),'#ffffff',24,6);return end()}if(n%8==0)fx(p.x+p.f*30*bigOf(p),p.y-36*bigOf(p),'#8ff4ff',2,3);return false}
  if(p.m=='blast'&&n==3||p.m=='blastF'&&n==16){const q=p.pw||0,r=Math.round((1.9+6.1*q)*3.7);shot(p,{x:p.x+p.f*(26*bigOf(p)+r*.6),y:p.y-36*bigOf(p),v:p.f*Math.round((9+4*q)*4)/4,d:Math.round((5+23*q)*10)/10,r,life:60,k:'charge',kb:[q>.6?40:361,14+32*q,42+8*q]});p.vx-=p.f*q*3;if(q>.9)shake=10}
  if(p.m=='side'&&n==18&&shots.filter(s=>s.o==p&&s.k=='homing').length<2)shot(p,{v:p.f*5.6,home:1,d:8,r:8,life:118,k:'homing',kb:[361,30,45]});
  if(p.m=='sideS'&&n==21&&!shots.some(s=>s.o==p&&s.k=='super'))shot(p,{v:p.f*1.1,d:12,r:11,life:80,k:'super',kb:[361,40,65]});
@@ -2703,7 +2703,23 @@ H.F.add(cyl(1,1,3,40),M(0,ht+hh+11,dz,0,0,0,rx*1.04,1,rz*1.04),'#efeadc');H.R.ad
 H.F.add(cyl(.3,9,22,18),M(0,ht+hh+54,dz-8),'#e4e8f1');H.F.add(cyl(5,6.2,4,18),M(0,ht+hh+50,dz-8),'#a98a68');
 for(const s of[-1,1]){tower(H,s*148,-176,35,196,5,[-.86,0,.86]);tower(H,s*124,-300,27,206,5,[0])}}
 function column(H,m,r,h){const g=cyl(r,r*1.04,h,28,true),P=g.attributes.position;for(let i=0;i<P.count;i++){const a=Math.atan2(P.getZ(i),P.getX(i)),q=1-.10*(Math.round(a/6.2832*28)&1);P.setX(i,P.getX(i)*q);P.setZ(i,P.getZ(i)*q)}g.computeVertexNormals();H.F.add(g,m,'#dcdcd8');H.F.add(cyl(r*.95,r*.95,h*.99,14),m,'#a9a69c')}
-function castleIsle(g){seed(21);const H={W:new Heap(60),D:new Heap(42),F:new Heap(46),R:new Heap(60),K:new Heap(70),G:new Heap(46),L:new Heap()};
+function crystals(g){const ps=[],ns=[],cs=[],hs=[],seeds=[],rnd=(q=>()=>(q=q*16807%2147483647)/2147483647)(7331),HUE=[['#2450d8','#7fc8ff'],['#3a62f0','#a4e0ff'],['#5a2fd0','#b79bff'],['#7a35d8','#dcb0ff'],['#c0379c','#ffb0e6'],['#d84bb4','#ffc8f0']].map(q=>q.map(c=>new THREE.Color(c)));
+// a six sided shard with uneven sides and a slanted, off centre point, sunk a little into the ground
+const one=(x,z,r,h,lean,back,ry,k)=>{const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(back,0,-lean)).multiply(new THREE.Matrix4().makeRotationY(ry)).setPosition(x,1,z),n=6,sd=rnd(),ring=(y,q,jig)=>Array.from({length:n},(_,i)=>{const a=i*Math.PI/3+(w[i]-.5)*.35,R=r*q*(.86+.28*w[(i+2)%n]);return[Math.cos(a)*R,y+(jig?(w[(i+4)%n]-.5)*r*1.1:0),Math.sin(a)*R]}),w=Array.from({length:n},rnd),A=ring(-h*.12,.8),B=ring(h*.3,1.04),C=ring(h*(.7+.08*w[0]),.9,1),T=[(w[1]-.5)*r*.7,h,(w[3]-.5)*r*.7];
+const tri=(a,b,c)=>{const P=[a,b,c].map(v=>new THREE.Vector3(...v).applyMatrix4(m)),N=new THREE.Vector3().crossVectors(P[1].clone().sub(P[0]),P[2].clone().sub(P[0])).normalize();P.forEach((p,i)=>{ps.push(p.x,p.y,p.z);ns.push(N.x,N.y,N.z);const u=Math.max(0,[a,b,c][i][1]/h),q=HUE[k][0].clone().lerp(HUE[k][1],Math.min(1,u*1.05));cs.push(q.r,q.g,q.b);hs.push(u);seeds.push(sd)})};
+for(let i=0;i<n;i++){const j=(i+1)%n;tri(A[i],B[i],B[j]);tri(A[i],B[j],A[j]);tri(B[i],C[i],C[j]);tri(B[i],C[j],B[j]);tri(C[i],T,C[j])}};
+// the two big ones, leaning away from each other, with smaller ones round their feet
+one(-15,-168,19,122,-.5,-.08,.3,2);one(17,-162,17,106,.58,-.05,1.1,0);
+for(const[x,z,r,h,l,k]of[[0,-176,10,50,.06,4],[-37,-150,8,34,-.75,4],[39,-146,8,38,.9,3],[-6,-144,6,21,-.25,1],[12,-142,5,17,.35,5],[-52,-164,7,40,-.35,1],[56,-166,8,46,.3,5]])one(x,z,r,h,l,-.05,rnd()*3,k);
+// clusters and loose ones all over the rest of the hill
+const big=[[-92,-204,2],[98,-196,3],[-142,-148,4],[146,-156,1],[-186,-196,0],[188,-210,5],[-118,-258,3],[64,-262,0],[126,-272,4],[-34,-268,1],[-226,-136,2],[228,-142,0]];
+for(const[x,z,k]of big){const c=3+(rnd()*3|0),s=.4+rnd()*rnd()*1.05+(k%3==0?.25:0);for(let i=0;i<c;i++){const a=(i-(c-1)/2)/c*1.5+(rnd()-.5)*.3,q=i==(c>>1)?1:.45+rnd()*.3;one(x+a*17*s,z+(rnd()-.5)*12,(6+3*q)*s,(20+32*q)*s,a*.8,(rnd()-.5)*.3,rnd()*3,(k+(rnd()<.35?1:0))%6)}}
+for(let i=0;i<34;i++){const z=-104-rnd()*190,x=(rnd()-.5)*(z<-150?400:470);if(Math.abs(x)<62&&z>-185)continue;const s=.5+rnd()*rnd()*1.1;one(x,z,4.4*s+1,15*s+4,(rnd()-.5)*1.1,(rnd()-.5)*.4,rnd()*3,rnd()*6|0)}
+const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(ns,3));q.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));q.setAttribute('hh',new THREE.Float32BufferAttribute(hs,1));q.setAttribute('sd',new THREE.Float32BufferAttribute(seeds,1));
+const e=new THREE.Mesh(q,new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{t:T0},vertexShader:'attribute vec3 color;attribute float hh,sd;varying vec3 n,v,c,w;varying float h,s;void main(){c=color;h=hh;s=sd;n=normalize(normal);vec4 p=modelMatrix*vec4(position,1.);w=position;v=normalize(cameraPosition-p.xyz);gl_Position=projectionMatrix*viewMatrix*p;}',
+fragmentShader:`uniform float t;varying vec3 n,v,c,w;varying float h,s;void main(){vec3 N=dot(n,v)<0.?-n:n;float d=dot(N,normalize(vec3(-.45,.75,.5))),f=pow(1.-max(dot(N,v),0.),2.),b=.6*sin(w.x*.16+w.y*.24+s*40.)+.4*sin(w.y*.11-w.x*.3+s*17.);
+vec3 k=c*(.62+.46*max(d,0.)+.16*N.x*-1.);k+=c*c*.3*smoothstep(-.1,.9,b);k=mix(k,vec3(.93,.95,1.),f*.5);k+=vec3(.9,.95,1.)*pow(max(d,0.),14.)*.5;k+=c*(.1+.08*sin(t*1.1+s*30.))*(1.-h);k=mix(k,vec3(.28,.34,.3),.45*smoothstep(.1,0.,h));gl_FragColor=vec4(min(mix(k,vec3(.8,.85,1.),.06),1.),1.);}`}));e.castShadow=false;g.add(e)}
+function castleIsle(g){crystals(g);seed(21);const H={W:new Heap(60),D:new Heap(42),F:new Heap(46),R:new Heap(60),K:new Heap(70),G:new Heap(46),L:new Heap()};
 // the floor: broad pale slabs with grass behind them
 const fl=flat([[-280,-66],[-280,46],[-254,78],[254,78],[280,46],[280,-66]],-66,144,new THREE.MeshLambertMaterial({map:marble,color:'#a3acbf'}));g.add(fl);
 const gr=new THREE.PlaneGeometry(560,290,46,22);gr.rotateX(-PI/2);gr.translate(0,0,-205);{const P=gr.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i),z=P.getZ(i);const w=z<-150?1-(-150-z)/195*.27:1;x*=w;const e=sm(-62,-96,z);P.setXYZ(i,x,-1.2+e*(2.4+3*fb(x*.03,z*.03,1,3)),z+(z>-70?6*n3(x*.05,3,1)*(z>-62?1:0):0))}gr.computeVertexNormals()}
@@ -3439,7 +3455,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='45',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='46',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0)|(c.q||0)<<16;
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>16)c.q=n>>16;if(n>>12&15){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
