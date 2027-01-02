@@ -173,7 +173,10 @@ html.pad .css .tile:hover:not(.hov){box-shadow:none}html.pad .css .tile:hover:no
 @media(max-width:899px){#title h2{font-size:clamp(48px,15vw,110px)}#tdesc{padding-left:20px;padding-bottom:42px}#title{padding-bottom:100px}#title button{margin-left:calc(var(--n)*7px)}}
 @media(max-width:600px){.css .tile strong{font-size:13px;padding-inline:4px}.css .panel .who:not(.opt) strong{font-size:16px}.css .panel .who:not(.opt) small{font-size:17px}#menu{padding-inline:40px 10px}#online,#acct{padding-inline:12px}.bar h2{font-size:22px}.css .stages{grid-template-columns:1fr!important}.stages .tile{aspect-ratio:16/7}.css .panel>button:first-child:not(.who){font-size:13px;padding-inline:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.dev{font:italic 600 13px/1.2 var(--disp);color:#fff;background:#0009;border:0;padding:3px 10px;text-align:center}button.dev{cursor:pointer;outline:1px solid #fff6}button.dev:is(:hover,.hov){background:var(--gold);color:#11143a}.joinp{animation:joinp 1.6s ease-in-out infinite alternate;font:italic 700 15px/1.2 var(--disp);color:#ffe36e;text-align:center}@keyframes joinp{from{opacity:.55}}@media(prefers-reduced-motion:reduce){.joinp{animation:none}}</style></head><body><canvas id="bg" aria-hidden="true"></canvas><canvas id="fxc" aria-hidden="true"></canvas>
+.dev{font:italic 600 13px/1.2 var(--disp);color:#fff;background:#0009;border:0;padding:3px 10px;text-align:center}button.dev{cursor:pointer;outline:1px solid #fff6}button.dev:is(:hover,.hov){background:var(--gold);color:#11143a}.joinp{animation:joinp 1.6s ease-in-out infinite alternate;font:italic 700 15px/1.2 var(--disp);color:#ffe36e;text-align:center}@keyframes joinp{from{opacity:.55}}@media(prefers-reduced-motion:reduce){.joinp{animation:none}}/* settings over a paused fight */
+.psv{display:grid;grid-template-columns:42px 1fr 42px 54px;gap:3px 8px;align-items:center;color:#fff;margin:3px 0}.psv strong{grid-column:1/-1;font:italic 600 clamp(15px,1.05vw,26px)/1.2 var(--disp)}.play #train:not([hidden]) .psv button{padding:2px 0;font-size:22px;line-height:1.2;margin:0}.psv b{font:italic 900 clamp(15px,1.05vw,26px)/1 var(--disp);text-align:right}.psb{height:12px;background:#ffffff26;transform:skewX(-20deg);overflow:hidden}.psb i{display:block;height:100%;background:linear-gradient(90deg,#9a5bff,var(--gold))}
+.play :is(#keys,#howto):not([hidden]){position:fixed;inset:5vh max(4vw,calc(50vw - 620px));min-height:0;height:auto;z-index:3;overflow:auto;box-sizing:border-box;margin:0;padding:10px 26px 22px;background:linear-gradient(160deg,#141a4af5,#0b0e2cf5);border:3px solid #aab4d8;border-top:6px solid #9a5bff;border-radius:0;box-shadow:0 0 0 100vmax #05071899;animation:igin .18s cubic-bezier(.2,.9,.3,1)}.play :is(#keys,#howto) p{display:block}@keyframes igin{from{opacity:0;transform:translateY(18px)}}@media(prefers-reduced-motion:reduce){.play :is(#keys,#howto):not([hidden]){animation:none}}
+</style></head><body><canvas id="bg" aria-hidden="true"></canvas><canvas id="fxc" aria-hidden="true"></canvas>
 <header><h1>Skyledge</h1><button id="back" hidden>Main menu</button></header>
 <div id="press"><h2>Skyledge</h2><p id="pmsg" role="status">Press any button to start</p></div>
 <div id="title" hidden><h2>Skyledge</h2><button data-m="vs">Versus</button><button id="goonline">Online</button><button data-m="train">Training</button><button id="opt">Settings</button><button id="exit">Exit game</button><button id="tback" hidden>Back</button><p id="tdesc"></p></div>
@@ -1416,7 +1419,7 @@ if(p.air){if(p.vy+p.ky>=0)for(const[x,y,w]of floors)if(oy<=y&&p.y>=y&&p.x>=x&&p.
   // beside a wall only sideways movement is lost, so jumps keep their height; under a slope the step follows it
   if(steep)p.x-=d/a;else{p.x-=a*d;p.y-=b*d;const keep=p.st=='dodge'||p.st=='attack'&&/^(up|side|shine)/.test(p.m),v=a*p.vx+b*p.vy,k=a*p.kx+b*p.ky;if(v<0&&!keep){p.vx-=a*v;p.vy-=b*v}if(k<0){p.kx-=a*k;p.ky-=b*k}}
   // an up special that is still rising rides the slope upward (or a flat underside out to the nearer edge) with most of its speed, whichever way it was aimed
-  if(p.st=='attack'&&/^up/.test(p.m)&&sy<0){const g=a>.25?1:a<-.25?-1:p.x<480?-1:1,ux=b*g,uy=-a*g,more=.8*Math.hypot(sx,sy)-((p.x-ox)*ux+(p.y-oy)*uy);if(more>0){p.x+=ux*more;p.y+=uy*more}}}}
+  if(p.st=='attack'&&/^up/.test(p.m)&&sy<0){const g=a>.25?1:a<-.25?-1:p.x<480?-1:1,ux=b*g,uy=-a*g,more=Math.min(.8*Math.hypot(sx,sy)-((p.x-ox)*ux+(p.y-oy)*uy),uy<0?(p.y-oy-sy)/-uy:1e9);if(more>0){p.x+=ux*more;p.y+=uy*more}}}}
  // ledges only snap on the way down, never while rising (up special or air dodge from below)
  // like Smash, running or walking off never snaps to the ledge: only once you steer back to the stage, jump or recover
  if(p.off&&(p.vy<0||p.st=='helpless'||p.st=='hurt'||(p.x<480?p.in.r&&!p.in.l:p.in.l&&!p.in.r)))p.off=false;
@@ -3120,7 +3123,7 @@ const m=g&&mapOf(g),v=a=>Math.max(g?Math.max(0,...(m[a]||[]).map(id=>push(g,id))
 let dx=v('r')-v('l'),dy=v('d')-v('u');const mag=Math.hypot(dx,dy),gain=mag>.2?Math.pow(Math.min(1,(mag-.2)/.75),1.4)/mag:0;dx*=gain;dy*=gain;const raw=n=>!!g&&(g.buttons[n]?.pressed||g.buttons[n]?.value>.5),std=g?.mapping=='standard',tl=std&&GCPAD.test(g.id)?6:4,key=a=>kb&&keyDown(K[kn]?.[a]),now={a:key('a')||(std?raw(0):v('a')>.5),s:key('s')||(std?raw(1)||raw(2):v('s')>.5),go:raw(9),dyeL:raw(tl),dyeR:raw(tl+1)},prev=h.prev,hit=k=>now[k]&&!prev[k];h.prev=now;if(clicks&&i==mouseSpot()){clicks--;now.a=true;prev.a=false}if(h.mouse&&(dx||dy))h.mouse=false;
 if(!h.on&&now.a&&!playing&&!h.mouse)prev.a=true;if(dx||dy)h.moved=true;if(dx||dy||now.a||now.s||now.go||now.dyeL||now.dyeR){h.on=true;if(g)h.pad=true;if(!playing||tm)usePad()}const show=(!playing||tm)&&!pwait&&!wait&&h.on&&(!atPress||$('press').hidden||!$('upd').hidden);h.e.hidden=!show;if(!show)continue;
 // same speed at any refresh rate, and across the screen in the same time at any size
-const fast=Math.max(620,Math.min(1500,innerWidth*.6))*dt;h.x=Math.max(0,Math.min(innerWidth-4,h.x+dx*fast));h.y=Math.max(0,Math.min(innerHeight-4,h.y+dy*fast));if(dy&&(h.y<20||h.y>innerHeight-24))scrollBy(0,dy*600*dt);
+const fast=Math.max(620,Math.min(1500,innerWidth*.6))*dt;h.x=Math.max(0,Math.min(innerWidth-4,h.x+dx*fast));h.y=Math.max(0,Math.min(innerHeight-4,h.y+dy*fast));if(dy&&(h.y<20||h.y>innerHeight-24))(igo&&document.querySelector('#keys:not([hidden]),#howto:not([hidden])')||window).scrollBy(0,dy*600*dt);
 h.e.style.transform=`translate(${h.x}px,${h.y}px)`;
 const t=document.elementFromPoint(h.x,h.y)?.closest('button');if(t)over.add(t);sfxOver(h.over??={},t||null,!!(dx||dy));
 const css=!$('menu').hidden&&!step2;
@@ -3128,7 +3131,7 @@ const css=!$('menu').hidden&&!step2;
 if(eat||performance.now()<calm)continue;const turn=(hit('dyeR')?1:0)-(hit('dyeL')?1:0);if(turn&&!$('online').hidden){onlineDye(turn);continue}if(css&&turn){const box=document.elementFromPoint(h.x,h.y)?.closest('.panel'),at=box?[...box.parentElement.children].indexOf(box):-1,ok=n=>n<(mode=='train'?2:4)&&(mode=='train'||types[n]!='off');nextDye([h.hold,h.moved&&at>=0&&(mode=='train'||types[at]=='cpu')?at:null,mode=='train'?0:i].find(n=>n!=null&&n>=0&&ok(n)),turn);continue}
 if(NE){if(hit('s'))NE.edit?NE.key('s'):closeNamer();else if(hit('go'))NE.edit?NE.key('go'):closeNamer();else if(hit('a')&&t?.closest('#namer'))t.click();continue}if(hit('a')&&discPress(i,h,t)||hit('s')&&discBack(i))continue;if(hit('a')&&t?.disabled)sfx('no');if(hit('a')&&t){if(css&&t.matches('.who'))h.hold=[...t.closest('.panels').children].indexOf(t.parentElement);
 if(css&&t.matches('.tile')){const s=h.hold??(mode=='train'?0:i);if(mode=='vs'&&types[s]=='off')types[s]='hmn';pick=s;h.hold=null}t.click()}
-else if(hit('s')&&playing&&tm)tmenu(false);else if(!$('upd').hidden){if(hit('s'))($('uno').hidden?$('uyes'):$('uno')).click();else if(hit('go'))$('uyes').click()}else if(hit('s')&&!$('quit').hidden)$('no').click();else if(hit('s')&&!$('bye').hidden)$('again').click();
+else if(hit('s')&&playing&&tm){if(!setBack())tmenu(false)}else if(!$('upd').hidden){if(hit('s'))($('uno').hidden?$('uyes'):$('uno')).click();else if(hit('go'))$('uyes').click()}else if(hit('s')&&!$('quit').hidden)$('no').click();else if(hit('s')&&!$('bye').hidden)$('again').click();
 else if(hit('s'))($('settings').hidden?document.querySelector('#title:not([hidden]) #tback,#omenu:not([hidden]) #omback,#sounds:not([hidden]) .bar button,#howto:not([hidden]) .bar button,#keys:not([hidden]) .bar button,#menu:not([hidden]) .bar button,#online:not([hidden]) .bar button,#acct:not([hidden]) .bar button'):$('optback'))?.click();
 else if(hit('go')&&$('quit').hidden&&$('bye').hidden)(!$('results').hidden?$('tocss'):!$('title').hidden?document.querySelector('#title button[data-m=vs]'):$('menu').hidden?document.querySelector('#online:not([hidden]) #quick:not(:disabled)'):css?document.querySelector('.ready'):t?.matches('.tile')?t:document.querySelector('.stages .tile'))?.click()}
 drawDiscs();document.querySelectorAll('.hov').forEach(e=>over.has(e)||e.classList.remove('hov'));over.forEach(e=>e.classList.add('hov'));
@@ -3183,12 +3186,12 @@ const kind=(map,k)=>a=>a=='w'?'Light tilt':'lrud'.includes(a)?'Left stick':[...(
 const g0=padAt(0)||pads()[0],std=g0?.mapping=='standard',k0=g0&&(std?GCPAD.test(g0.id)?'':'xbox':GCPAD.test(g0.id)?'gc':''),key=n=>a=>keysIn(K[n][a]).map(k=>label(k).replace(/^(Shift|Control|Alt)(Left|Right)$/,'$2 $1').replace('Decimal','.')).join(' or ')||'Not set',cols=[['Player 1 keys',key(0)],['Player 2 keys',key(1)],...(g0?[['Your controller',kind(mapOf(g0),k0)]]:[['Xbox',kind(LAYOUT.xbox,'xbox')],['GameCube',kind(LAYOUT.gc,'gc')]])];
 const g=el('div','hkeys','',m);g.style.gridTemplateColumns='1.3fr'+' 1fr'.repeat(cols.length);['Action',...cols.map(c=>c[0])].forEach(t=>el('strong','',t,g));
 for(const a in NAMES){el('b','',NAMES[a],g);cols.forEach(c=>el('span','',c[1](a),g))}
-el('p','','A name picked on character select can have its own buttons.',m);el('button','hgo','Change controls',m).onclick=()=>{m.hidden=true;backTo='howto';openKeys(null)}}
-function closeHow(){$('howto').hidden=true;$('settings').hidden=false}
+el('p','','A name picked on character select can have its own buttons.',m);el('button','hgo','Change controls',m).onclick=()=>{m.hidden=true;backTo='howto';openKeys(playing?nick(N?0:pauser):null)}}
+function closeHow(){if(playing){sfx('back');endOver();tmenu(true);return}$('howto').hidden=true;$('settings').hidden=false}
 $('hgo').onclick=()=>howto('Basics');
 addEventListener('keydown',e=>{if(e.code=='Escape'&&!$('howto').hidden)closeHow()});
 addEventListener('gamepadconnected',()=>{if(!$('howto').hidden)howto()});
-let backTo='';const goBack=()=>{const b=backTo;backTo='';$(b).hidden=false};
+let backTo='';const goBack=()=>{const b=backTo;backTo='';if(b=='pause'){endOver();tmenu(true);return}$(b).hidden=false};
 const closeSnd=()=>{$('sounds').hidden=true;$('settings').hidden=false};$('sgo').onclick=()=>{$('settings').hidden=true;$('sounds').hidden=false};$('sndback').onclick=closeSnd;addEventListener('keydown',e=>{if(e.code=='Escape'&&!$('sounds').hidden)closeSnd()});
 $('sctl').onclick=()=>{$('settings').hidden=true;backTo='settings';openKeys(null)};
 $('sacc').onclick=()=>{$('settings').hidden=true;backTo='settings';openAcct()};
@@ -3375,21 +3378,31 @@ X.globalAlpha=end;X.translate(480,270);const z=(still?1:1+Math.pow(1-Math.min(1,
 $('opt').onclick=()=>{$('title').hidden=true;$('settings').hidden=false;fsLabel()};$('optback').onclick=()=>{$('settings').hidden=true;$('title').hidden=false};
 document.querySelectorAll('#title button[data-m]').forEach(b=>b.onclick=()=>{goFull();mode=b.dataset.m;title=false;step2=false;pick=0;reset();menu();screen()});
 addEventListener('keydown',e=>{if(!playing)return;if(e.code=='Enter'&&over&&!N&&!tm)reset()});
-function screen(){$('results').hidden=true;document.body.classList.toggle('play',playing);$('title').hidden=!title||atPress;$('press').hidden=!title||!atPress;C.hidden=!playing;$('menu').hidden=playing||title||onl||omen;$('omenu').hidden=playing||title||!omen;$('online').hidden=playing||!onl;$('train').hidden=!(playing&&tm)}
+function screen(){$('results').hidden=true;document.body.classList.toggle('play',playing);$('title').hidden=!title||atPress;$('press').hidden=!title||!atPress;C.hidden=!playing;$('menu').hidden=playing||title||onl||omen;$('omenu').hidden=playing||title||!omen;$('online').hidden=playing||!onl;$('train').hidden=!(playing&&tm);if(!playing||!tm||!igo)endOver();else $('train').hidden=true}
 $('back').onclick=()=>{if(onl)return backOnline();playing=false;title=true;reset();screen();menu()};
 const O={dummy:['stand','walk','jump','crouch','shield','attack','cpu','human'],dums:[1,2,3],di:['none','away','random'],speed:[1,.5,.25]};
 const BEST=(()=>{try{const o=JSON.parse(localStorage.getItem('bestCombos')||'{}'),q={};for(const t of TYPES)if(Number.isInteger(o[t.name])&&o[t.name]>0)q[t.name]=o[t.name];return q}catch(e){return{}}})();
 const T={lv:5,dums:1,di:'none',speed:1,pct:0,lock:false};let tm=false,best=0,padHeld={};
 // who opened the menu, and buttons still held from closing it (they do nothing in the fight until let go)
 let pauser=0;const mute=[];
-function matchMenu(m){const b=(t,f)=>{const q=el('button','',t,m);q.onclick=()=>f(q);return q};b('Resume',()=>tmenu(false));b('Hitboxes: '+(show?'on':'off'),()=>{show=!show;tmenu(true)});
+// the pause menu's own settings. pset: which page of the pause panel is showing. igo: the controls or the guide are open over the fight
+let pset=null,igo=0,igT=0;
+const setPage=p=>{const k=$('train').contains(document.activeElement)&&document.activeElement.matches(':focus-visible');document.activeElement?.blur();pset=p;$('train').scrollTop=0;tmenu(true);if(k)$('train').querySelector('button')?.focus({preventScroll:true})},
+overFight=f=>{igo=1;$('train').hidden=true;f()},endOver=()=>{if(!igo)return;igo=0;igT=performance.now();stopKeys();pwait=null;kFor=null;backTo='';$('keys').hidden=$('howto').hidden=true},
+// one step back. False when there is nothing to step back from
+setBack=()=>{if(igo){if(!$('keys').hidden)closeKeys();else if(!$('howto').hidden)closeHow();else endOver();return true}if(!pset)return false;sfx('back');setPage(pset=='sounds'?'main':null);return true};
+function setMenu(m){const b=(t,f)=>{const q=el('button','',t,m);q.onclick=()=>f(q);return q};el('h2','',pset=='sounds'?'Sounds':'Settings',m);b('Back',()=>setPage(pset=='sounds'?'main':null));
+if(pset=='main'){b('Sounds',()=>setPage('sounds'));b('Controls',()=>overFight(()=>{backTo='pause';openKeys(nick(N?0:pauser))}));b('How to play',()=>overFight(()=>howto('Basics')));const f=b($('fs').textContent,()=>{$('fs').click();setTimeout(()=>f.textContent=$('fs').textContent,400)});return}
+for(const src of[...document.querySelectorAll('#sounds .vol')].sort((a,c)=>['fx','env','stm'].indexOf(c.dataset.k)<0?-1:['fx','env','stm'].indexOf(a.dataset.k)<0?1:['fx','env','stm'].indexOf(a.dataset.k)-['fx','env','stm'].indexOf(c.dataset.k))){const name=src.querySelector('span').textContent,w=el('div','psv','',m),t=el('strong','',name,w),[less,more]=src.querySelectorAll('button'),i=src.querySelector('input'),q=el('button','','\u2212',w),bar=el('div','psb','',w),fill=el('i','','',bar),p=el('button','','+',w),v=el('b','','',w),see=()=>{v.textContent=i.value+'%';fill.style.width=i.value+'%'};
+for(const[z,o,l]of[[q,less,' quieter'],[p,more,' louder']]){z.setAttribute('aria-label',name+l);z.onclick=()=>{o.click();see()}}see()}}
+function matchMenu(m){const b=(t,f)=>{const q=el('button','',t,m);q.onclick=()=>f(q);return q};b('Resume',()=>tmenu(false));b('Hitboxes: '+(show?'on':'off'),()=>{show=!show;tmenu(true)});b('Settings',()=>setPage('main'));
 if(N){let sure=false;b('Quit match',q=>{if(sure)return leaveNet();sure=true;q.textContent=over?'Press again to quit':'Quit? It counts as a loss'});el('div','pnote','Online fights keep going while this is open.',m);return}
 b('Restart match',()=>{for(let i=0;i<4;i++)mute[i]=1;reset();screen()});b('Quit match',toPick)}
 function toPick(){playing=step2=tm=paused=false;reset();screen();menu();calm=performance.now()+300}
 function tmenu(open,who=0){if(open!=tm)sfx(open?'open':'close');if(!open&&tm)for(let i=0;i<4;i++)mute[i]=1;
 if(open&&!tm){pauser=who;$('train').scrollTop=0}const at=open&&tm?[...$('train').querySelectorAll('button')].indexOf(document.activeElement):-1;
-tm=open;paused=open&&!N;screen();if(!open){document.activeElement?.blur();return}const m=$('train');m.innerHTML='';const top=el('div','pwho p'+(N?N.me:pauser),'',m);el('b','','P'+((N?N.me:pauser)+1),top);el('i','',N?'Match menu':(tagOf(pauser)??'Player '+(pauser+1))+' paused',top);
-if(at>=0)setTimeout(()=>$('train').querySelectorAll('button')[at]?.focus());if(prac)return pracMenu(m);if(mode!='train')return matchMenu(m);el('h2','','Training menu',m);
+if(!open||!tm)pset=null;tm=open;paused=open&&!N;screen();if(!open){document.activeElement?.blur();return}const m=$('train');m.innerHTML='';const top=el('div','pwho p'+(N?N.me:pauser),'',m);el('b','','P'+((N?N.me:pauser)+1),top);el('i','',N?'Match menu':(tagOf(pauser)??'Player '+(pauser+1))+' paused',top);
+if(pset)return setMenu(m);if(at>=0)setTimeout(()=>$('train').querySelectorAll('button')[at]?.focus());if(prac)return pracMenu(m);if(mode!='train')return matchMenu(m);el('h2','','Training menu',m);
 const b=(t,f,again=true)=>{el('button','',t,m).onclick=()=>{f();if(again)tmenu(true)}},next=(l,v)=>l[(l.indexOf(v)+1)%l.length];
 b('Resume',()=>tmenu(false),false);
 b('Dummy action: '+dummy,()=>dummy=next(O.dummy,dummy));
@@ -3401,6 +3414,7 @@ b('Damage lock: '+(T.lock?'on':'off'),()=>T.lock=!T.lock);
 b('Dummy DI: '+T.di,()=>T.di=next(O.di,T.di));
 b('Game speed: '+T.speed*100+'%',()=>T.speed=next(O.speed,T.speed));
 b('Hitboxes: '+(show?'on':'off'),()=>show=!show);
+b('Settings',()=>setPage('main'),false);
 b('Reset positions',()=>{reset();tmenu(false)},false);
 b('Quit training',toPick,false)}
 function dummyBack(p){if(p.t==BAG||!p.air||!['fall','attack','dodge','helpless','idle'].includes(p.st)){if(brain[p.i])brain[p.i].go=null;return null}
@@ -3409,11 +3423,11 @@ function dummyInput(p){if(dummy=='human')return read(p);if(dummy=='cpu')return a
 return{j:dummy=='jump'&&!p.air&&p.st=='idle',b:dummy=='shield',d:dummy=='crouch',l:dummy=='walk'&&t<60,r:dummy=='walk'&&t>=60,w:dummy=='walk',a:dummy=='attack'&&tick%45<3,...p.st=='ledge'&&p.n>40&&p.n%20<3?{u:true}:{}}}
 function trainStep(){if(combo>best&&P.slice(1).some(q=>q.st=='hurt'&&q.by==P[0])){best=combo;if(P[0].t!=BAG){BEST[P[0].t.name]=best;try{localStorage.setItem('bestCombos',JSON.stringify(BEST))}catch(e){}}}for(const q of P.slice(1)){if(T.lock&&q.st!='hurt')q.pct=T.pct}}
 // Start (or Enter, P or Escape) opens and closes the menu for whoever pressed it; a press that began before the battle doesn't count
-let wasIn=false;const openMenu=i=>{if(over&&!tm&&mode!='train')return;tmenu(!tm,i);const h=hands[i],b=$('train').querySelector('button');if(tm&&h&&b){const m=$('train');h.x=innerWidth-m.offsetWidth*.25;h.y=(innerHeight-m.offsetHeight)/2+b.offsetTop+b.offsetHeight*.6;h.on=true}};
-function padTrain(){const now={};seat.forEach((k,i)=>{const g=padAt(i);if(g)for(const n of[8,9])if(g.buttons[n]?.pressed)now[i+'/'+n]=1});const was=padHeld,inside=wasIn;padHeld=now;wasIn=playing;if(!playing||!inside)return;
+let wasIn=false;const openMenu=i=>{if(igo)return;if(over&&!tm&&mode!='train')return;tmenu(!tm,i);const h=hands[i],b=$('train').querySelector('button');if(tm&&h&&b){const m=$('train');h.x=innerWidth-m.offsetWidth*.25;h.y=(innerHeight-m.offsetHeight)/2+b.offsetTop+b.offsetHeight*.6;h.on=true}};
+function padTrain(){const now={};seat.forEach((k,i)=>{const g=padAt(i);if(g)for(const n of[8,9])if(g.buttons[n]?.pressed)now[i+'/'+n]=1});const was=padHeld,inside=wasIn;padHeld=now;wasIn=playing;if(!playing||!inside||igo)return;
 for(let i=0;i<4;i++){if(now[i+'/9']&&!was[i+'/9']){openMenu(i);return}if(mode=='train'&&now[i+'/8']&&!was[i+'/8']){reset();tmenu(false);return}}}
 const keyTaken=c=>[0,1,2,3].some(i=>(mode=='train'?!i:types[i]=='hmn')&&hasKey(nick(i)?.kb[i]||K[i],c));
-addEventListener('keydown',e=>{if(!playing||e.repeat&&e.code!='ArrowDown'&&e.code!='ArrowUp')return;const list=[...$('train').querySelectorAll('button')],on=list.indexOf(document.activeElement);
+addEventListener('keydown',e=>{if(!playing||igo||performance.now()-igT<60)return;if(tm&&pset&&e.code=='Escape'){e.preventDefault();if(!e.repeat)setBack();return}if(e.repeat&&e.code!='ArrowDown'&&e.code!='ArrowUp')return;const list=[...$('train').querySelectorAll('button')],on=list.indexOf(document.activeElement);
 if(tm&&(e.code=='ArrowDown'||e.code=='ArrowUp')){e.preventDefault();list[(on+(e.code=='ArrowDown'?1:on<0?0:-1)+list.length)%list.length].focus();sfx('move');return}
 if(tm&&e.code=='Enter'&&on>=0)return;
 if(e.code=='Escape'||(e.code=='Enter'&&(!over||mode=='train')||e.code=='KeyP')&&(tm||!keyTaken(e.code))){e.preventDefault();openMenu(mode=='vs'&&!N?Math.max(0,ks.indexOf(0)):0);if(tm)$('train').querySelector('button')?.focus({preventScroll:true});return}
@@ -3455,7 +3469,7 @@ if(ACC.list.length>1)pickList(m)}
 function pickList(p){const r=el('div','row','',p);el('b','','Switch to',r);for(const q of ACC.list)if(q.id!=ACC.cur||making)el('button','',q.name,r).onclick=()=>{ACC.cur=q.id;making=erasing=false;saveAcc();nameTitle();drawAcct()}}
 // ---- Online play. Both games run the whole fight and trade only button presses (as "presence", which always carries the newest state, so a lost message costs nothing).
 // The other player's buttons are guessed until they arrive; a wrong guess rewinds the fight and replays it (rollback). Everything here is plain data from another player: checked before use, shown only as text.
-const NV='46',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
+const NV='47',BITS='l r u d j h a s t b g w cl cr cu cd'.split(' '),COS=new Set(['pose','pv','fxTick','was','hist','tips']);
 const toBits=c=>BITS.reduce((n,k,i)=>n|((k[0]=='c'?c.aim?.[k[1]]:c[k])?1<<i:0),0)|(c.q||0)<<16;
 const fromBits=n=>{const c={};BITS.forEach((k,i)=>{if(n>>i&1&&k[0]!='c')c[k]=true});if(n>>16)c.q=n>>16;if(n>>12&15){c.t=true;c.aim={l:n>>12&1,r:n>>13&1,u:n>>14&1,d:n>>15&1}}return c};
 const TSET=new Set(TYPES);
@@ -3516,7 +3530,7 @@ const BAG={...TYPES[2],name:'Sandbag',col:'#dcc08c',dark:'#7a4b26',sc:1};let pra
 function startPrac(){if(prac)return;prac={t:performance.now(),old:{sel,pals,types,stage,mode,dummy,show,T:{...T}}};mode='train';stage='practice';sel=[osel,2,2,2];pals=[opal,0,0,0];dummy='stand';Object.assign(T,{dums:1,di:'none',speed:1,pct:0,lock:false});tm=false;playing=true;reset();screen();$('back').textContent=lob()?'Change fighter':'Stop searching';goFull()}
 function endPrac(){if(!prac)return;const o=prac.old;prac=null;({sel,pals,types,stage,mode,dummy,show}=o);Object.assign(T,o.T);tm=paused=false;playing=false;calm=performance.now()+800;$('back').textContent='Main menu';online$='';reset();screen()}
 function stopSearch(){if(lob())unready();else{seek('idle');endPrac()}lobby()}
-function pracMenu(m){el('h2','','Practice menu',m);const b=(t,f,again=true)=>{el('button','',t,m).onclick=()=>{f();if(again)tmenu(true)}};b('Resume',()=>tmenu(false),false);
+function pracMenu(m){el('h2','','Practice menu',m);const b=(t,f,again=true)=>{el('button','',t,m).onclick=()=>{f();if(again)tmenu(true)}};b('Resume',()=>tmenu(false),false);b('Settings',()=>setPage('main'),false);
 b('Sandbag damage +10% ('+T.pct+'%)',()=>{T.pct=(T.pct+10)%310;P.slice(1).forEach(q=>q.pct=T.pct)});b('Sandbag damage 0%',()=>{T.pct=0;P.slice(1).forEach(q=>q.pct=0)});b('Damage lock: '+(T.lock?'on':'off'),()=>T.lock=!T.lock);
 b('Hitboxes: '+(show?'on':'off'),()=>show=!show);b('Reset positions',()=>{reset();tmenu(false)},false);b(lob()?'Change fighter':'Stop searching',stopSearch,false)}
 // the sandbag: a stitched sack that leans back when hit and tumbles once it is launched
@@ -3785,6 +3799,7 @@ fcharge:{l:-22,dr:1.4,t:[{z:[220,900],q:.6,a:.45,h:.2,d:.4,v:.9,am:[14,.4]},{f:[
 flaunch:{l:-14.5,dr:2.2,t:[{z:[260,1800],q:.7,a:.02,h:.08,d:.42,v:1.1,am:[19,.3]},{f:[160,48],d:.3,v:1},{z:[5200,1400],d:.14,v:.6},{cr:120,z:[2600,1300],q:.5,h:.1,d:.4,v:1}],e:.12},
 hitfire:{l:-18,dr:1.8,t:[{z:[700,2600],q:.7,a:.008,d:.12,v:1},{z:[2200,500],q:.6,s:.04,d:.24,v:.7,am:[25,.4]},{cr:130,z:[3000,1500],q:.5,d:.3,v:1.1}]},
 boomS:{l:-15.5,dr:2.6,t:[{f:[150,38],d:.25,v:1.1},{z:[1500,200],q:.8,d:.2,v:1.1},{z:[5000,1500],d:.05,v:.7},{cr:80,z:[1600,700],q:.5,s:.05,d:.25,v:.8}],e:.15},
+arrowin:{l:-19,t:[{z:[2400,700],q:.7,d:.035,v:1},{f:[260,120],d:.06,v:1.1},{s:.02,f:[148,140],d:.2,v:.3},{s:.03,f:[296,284],d:.12,v:.16}]},
 boom:{l:-11.5,dr:3.2,t:[{f:[130,26],d:.55,v:1.3},{z:[1800,110],q:.9,d:.45,v:1.3},{z:[6500,1500],d:.08,v:.9},{s:.05,z:[700,90],q:.8,a:.03,d:.6,v:.7},{cr:70,z:[1500,500],q:.5,s:.1,h:.1,d:.5,v:1}],e:.3},
 quake:{l:-14,dr:2.8,t:[{f:[100,28],d:.38,v:1.2},{z:[520,90],q:.8,d:.3,v:1.1},{z:[2300,700],d:.05,v:.6},{cr:120,z:[1100,450],q:.45,s:.03,d:.32,v:1.1}],e:.15},
 bury:{l:-15,dr:2.4,t:[{f:[140,36],d:.22,v:1.1},{z:[600,140],d:.16,v:1},{s:.06,cr:200,z:[1300,600],q:.5,d:.25,v:1.1},{s:.02,f:[420,130],d:.12,v:.35}]},
@@ -3937,11 +3952,11 @@ else gPlay(d<4?'hitS':'hitM',x);
 if(big>14)gPlay('launch',x,Math.max(.8,1.25-big*.012));if(big>21){gPlay('crack',x);if(GM.n<40&&tick-GM.at>150){GM.at=tick;gPlay('gasp',480,1,Math.min(1.3,big/24))}}}
 const gKind=s=>s.k||(s.falco?'falco':s.wolf?'wolf':s.gem?'gem':'laser'),
 BORN={laser:['pew'],falco:['pewF'],wolf:['pewW'],gem:['swT',.8],sunray:['swT',1.1],nut:['pop'],peel:['peelthrow'],bomb:['swA',.85],arrow:['bow'],rang:['rang',1.1],homing:['missile'],super:['missileL'],mine:['mine'],ice:['icecast']};
-function gShots(){const old=GM.s,used=new Set,dead=[],gone={};GM.s=shots.map(s=>{const k=gKind(s),c={k,o:s.o,x:s.x,y:s.y,v:s.v,vy:s.vy,age:s.age,life:s.life,r:s.r};let b=null,bd=99;for(const q of old)if(!used.has(q)&&q.k==k){const d=Math.abs(c.age-q.age)*2+Math.abs(c.x-q.x-q.v)/12+Math.abs(c.y-q.y)/16;if(Math.abs(c.age-q.age)<=13&&d<bd){bd=d;b=q}}
+function gShots(){const old=GM.s,used=new Set,dead=[],gone={};GM.s=shots.map(s=>{const k=gKind(s),c={k,o:s.o,x:s.x,y:s.y,v:s.v,vy:s.vy,age:s.age,life:s.life,r:s.r,boom:k=='arrow'&&!!s.boom,stk:s.stk};let b=null,bd=99;for(const q of old)if(!used.has(q)&&q.k==k){const d=Math.abs(c.age-q.age)*2+Math.abs(c.x-q.x-q.v)/12+Math.abs(c.y-q.y)/16;if(Math.abs(c.age-q.age)<=13&&d<bd){bd=d;b=q}}
 if(!b){if(c.age<=6){if(k=='charge'){const l=s.r>18;gPlay(l?'blastL':'blastS',s.x,1.2-Math.min(30,s.r)*.012)}else gPlay(BORN[k]?.[0],s.x,BORN[k]?.[1])}return c}used.add(b);
 if(b.o!=s.o||b.o&&b.v*s.v<0&&k!='rang'&&k!='peel'&&k!='bomb')gPlay('reflect',s.x);
-if(s.stk&&!b.stk)gPlay('wood',s.x,1.7,1.2);if(k=='ice'&&b.vy>1&&s.vy<0)gPlay('icetick',s.x);if(k=='peel'&&b.vy>1&&!s.vy)gPlay('splat',s.x,1.25,.45);if(k=='rang'&&(s.age/13|0)!=(b.age/13|0))gPlay('rang',s.x,s.age>24?.95:1.1);if((k=='bomb'||k=='mine')&&(s.life/40|0)!=(b.life/40|0))gPlay(k=='bomb'?'fuse':'mine',s.x,1.1,.5);return c});
-for(const q of old)if(!used.has(q)&&q.x>-370&&q.x<1330){dead.push(q);if(q.k=='bomb'||q.k=='arrow'&&q.boom)gPlay('boom',q.x,q.d>10?.85:1);else if(q.k=='mine')gPlay('boomE',q.x,1.2,.8);else if(q.k=='ice'&&q.life<=1)gPlay('icebreak',q.x,1.2,.5)}
+if(s.stk&&!b.stk)gPlay('arrowin',s.x);if(k=='ice'&&b.vy>1&&s.vy<0)gPlay('icetick',s.x);if(k=='peel'&&b.vy>1&&!s.vy)gPlay('splat',s.x,1.25,.45);if(k=='rang'&&(s.age/13|0)!=(b.age/13|0))gPlay('rang',s.x,s.age>24?.95:1.1);if((k=='bomb'||k=='mine')&&(s.life/40|0)!=(b.life/40|0))gPlay(k=='bomb'?'fuse':'mine',s.x,1.1,.5);return c});
+for(const q of old)if(!used.has(q)&&q.x>-370&&q.x<1330){dead.push(q);if(q.k=='bomb'||q.k=='arrow'&&q.boom)gPlay('boom',q.x);else if(q.k=='mine')gPlay('boomE',q.x,1.2,.8);else if(q.k=='ice'&&q.life<=1)gPlay('icebreak',q.x,1.2,.5)}
 for(const s of GM.s)if(s.k=='rang')dead.push(s);return dead}
 const near=(l,p)=>{let b=null,d=95;for(const q of l){const e=Math.hypot(q.x-p.x,(q.y-p.y+28)*.8)-(q.r||0)-Math.abs(q.v||0);if(e<d&&q.o!=p){d=e;b=q}}return b};
 // a shot fired point-blank lands before it was ever seen flying: what it was is known from the move
@@ -3959,7 +3974,7 @@ const atk=p.st=='attack',was=o.st=='attack',fresh=p.st!=o.st||atk&&p.m!=o.m||p.n
 if(fresh&&c.hold){gStop(c.hold);c.hold=null}
 if(atk){const q=cuesOf(p,h),from=fresh?0:p.n<o.n?p.n-1:o.n;for(const[f,k,r=1,g=1,hold]of q.l){let F=f;if(q.per)F=f+Math.floor((p.n-f)/q.per)*q.per;if(F<f||F>q.to||F<=from||F>p.n)continue;const id=p.i+p.m+f;if(tick-(GM.cue[id]??-99)<Math.min(8,q.per?q.per-1:8))continue;GM.cue[id]=tick;const s=gPlay(k,x,r,g);if(hold){gStop(c.hold);c.hold=s}}}
 // hurt, shielded, stunned
-const dp=p.pct-o.pct;if(dp>.01&&dp<90&&(['hurt','stun','sun','held'].includes(p.st)||atk||!count)){const s=near(dead,p)||pointBlank(p,dp);if(s||p.st!='attack'&&p.st!='idle'){if(atk&&!s)gPlay('thud',x);else if(!(s&&s.k=='rang'&&p.st!='hurt'))gHit(p,p.by,dp,s&&!(p.by?.st=='attack'&&near([p.by],p)&&s.k=='rang')?s.k:null)}}
+const dp=p.pct-o.pct;if(dp>.01&&dp<90&&(['hurt','stun','sun','held'].includes(p.st)||atk||!count)){const s=near(dead,p)||pointBlank(p,dp);if(s||p.st!='attack'&&p.st!='idle'){if(atk&&!s)gPlay('thud',x);else if(!(s&&s.k=='rang'&&p.st!='hurt'))gHit(p,p.by,dp,s&&!(p.by?.st=='attack'&&near([p.by],p)&&s.k=='rang')?s.boom?'bomb':s.k:null)}}
 if(p.st=='shield'&&o.st=='shield'&&o.sh-p.sh>.9)gPlay('shhit',x,1.15-Math.min(20,o.sh-p.sh)*.02);
 if(p.st!=o.st)switch(p.st){
 case'shield':gPlay('shOn',x);break;case'roll':gPlay('roll',x,h==4?.8:1);break;case'spot':gPlay('dodge',x,1.1);break;case'dodge':gPlay('dodge',x);break;case'ledge':gPlay('ledge',x,h==4||h==8?.85:1);break;
